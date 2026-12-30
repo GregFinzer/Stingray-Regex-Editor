@@ -8,7 +8,7 @@ license = "MIT"
 
 [dependencies]
 regex = "1"
-rand = "0.9"
+rand = "0.10"
 pcre2 = "0.2.11"
 regress = "0.12"
 stream-pcre-sys = "0.38.2"
