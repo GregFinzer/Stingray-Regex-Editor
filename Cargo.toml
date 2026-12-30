@@ -1,6 +1,6 @@
 [package]
 name = "stingray-regex-editor"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 repository = "https://github.com/GregFinzer/Stingray-Regex-Editor"
 homepage = "https://gregfinzer.github.io/Stingray-Regex-Editor/"

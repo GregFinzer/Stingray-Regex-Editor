@@ -19,7 +19,9 @@ flowchart LR
 
 ## Increment revision
 
-On a same-repository pull request opening, the trusted base version of scripts/revision.py compares Cargo versions and pushes a revision bump when necessary. Configure PIPELINE_TOKEN with permission to update the source branch. The first addition of Cargo.toml requires no version bump.
+When a same-repository pull request opens or reopens, the workflow uses `PIPELINE_TOKEN` to push a revision bump if needed. The token needs permission to update the source branch. The workflow runs `scripts/revision.py` from the trusted base commit.
+
+If the token is unavailable, the workflow posts a notice and skips the automatic bump. Update the application version in `Cargo.toml` and `Cargo.lock` before merging. CI still requires a version newer than the target branch's version, except when first adding `Cargo.toml`.
 
 ## CI
 

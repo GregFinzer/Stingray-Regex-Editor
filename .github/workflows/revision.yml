@@ -2,7 +2,7 @@ name: Increment revision
 on:
   pull_request:
     branches: [main]
-    types: [opened]
+    types: [opened, reopened]
 permissions:
   contents: read
 jobs:
@@ -11,13 +11,21 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref != 'main'
     runs-on: ubuntu-24.04
+    env:
+      CAN_PUSH: ${{ secrets.PIPELINE_TOKEN != '' }}
     steps:
+      - name: Explain manual revision requirement
+        if: env.CAN_PUSH != 'true'
+        run: echo "::notice::PIPELINE_TOKEN is unavailable. Ensure Cargo.toml and Cargo.lock contain a newer application version before merging."
       # Only run the trusted base script. Read PR manifests as blobs.
       - uses: actions/checkout@v7
+        if: env.CAN_PUSH == 'true'
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           token: ${{ secrets.PIPELINE_TOKEN }}
-      - env:
+      - name: Increment revision if needed
+        if: env.CAN_PUSH == 'true'
+        env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.number }}
