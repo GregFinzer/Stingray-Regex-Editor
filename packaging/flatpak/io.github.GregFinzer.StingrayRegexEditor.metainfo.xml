@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.GregFinzer.StingrayRegexEditor</id>
+  <name>Stingray Regex Editor</name>
+  <summary>Build and test regular expressions locally</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.gregfinzer">
+    <name>Greg Finzer</name>
+  </developer>
+  <description>
+    <p>Test patterns, inspect groups and save regular expression libraries as JSON.</p>
+  </description>
+  <launchable type="desktop-id">io.github.GregFinzer.StingrayRegexEditor.desktop</launchable>
+  <url type="homepage">https://gregfinzer.github.io/Stingray-Regex-Editor/</url>
+  <url type="bugtracker">https://github.com/GregFinzer/Stingray-Regex-Editor/issues</url>
+  <url type="vcs-browser">https://github.com/GregFinzer/Stingray-Regex-Editor</url>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/GregFinzer/Stingray-Regex-Editor/main/docs/User/Images/Blue.png</image>
+      <caption>Expression editor and match results</caption>
+    </screenshot>
+  </screenshots>
+</component>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Stingray Regex Editor
+Comment=Build and test regular expressions locally
+Exec=stingray-regex-editor
+Icon=io.github.GregFinzer.StingrayRegexEditor
+Categories=Utility;Development;
+Terminal=false

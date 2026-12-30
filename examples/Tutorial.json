@@ -1,0 +1,291 @@
+{
+  "language": "DotNet",
+  "pattern": "elvis",
+  "sample": "Tutorial Sample Data\n\nHere is a space followed by backslah: \" \\\"\nSome people believe that Elvis is alive today.\nIt takes all kinds, I suppose. Elvis was sometimes\nknown as \"Elvis the Pelvis\". Here is ELviS with\nweird capitalization.\n\nRealistically, repeated words are easy to \nto compose and and hard to find.\n\nThe Queen of England visited Iraq and Qatar,\nbut she did not visit Quebec.\n\n<body>Here is some text</body>\n<p>A short paragraph</p>\n\naabab\n\nSSN=\n\nPhone numbers: 555-1212, 800 325-3535,\n650 555-1212, (800) 325-3535, (650) 555-1212,\n650) 555-1212.\n\nParentheses (ab(cd)ef) (g((hijk)l)m)n)o\n\nSSN=123-45-6789\n     555-44-3333 42-33-7777\nZip=95070 55901-1234 90210 902101\nIP Addresses: 123.456.789.012 255.243.190.101\n    12.1.34.2 12.1.34\n\nMississippi\nOne last phone number, filling the line.\n555-1234",
+  "replacement": "$& [${Day}-${Month}-${Year}]",
+  "flags": "ix",
+  "library": [
+    {
+      "name": "1. Find elvis",
+      "pattern": "elvis",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "2. Find elvis as a whole word",
+      "pattern": "\\belvis\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "3. Find text with \u201celvis\u201d followed by \u201calive\u201d",
+      "pattern": "\\belvis\\b.*\\balive\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "4. Find seven-digit phone numbers",
+      "pattern": "\\b\\d\\d\\d-\\d\\d\\d\\d",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "5. Another way to find seven-digit phone numbers",
+      "pattern": "\\b\\d{3}-\\d{4}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "6. Find words that start with the letter a",
+      "pattern": "\\ba\\w*\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "7. Find repeated strings of digits",
+      "pattern": "\\d+",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "8. Find six letter words",
+      "pattern": "\\b\\w{6}\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "9. Validate a seven-digit phone number",
+      "pattern": "^\\d{3}-\\d{4}$",
+      "flags": "imx",
+      "language": "DotNet"
+    },
+    {
+      "name": "10. Find all five and six letter words",
+      "pattern": "\\b\\w{5,6}\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "11. Find ten digit phone numbers",
+      "pattern": "\\b\\d{3}\\s\\d{3}-\\d{4}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "12. Social security number",
+      "pattern": "\\d{3}-\\d{2}-\\d{4}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "13. The first word in the line or in the text",
+      "pattern": "^\\w*",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "14. A ten digit phone number",
+      "pattern": "\\(?\\d{3}[) ]\\s?\\d{3}[- ]\\d{4}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "15. All strings that do not contain whitespace characters",
+      "pattern": "\\S+\t",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "16. Five and nine digit Zip Codes",
+      "pattern": "\\b\\d{5}-\\d{4}\\b|\\b\\d{5}\\b\t",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "17. Ten digit phone numbers, a better way",
+      "pattern": "(\\(\\d{3}\\)|\\d{3})\\s?\\d{3}[- ]\\d{4}\t",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "18. A simple IP address finder",
+      "pattern": "(\\d{1,3}\\.){3}\\d{1,3}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "19. A better IP address finder",
+      "pattern": "((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "20. Find repeated words",
+      "pattern": "\\b(\\w+)\\b\\s*\\1\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "21. Capture repeated word in a named group",
+      "pattern": "\\b(?<Word>\\w+)\\b\\s*\\k<Word>\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "22. The beginning of words ending with \u201cing\u201d",
+      "pattern": "\\b\\w+(?=ing\\b)",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "23. The end of words starting with \u201cre\u201d",
+      "pattern": "(?<=\\bre)\\w+\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "24. Three digits at the end of a word or number, preceded by another digit",
+      "pattern": "(?<=\\d)\\d{3}\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "25. Alphanumeric strings bounded by whitespace",
+      "pattern": "(?<=\\s)\\w+(?=\\s)",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "26. Words with \u201cq\u201d followed by any character other than \u201cu\u201d",
+      "pattern": "\\b\\w*q[^u]\\w*\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "27. Search for words with \u201cq\u201d not followed by \u201cu\u201d",
+      "pattern": "\\b\\w*q(?!u)\\w*\\b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "28. Three digits not followed by another digit",
+      "pattern": "\\d{3}(?!\\d)",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "29. Strings of 7 alphanumerics not preceded by a letter or space",
+      "pattern": "(?<![a-z ])\\w{7}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "30. Text between HTML tags",
+      "pattern": "(?<=<(\\w+)>).*(?=<\\/\\1>)",
+      "flags": "",
+      "language": "DotNet"
+    },
+    {
+      "name": "31. Text between HTML tags, with comments",
+      "pattern": "(?<=               # Search for a prefix, but exclude it\n    <(\\w+)>      # Match a tag of alphanumerics within angle brackets\n)                     # End the prefix\n\n    .*                # Match any text\n\n(?=                 # Search for a suffix, but exclude it\n    <\\/\\1>         # Match the previously captured tab preceded by \"/\"\n)                     # End the suffix",
+      "flags": "x",
+      "language": "DotNet"
+    },
+    {
+      "name": "32. The longest string starting with a and ending with b",
+      "pattern": "a.*b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "33. The shortest string starting with a and ending with b",
+      "pattern": "a.*?b",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "34. Each line up to and including the carriage return",
+      "pattern": "^.*\\r",
+      "flags": "imx",
+      "language": "DotNet"
+    },
+    {
+      "name": "35. Find forty characters ending in a new line",
+      "pattern": ".{40}\\n",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "36. Space followed by backslash with Octal constants",
+      "pattern": "\\040\\134",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "37. Space followed by backslash with Hexadecimal constants",
+      "pattern": "\\x20\\x5C",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "38. Space followed by backslash with Unicode constants",
+      "pattern": "\\u0020\\u005C",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "39. Last character in the line followed by carriage return (Ctrl-M) and then line feed (Ctrl-J)",
+      "pattern": ".?\\cM\\cJ",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "40. Find the first line",
+      "pattern": "\\A.*",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "41. Find the last line",
+      "pattern": ".*\\Z",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "42. Match the next character until a non-alphanumeric is reached",
+      "pattern": "\\G\\w   # Match succeeds if the first character in the search is alphanumeric",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "43. Match any opening or closing punctuation mark",
+      "pattern": "\\p{Ps}|\\p{Pe}",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "44. Search for matching parentheses",
+      "pattern": "\\(\n    (?>\n        [^()]+ \n        |    \\( (?<number>)\n        |    \\) (?<-number>)\n    )*\n    (?(number)(?!))\n\\)",
+      "flags": "x",
+      "language": "DotNet"
+    },
+    {
+      "name": "45. Turn off the IgnoreCase option within a non-capturing group",
+      "pattern": "(?-i:Elvis) # Turn IgnoreCase off within a noncapturing group",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "46. Turn off the IgnoreCase option for the rest of the enclosing group",
+      "pattern": "(?-i)Elvis    # Turn IgnoreCase off",
+      "flags": "ix",
+      "language": "DotNet"
+    },
+    {
+      "name": "47. Use conditional, find string with the same beginning and end",
+      "pattern": "(?<First>\\w{2,})(?<Second>\\w+)(?(Second)\\k<First>)",
+      "flags": "",
+      "language": "DotNet"
+    }
+  ]
+}

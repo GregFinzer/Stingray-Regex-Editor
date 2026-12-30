@@ -1,0 +1,207 @@
+{
+  "language": "DotNet",
+  "pattern": "(?<Month>\\d{1,2})/(?<Day>\\d{1,2})/(?<Year>(?:\\d{4}|\\d{2}))",
+  "sample": "Comma Separated Values\na,b,c,d,e\nDog,Cat,Puppy\n\nUS phone numbers, (800) 325-3535, (650) 555 1212\nUS zip codes, 95076-1234, 90210-6473\nDates:12/25/02 9/11/2001 11/22/63 12/7/41\n\nURLs:\nhttp://www.usgs.gov\nhttp://www.acl.lanl.gov/URI/archive/uri-archive.index.html\nftp://@host.com/\nftp://host.com/\nftp://foo:@host.com/\nftp://myname@host.dom/%2Fetc/motd\nfile://vms.host.edu/disk$user/my/notes/note12345.txt\nprospero://host.dom//pros/name\n\nIP addresses:\n123.54.63.0\n255.257.0.1  -> This one has an illegal number\n0.255.255.12\n\nUK Postal Codes:\nM1 1AA \nM60 1NW \nABD3 7BB -> This is an illegal format\nM1 1CA -> This has illegal letters (CIKMOV) in the second half\nW1A 1HQ \n\nCanadian Postal Codes:\nA1A 1A1\nB6C 8X7\n5 Shoreham Drive, Downsview, Ontario, M3N 1S4\n\nNetherlands Postal Codes:\n1234 ZA\n5678 KL\n0123 AZ -> Illegal number, must be 1000-9999\n5432 ABQ -> Too many characters\n\n \nHere is some text as bait for the multiple captures example:\nXYZAbcAbcAbcXYZAbcAb\nacacacac\n\n   Paris\n   in the\nthe spring\n\n{a[b(c)d]e}\n\nEmail:\nesupport@ultrapico.com\nmaynard@krebs.com\n\nHyperlinks\n<a href=\"http://www.codeproject.com\">The Code Project</a>\nHref=\"http://ultrapico.com/Expresso.htm\"\n\nKey-Value Pairs\nFurryAnimal=Dog\nNonFurryAnimal=Turtle\n\nHTML Tags\n<p>Hello World</p>\n<H1>Regular Expressions</H1>\n\nSocial Security Numbers\n123-45-6789\n987-65-4321\n\nMastercard\n5134567890123456\nVisa\n4234567890123\nAmex\n343456789012345\nDiners Club\n30045678901234\nDiscover\n6011567890123456\n\nNumbers\n123.56\n-234.5\n12\n+13\n0.56\n-.2\n.3\n25.\n1.38E-23\n0.2E45\n6E+19\n0AFD\n1CA0234F",
+  "replacement": "$& [${Day}-${Month}-${Year}]",
+  "flags": "cv",
+  "library": [
+    {
+      "name": "Dates",
+      "pattern": "(?<Month>\\d{1,2})/(?<Day>\\d{1,2})/(?<Year>(?:\\d{4}|\\d{2}))",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Zip Codes",
+      "pattern": "(?<Zip>\\d{5})-(?<Sub>\\d{4})",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Phone Numbers",
+      "pattern": "\\((?<AreaCode>\\d{3})\\)\\s*(?<Number>\\d{3}(?:-|\\s*)\\d{4})",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "All Words",
+      "pattern": "\\w+",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Five and Six Letter Words",
+      "pattern": "(?<=(?:\\s|\\G|\\A))\\w{5,6}(?=(?:\\s|\\Z|\\.|\\?|\\!))",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Sentences",
+      "pattern": "(?sx-m)[^\\r\\n].*?(?:(?:\\.|\\?|!)\\s)",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "IP Addresses",
+      "pattern": "(?<First>2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.(?<Second>2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.(?<Third>2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.(?<Fourth>2[0-4]\\d|25[0-5]|[01]?\\d\\d?)",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "URLs",
+      "pattern": "(?<Protocol>\\w+):\\/\\/(?<Domain>[\\w@][\\w.:@]+)\\/?[\\w\\.?=%&=\\-@/$,]*",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Show multiple captures within a group, when used with sample project",
+      "pattern": "(a(b)c)+(?x)   # Shows multiple captures in each group, also show use of comment",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Email Address",
+      "pattern": "([a-zA-Z0-9_\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([a-zA-Z0-9\\-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Doubled Words",
+      "pattern": "\\b(\\w+)\\s+\\1\\b",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Decimal Number",
+      "pattern": "^[+-]?(?:\\d+\\.?\\d*|\\d*\\.?\\d+)[\\r\\n]*$",
+      "flags": "cm",
+      "language": "DotNet"
+    },
+    {
+      "name": "Hexadecimal Number",
+      "pattern": "^[0-9a-fA-F]+[\\r\\n]*$",
+      "flags": "cm",
+      "language": "DotNet"
+    },
+    {
+      "name": "Scientific Notation",
+      "pattern": "^[+-]?(?<Mantissa>\\d+\\.?\\d*|\\d*\\.?\\d+)(?<Exponent>E[+\\-\\x20]?\\d+)?[\\r\\n]*$",
+      "flags": "cm",
+      "language": "DotNet"
+    },
+    {
+      "name": "Comma Separated Values",
+      "pattern": "^(?:(?<Item>[^,\\n]+),)+(?<LastItem>[^,\\n]+)[\\r\\n]*$",
+      "flags": "cm",
+      "language": "DotNet"
+    },
+    {
+      "name": "Key=Value Pairs",
+      "pattern": "(?<Keyword>\\w+)\\s*=\\s*(?<Value>.*)((?=\\W$)|\\z)",
+      "flags": "cm",
+      "language": "DotNet"
+    },
+    {
+      "name": "Find Hyperlinks",
+      "pattern": "href=\"(?<Link>.*?)\"",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Opening or Closing Punctuation",
+      "pattern": "[\\p{Pe}\\p{Ps}]",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Repetitions of More Than One Vowel",
+      "pattern": "[aeiou]{2,}",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Repetitions of More Than Three Consonants",
+      "pattern": "[bcdfghj-np-tv-z]{4,}",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Each Line of Text",
+      "pattern": "^.*$",
+      "flags": "cm",
+      "language": "DotNet"
+    },
+    {
+      "name": "First Line of Text",
+      "pattern": "\\A.*",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Last Line of Text",
+      "pattern": ".+\\Z$",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "String with the same beginning and end",
+      "pattern": "(?<First>\\w{2,})(?<Second>\\w+)(?(Second)\\k<First>)",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Find the end of words that begin with \"re\"",
+      "pattern": "(?<=\\bre)\\w+\\b",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Find the beginning of words that end with \"ing\"",
+      "pattern": "\\b\\w+(?=ing\\b)",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Text between HTML Tags",
+      "pattern": "<(?<tag>\\w*)>(?<text>.*)</\\k<tag>>",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Social Security Number",
+      "pattern": "\\d{3}-\\d{2}-\\d{4}",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Search for Matching Parentheses",
+      "pattern": "\\(\n    (?>\n        [^()]+ \n        |    \\( (?<number>)\n        |    \\) (?<-number>)\n    )*\n    (?(number)(?!))\n\\)\n",
+      "flags": "cixv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Canadian Postal Code",
+      "pattern": "\\b[A-Z-[DFIOQUWZ]]\\d[A-Z-[DFIOQU]]\\ +\\d[A-Z-[DFIOQU]]\\d\\b",
+      "flags": "c",
+      "language": "DotNet"
+    },
+    {
+      "name": "UK Postal Code",
+      "pattern": "\\b([A-Z]{1,2}\\d[A-Z]|[A-Z]{1,2}\\d{1,2})\\ +\\d[A-Z-[CIKMOV]]{2}\\b",
+      "flags": "c",
+      "language": "DotNet"
+    },
+    {
+      "name": "Netherlands Postal Code",
+      "pattern": "\\b[1-9]\\d{3}\\ +[A-Z]{2}\\b",
+      "flags": "c",
+      "language": "DotNet"
+    },
+    {
+      "name": "Credit Card Validator",
+      "pattern": "^\n(?:(?<Mastercard>5[1-5]\\d{14})|\n(?<Visa>4(?:\\d{15}|\\d{12}))|\n(?<Amex>3[47]\\d{13})|\n(?<DinersClub>3(?:0[0-5]|6[0-9]|8[0-9])\\d{11})|\n(?<Discover>6011\\d{12}))\n\\s*$",
+      "flags": "cmx",
+      "language": "DotNet"
+    }
+  ]
+}

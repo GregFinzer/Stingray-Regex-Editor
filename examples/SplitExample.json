@@ -1,0 +1,21 @@
+{
+  "language": "DotNet",
+  "pattern": "([;|])|(\\n)",
+  "sample": "Click the \"Split\" button!\nThis is a test;Another item\nA third item;A fourth item.\nHere is an entire line\nDog|Cat|Fish\nAnd this is the final item.",
+  "replacement": "",
+  "flags": "cv",
+  "library": [
+    {
+      "name": "Match semicolon, end of line, or pipe symbol",
+      "pattern": "[;|]|\\n",
+      "flags": "cv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Match with capture groups",
+      "pattern": "([;|])|(\\n)",
+      "flags": "cv",
+      "language": "DotNet"
+    }
+  ]
+}

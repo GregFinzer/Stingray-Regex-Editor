@@ -1,0 +1,39 @@
+name: stingray-regex-editor
+arch: "@ARCH@"
+platform: linux
+section: utils
+version: "@VERSION@"
+release: "1"
+maintainer: Greg Finzer <GregFinzer@users.noreply.github.com>
+description: Desktop regular expression editor and tester
+homepage: https://gregfinzer.github.io/Stingray-Regex-Editor/
+license: MIT
+
+contents:
+  - src: "@BINARY@"
+    dst: /usr/bin/stingray-regex-editor
+    file_info:
+      mode: 0755
+  - src: packaging/stingray-regex-editor.desktop
+    dst: /usr/share/applications/io.github.GregFinzer.StingrayRegexEditor.Installed.desktop
+  - src: assets/Icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/io.github.GregFinzer.StingrayRegexEditor.Installed.png
+  - src: LICENSE
+    dst: /usr/share/licenses/stingray-regex-editor/LICENSE
+
+overrides:
+  deb:
+    depends:
+      - libgtk-3-0t64 | libgtk-3-0
+      - libwebkit2gtk-4.1-0
+      - xdg-utils
+  rpm:
+    depends:
+      - gtk3
+      - webkit2gtk4.1
+      - xdg-utils
+  archlinux:
+    depends:
+      - gtk3
+      - webkit2gtk-4.1
+      - xdg-utils

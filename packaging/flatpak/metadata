@@ -1,0 +1,4 @@
+[Application]
+name=io.github.GregFinzer.StingrayRegexEditor
+runtime=org.gnome.Platform/@ARCH@/50
+sdk=org.gnome.Sdk/@ARCH@/50

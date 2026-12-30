@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Stingray Regex Editor
+Exec=stingray-regex-editor
+Icon=io.github.GregFinzer.StingrayRegexEditor.Installed
+StartupWMClass=io.github.GregFinzer.StingrayRegexEditor.Installed
+Categories=Utility;
+Terminal=false

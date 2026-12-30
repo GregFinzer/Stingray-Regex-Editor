@@ -1,0 +1,497 @@
+const byId=id=>document.getElementById(id);
+const send=(action,data)=>window.ipc.postMessage(JSON.stringify({action,data}));
+const log=label=>send("Log",label);
+const vm=new EditorViewModel();
+const pattern=byId("pattern"), sample=byId("sample"), output=byId("output");
+const statusLine=byId("status");
+const actions=["Run Match","Partial Match","Exclude Match","Replace","Validate","Split"];
+const projects=["Sample Project","Tutorial","Validation Example","Split Example","Parse Nested HTML"];
+const menus={
+ File:["New Project","Open Project","Save Project","Save Project As",...projects,"Read Input Data","Save Input Data","Exit"],
+ Edit:["Undo","Redo","Cut","Copy","Paste","Select All","Find and Replace","Insert Unicode"],
+ Settings:["Word Wrap","Larger Text","Smaller Text","Reset Settings"],
+ Library:["Expression Library","Add Expression","Edit Expression","Read Library","Append Library","Save Library","Restore Library"],
+ Tools:[...actions,"Design Mode","View Code","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
+ Help:["About","Help","View Log Files"]
+};
+const icons={
+ "New Project":"M5 2h9l5 5v15H5z M14 2v6h5 M9 15h6m-3-3v6",
+ "Open Project":"M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z",
+ "Save Project":"M3 3h14l4 4v14H3z M7 3v6h9V3M7 21v-8h10v8",
+ "Run Match":"M6 3l14 9-14 9z","Partial Match":"M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7M6 9h6",
+ "Exclude Match":"M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7M7 7l4 4m0-4-4 4",
+ Replace:"M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4",
+ Validate:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l4 4 6-8",
+ Split:"M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 8l13 12M8 16 21 4",
+ "Design Mode":"M3 21l2-6L17 3l4 4L9 19z M14 6l4 4",
+ "Expression Library":"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+ "View Code":"M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-2 18",
+ "Timing Test":"M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 8v5l4 2M9 2h6",
+ Help:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4 3l-1 2m0 3v.2",
+ Delete:"M5 5l14 14M19 5 5 19",Add:"M12 4v16M4 12h16",Select:"M5 12l5 5L20 6",
+ "View Log Files":"M4 3h16v18H4z M8 8h8M8 12h8M8 16h6",
+ About:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6m0-10v1"
+};
+function element(tag,parent,text){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function button(parent,label,handler,compact=false){
+  const b=element("button",parent);
+  b.title=label;
+  const path=icons[label]||icons[label.split(" ")[0]]||"M5 12h14m-6-6 6 6-6 6";
+  if(compact||parent.closest("nav")||icons[label]){
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");
+    const shape=document.createElementNS(svg.namespaceURI,"path");
+    shape.setAttribute("d",path);svg.append(shape);b.append(svg);
+  }
+  if(!compact)b.append(label);
+  b.onclick=()=>handler(label);
+  return b;
+}
+function initializeMenus(){
+  for(const [name,items] of Object.entries(menus)){
+    const menu=element("details",byId("menus"));
+    element("summary",menu,name).accessKey=name[0].toLowerCase();
+    const list=element("div",menu);
+    for(const item of items)button(list,item,execute);
+    if(name==="Help"&&byId("testError"))list.append(byId("testError"));
+  }
+  for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Timing Test","Help"])
+    button(byId("toolbar"),name,execute,true);
+  for(const name of ["Test Mode","Design Mode","Expression Library",...actions])button(byId("tabs"),name,execute);
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("button,summary");
+    if(b)log(b.closest(".scroll")?"Select result or token":b.title||b.id||b.textContent);
+    for(const menu of document.querySelectorAll("nav details"))if(e.target!==menu.firstChild)menu.open=false;
+  },true);
+  document.addEventListener("input",e=>{
+    log("Edit "+(e.target.id||"option"));
+    if(e.target.hasAttribute("aria-invalid"))clearErrors();
+  });
+}
+function clearErrors(){
+  document.querySelectorAll("[aria-invalid]").forEach(n=>n.removeAttribute("aria-invalid"));
+  document.querySelectorAll("ul").forEach(list=>{list.hidden=true;list.replaceChildren();});
+}
+function invalid(id,message){
+  const field=byId(id);
+  field.setAttribute("aria-invalid","true");
+  const dialog=field.closest("dialog");
+  const list=dialog?dialog.querySelector("ul"):byId("validation");
+  element("li",list,message);
+  list.hidden=false;list.scrollIntoView({block:"nearest"});
+  log("Validation failed "+id);
+}
+function mode(name){
+  byId("workspace").className=name;
+  const i=["test","design","library"].indexOf(name);
+  [...byId("tabs").children].forEach((b,j)=>b.classList.toggle("active",i===j));
+  if(name==="library")refreshLists();
+}
+function flags(target,language,active){
+  const box=byId(target);box.replaceChildren();
+  for(const flag of languages[language][1]){
+    const label=element("label",box);
+    const input=element("input",label);
+    input.type="checkbox";input.value=flag;input.checked=active.includes(flag);
+    label.append(options[flag]);
+  }
+}
+function checked(id){return [...byId(id).querySelectorAll(":checked")].map(c=>c.value).join("");}
+function sync(){
+  for(const field of ["pattern","replacement","sample","language"])vm.project[field]=byId(field).value;
+  vm.project.flags=checked("flags");
+}
+function bind(){
+  for(const field of ["pattern","replacement","sample","language"])byId(field).value=vm.project[field];
+  flags("flags",vm.project.language,vm.project.flags);
+  refreshLists();renderTree();resetResults();clearErrors();
+}
+function resetResults(){
+  output.value="";byId("results").replaceChildren();statusLine.textContent="Ready";
+}
+let pending=null,benchmark=null;
+function timing(){
+  clearErrors();sync();
+  const count=byId("iterations").value;
+  if(!count||+count>1000000)return invalid("iterations","Iterations must be between 0 and 1,000,000.");
+  if(!pattern.value)return invalid("iterations","Enter an expression before testing.");
+  if(pending||benchmark)return;
+  if(+count===0){byId("metrics").textContent="No runs requested.";return;}
+  benchmark={count:+count,runs:0,start:performance.now(),request:vm.request("Run Match")};
+  byId("benchmark").disabled=true;
+  send("Run",benchmark.request);
+}
+function timingResult(message){
+  if(!benchmark)return false;
+  if(!byId("timing").open||message.invalid){
+    if(message.invalid)invalid("iterations",message.invalid);
+    benchmark=null;byId("benchmark").disabled=false;return true;
+  }
+  const elapsed=performance.now()-benchmark.start;
+  const runs=++benchmark.runs;
+  byId("metrics").textContent=runs+" runs · "+elapsed.toFixed(1)+" ms total · "+(elapsed/runs).toFixed(2)+" ms per run";
+  if(runs<benchmark.count)send("Run",benchmark.request);
+  else{benchmark=null;byId("benchmark").disabled=false;}
+  return true;
+}
+function run(action){
+  if(pending||benchmark)return;
+  clearErrors();sync();
+  const {selectionStart:start,selectionEnd:end}=pattern;
+  if(actions.slice(1,3).includes(action)&&start===end)return invalid("pattern","Select part of the regular expression.");
+  const request=vm.request(action,start,end);
+  if(!request.pattern)return invalid("pattern","Regular Expression is required.");
+  mode("test");resetResults();
+  pending={action,start:performance.now(),project:{...vm.project}};
+  statusLine.textContent="Evaluating…";
+  send("Run",request);
+}
+function highlight(field,start,end){
+  field.focus();field.setSelectionRange(start,end);
+  const lines=field.value.slice(0,start).split("\n").length-1;
+  field.scrollTop=Math.max(0,lines*parseFloat(getComputedStyle(field).lineHeight)-field.clientHeight/2);
+}
+function showMatches({rows,names}){
+  if(!pending)return;
+  const {action,start,project}=pending;pending=null;sync();
+  if(sample.value!==project.sample||pattern.value!==project.pattern||vm.project.language!==project.language||vm.project.flags!==project.flags||vm.project.replacement!==project.replacement){resetResults();return;}
+  const elapsed=Math.round(performance.now()-start);
+  vm.remember();refreshLists();
+  const container=byId("results");
+  if(action==="Validate"){
+    const lines=project.sample.split("\n");let offset=0;
+    output.value=lines.map((line,i)=>{
+      const label=(rows[i].length?"Valid":"Invalid")+" · "+(i+1)+"  "+line;
+      const pos=offset;offset+=line.length+1;
+      button(container,label,()=>highlight(sample,pos,pos+line.length));
+      return label;
+    }).join("\n");
+    statusLine.textContent=rows.filter(r=>r.length).length+" of "+lines.length+" lines matched";
+    return;
+  }
+  const matches=rows[0];
+  if(!names.length)names=inferNames(project.pattern);
+  output.value=transform(action,project,matches,names);
+  let count=0;
+  for(const groups of matches){
+    if(++count>1000)break;
+    const details=element("details",container);
+    const [a,b]=groups[0];
+    const summary=element("summary",details,"Match "+count+"   ["+a+", "+b+")   "+sample.value.slice(a,Math.min(b,a+160)));
+    summary.onclick=()=>highlight(sample,a,b);
+    groups.forEach((range,i)=>{
+      if(range)button(details,(names[i]||i)+"   "+sample.value.slice(range[0],Math.min(range[1],range[0]+160)),()=>highlight(sample,...range));
+    });
+  }
+  if(!matches.length)element("p",container,"No matches");
+  statusLine.textContent=action+"   ·   "+matches.length+" matches"+(matches.length>1000?" (first 1,000 shown)":"")+"   ·   "+elapsed+" ms";
+}
+function inferNames(source){
+  return ["0",...[...source.matchAll(/(?<!\\)\((?:\?<(\w+)>|(?!\?))/g)].map(m=>m[1]||"")];
+}
+let token=null;
+function renderTree(){
+  const root=byId("tree");root.replaceChildren();token=null;
+  let current=root,depth=0;
+  for(const t of analyze(pattern.value,byId("spaces").checked)){
+    if(t.text===")"&&depth){current=current.parentElement;depth--;}
+    if(t.text.startsWith("(")&&depth<30){
+      current=element("details",current);current.open=true;depth++;
+      element("summary",current,t.description);
+    }
+    const label=(t.text.trim()?t.text:JSON.stringify(t.text))+"   "+t.description;
+    const b=button(current,label,()=>{
+      root.querySelector(".selected")?.classList.remove("selected");
+      b.classList.add("selected");token=t;highlight(pattern,t.start,t.end);
+    });
+    b.oncontextmenu=e=>{e.preventDefault();log("Edit analyzer token");token=t;editToken();};
+  }
+}
+function editToken(){
+  if(!token)return invalid("pattern","Select a token in Regex Analyzer first.");
+  byId("tokenText").value=token.text;byId("token").showModal();
+}
+function insert(field,text,start=field.selectionStart,end=field.selectionEnd){
+  if(field.value.length+text.length-(end-start)>field.maxLength)return invalid(field.id,"Text exceeds the field limit.");
+  field.setRangeText(text,start,end,"end");field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function build(){
+  for(const name of ["Collapse","Expand","Edit","Delete"])button(byId("analysisBar"),name,()=>{
+    if(name==="Edit")editToken();
+    else if(name==="Delete"){if(token)insert(pattern,"",token.start,token.end);}
+    else document.querySelectorAll("#tree details").forEach(d=>d.open=name==="Expand");
+  });
+  byId("spaces").onchange=renderTree;
+  byId("applyToken").onclick=()=>{byId("token").close();insert(pattern,byId("tokenText").value,token.start,token.end);};
+  let category;
+  function choose(name){
+    category=name;
+    for(const b of byId("categories").children)b.classList.toggle("active",b.title===name);
+    const choices=byId("choices");choices.replaceChildren();
+    byId("fragment").value=builder[name][0];
+    for(const text of builder[name])button(choices,text,()=>byId("fragment").value=text);
+  }
+  for(const name in builder)button(byId("categories"),name,choose);
+  choose("Characters");
+  byId("insert").onclick=()=>{
+    const field=category==="Substitutions"?byId("replacement"):pattern;
+    insert(field,byId("fragment").value.replace("…",()=>field.value.slice(field.selectionStart,field.selectionEnd)));
+  };
+  for(const id of ["minimum","maximum"])byId(id).oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
+  byId("repeat").onclick=()=>{
+    clearErrors();
+    const [a,b]=["minimum","maximum"].map(id=>byId(id).value);
+    if(!a||+a>1000000)invalid("minimum","Minimum must be between 0 and 1,000,000.");
+    if(!b||+b>1000000||+b<+a)invalid("maximum","Maximum must be between Minimum and 1,000,000.");
+    if(!byId("validation").hidden)return;
+    const field=byId("fragment");
+    insert(field,"{"+a+","+b+"}"+(byId("lazy").checked?"?":""),field.value.length,field.value.length);
+  };
+}
+function refreshLists(){
+  for(const [id,list] of [["entries",vm.project.library],["history",vm.recent]]){
+    const select=byId(id);const index=select.selectedIndex;
+    select.replaceChildren();
+    for(const item of list)select.add(new Option(item.name,item.pattern));
+    select.selectedIndex=Math.max(0,Math.min(index,list.length-1));
+  }
+}
+function editEntry(index){
+  sync();clearErrors();
+  const item=index<0?vm.project:vm.project.library[index];
+  if(!item)return;
+  byId("description").value=index<0?"":item.name;
+  byId("editPattern").value=item.pattern;
+  byId("editLanguage").value=item.language;
+  flags("editFlags",item.language,item.flags);
+  byId("editor").showModal();
+  byId("commit").onclick=()=>{
+    clearErrors();
+    const name=byId("description").value.trim(),expression=byId("editPattern").value;
+    if(!name)invalid("description","Description is required.");
+    if(!expression)invalid("editPattern","Regular Expression is required.");
+    if(!name||!expression)return;
+    const entry={name,pattern:expression,language:byId("editLanguage").value,flags:checked("editFlags")};
+    const i=index<0?vm.project.library.length:index;
+    vm.project.library[i]=entry;refreshLists();byId("entries").selectedIndex=i;byId("editor").close();
+  };
+}
+function setupLibrary(){
+  for(const [bar,id,commands] of [["libraryBar","entries",["Select","Add","Edit","Delete","Up","Down"]],
+      ["recentBar","history",["Select","Add to Library","Delete","Delete All"]]]){
+    const select=byId(id);
+    function change(action){
+      sync();
+      const list=id==="entries"?vm.project.library:vm.recent;
+      const i=select.selectedIndex;
+      if(action==="Add")return editEntry(-1);
+      if(i<0)return;
+      if(action==="Select"||action==="Add to Library"){
+        const {pattern,flags,language}=list[i];
+        Object.assign(vm.project,{pattern,flags,language});bind();
+        if(action==="Add to Library")editEntry(-1);else mode("test");
+      }
+      if(action==="Edit")editEntry(i);
+      if(action==="Delete")list.splice(i,1);
+      if(action==="Delete All")list.length=0;
+      if(action==="Up"||action==="Down"){
+        const j=i+(action==="Up"?-1:1);
+        if(list[j]){[list[j],list[i]]=[list[i],list[j]];select.selectedIndex=j;}
+      }
+      refreshLists();
+    }
+    for(const action of commands)button(byId(bar),action,change);
+    select.ondblclick=()=>{log("Select expression");change("Select");};
+    select.onkeydown=e=>{if(e.key==="Enter")change("Select");};
+  }
+}
+function loadFile(kind,data){
+  sync();
+  if(kind==="Sample"){
+    if(data.length>limits.sample)return invalid("sample","Sample Text exceeds 10,485,760 characters.");
+    sample.value=data;resetResults();return;
+  }
+  const parsed=JSON.parse(data);
+  if(kind==="Project"){vm.load(parsed);send("AcceptProject");}
+  else if(kind==="Session"){
+    vm.load(parsed.project);vm.recent=libraryItems(parsed.recent);
+    applyDisplay(parsed.display);
+  }else{
+    vm.project.library=(kind==="Append"?vm.project.library:[]).concat(libraryItems(parsed));mode("library");
+  }
+  bind();
+}
+function exportResult(type){
+  const lines=output.value.split("\n");
+  let text=output.value;
+  if(type==="CSV"||type==="TSV"){
+    const sep=type==="CSV"?",":"\t";
+    text="Row"+sep+"Value\n"+lines.map((s,i)=>(i+1)+sep+'"'+s.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join("\n");
+  }
+  if(type==="XML")text="<results>\n"+lines.map(s=>"<item>"+s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")+"</item>").join("\n")+"\n</results>";
+  send("Save",[type,text]);
+}
+let focused=pattern;
+let display={wrap:true,size:15};
+function applyDisplay(data){
+  display={wrap:!!data?.wrap,size:Math.min(32,Math.max(10,Number(data?.size)||15))};
+  for(const field of document.querySelectorAll("main textarea")){
+    field.wrap=display.wrap?"soft":"off";field.style.fontSize=display.size+"px";field.style.lineHeight="1.35";
+  }
+}
+function execute(action){
+  sync();clearErrors();
+  if(actions.includes(action))return run(action);
+  if(action==="Timing Test")return byId("timing").showModal();
+  if(projects.includes(action)){send("NewProject");vm.load(examples[projects.indexOf(action)]);bind();mode("test");return;}
+  if(action.startsWith("Export "))return exportResult(action.slice(7));
+  switch(action){
+    case "Test Mode":mode("test");break;
+    case "Design Mode":mode("design");break;
+    case "Expression Library":mode("library");break;
+    case "Add Expression":editEntry(-1);break;
+    case "Edit Expression":mode("library");editEntry(byId("entries").selectedIndex);break;
+    case "Restore Library":vm.project.library=libraryItems(examples[0].library);refreshLists();break;
+    case "New Project":send("NewProject");vm.load({...examples[0],pattern:"",sample:"",replacement:"",library:vm.project.library});mode("test");bind();break;
+    case "Open Project":send("Read","Project");break;
+    case "Save Project":case "Save Project As":send("Save",[action==="Save Project"?"Project":"Project As",JSON.stringify(vm.project,null,2)]);break;
+    case "Read Input Data":send("Read","Sample");break;
+    case "Save Input Data":send("Save",["Sample",sample.value]);break;
+    case "Save Library":send("Save",["Library",JSON.stringify(vm.project.library,null,2)]);break;
+    case "Read Library":case "Append Library":send("Read",action==="Read Library"?"Library":"Append");break;
+    case "Exit":send("Exit");break;
+    case "About":byId("about").showModal();break;
+    case "Help":send("Open","Help");break;
+    case "View Log Files":send("Open","Logs");break;
+    case "Copy Results":send("Copy",output.value);break;
+    case "View Code":byId("snippet").value=snippet(vm.project);byId("code").showModal();break;
+    case "Word Wrap":applyDisplay({...display,wrap:!display.wrap});break;
+    case "Larger Text":case "Smaller Text":applyDisplay({...display,size:display.size+(action==="Larger Text"?1:-1)});break;
+    case "Reset Settings":applyDisplay({wrap:true,size:15});theme("Blue");send("Theme","Blue");break;
+    case "Find and Replace":byId("find").showModal();break;
+    case "Insert Unicode":mode("design");byId("fragment").value="\\u0020";byId("fragment").select();break;
+    case "Select All":focused.select();break;
+    case "Copy":send("Copy",focused.value.slice(focused.selectionStart,focused.selectionEnd));break;
+    default:focused.focus();if(!document.execCommand(action.toLowerCase()))statusLine.textContent="Use the keyboard shortcut for "+action+".";
+  }
+}
+function findText(all){
+  clearErrors();
+  const needle=byId("needle").value;
+  if(!needle)return invalid("needle","Find is required.");
+  if(all&&!focused.readOnly){
+    const text=focused.value;
+    const replacement=byId("sub").value;
+    if(replacement.length>needle.length && text.length+(text.split(needle).length-1)*(replacement.length-needle.length)>focused.maxLength)
+      return invalid("sub","Replacement exceeds the field limit.");
+    byId("find").close();insert(focused,text.replaceAll(needle,()=>replacement),0,text.length);return;
+  }
+  let i=focused.value.indexOf(needle,focused.selectionEnd);
+  if(i<0)i=focused.value.indexOf(needle);
+  if(i<0)return invalid("needle","Text was not found.");
+  byId("find").close();highlight(focused,i,i+needle.length);
+}
+function theme(name){
+  document.documentElement.className=name.toLowerCase();
+  byId("theme").value=name;
+}
+function receive(message){
+  try{
+    if(message.preferences){theme(message.preferences.theme);byId("version").textContent="Version "+message.version;}
+    if(message.session)loadFile("Session",message.session);
+    if(message.closing){sync();send("Session",JSON.stringify({project:vm.project,recent:vm.recent,display}));}
+    if((message.matches||message.invalid)&&timingResult(message))return;
+    if(message.matches)showMatches(message.matches);
+    if(message.invalid){pending=null;statusLine.textContent="";invalid("pattern",message.invalid);}
+    if(message.file)loadFile(message.file,message.data);
+    if(message.report){pending=null;benchmark=null;byId("benchmark").disabled=false;showReport(message);}
+    if(message.notice)byId("notice").textContent=message.notice;
+    if(message.status)statusLine.textContent=message.status;
+  }catch(error){pending=null;invalid("pattern","Unable to complete operation. "+error.message);}
+}
+function initialize(){
+  initializeMenus();build();setupLibrary();
+  byId("benchmark").onclick=timing;
+  byId("iterations").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
+  for(const [id,container] of [["language","flags"],["editLanguage","editFlags"]]){
+    for(const [key,[name]] of Object.entries(languages))byId(id).add(new Option(name,key));
+    byId(id).onchange=e=>{flags(container,e.target.value,checked(container));if(id==="language")resetResults();};
+  }
+  byId("theme").onchange=e=>{theme(e.target.value);send("Theme",e.target.value);};
+  byId("next").onclick=()=>findText(false);byId("change").onclick=()=>findText(true);
+  byId("copyCode").onclick=()=>send("Copy",byId("snippet").value);
+  byId("saveCode").onclick=()=>send("Save",["Code",byId("snippet").value]);
+  for(const field of document.querySelectorAll("main textarea")){
+    field.onfocus=()=>focused=field;
+    field.oninput=()=>{if(field===pattern)renderTree();resetResults();};
+  }
+  for(const b of document.querySelectorAll("[data-open]"))b.onclick=()=>send("Open",b.dataset.open);
+  for(const b of document.querySelectorAll("[data-action]"))b.onclick=()=>send(b.dataset.action);
+  for(const b of document.querySelectorAll(".ok"))b.onclick=()=>b.closest("dialog").close();
+  document.onkeydown=e=>{
+    if(e.key==="Escape")document.querySelectorAll("nav details").forEach(m=>m.open=false);
+    if(document.querySelector("dialog[open]"))return;
+    const shortcuts={q:"Exit",n:"New Project",o:"Open Project",s:"Save Project",p:"Partial Match",u:"Exclude Match",d:"Design Mode",f:"Find and Replace"};
+    const action=e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="c"?"Copy Results":e.key==="F5"?"Run Match":e.key==="F1"?"Help":(e.ctrlKey||e.metaKey)?shortcuts[e.key]:null;
+    if(action){e.preventDefault();log(action);execute(action);}
+  };
+  applyDisplay(display);bind();mode("test");send("Ready");
+}
+function redact(text) {
+  const sensitive = /\b(password|passwd|pwd|secret|token|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|client[ _-]?secret|connection[ _-]?string|authorization|bearer|user[ _-]?(name|id)|server|data source)\b\s*(?:["']?\s*[:=]|\bis\b|\bbearer\b).*|\bbearer\s+.*|(?:[a-z]:\\|\/|\\\\|https?:\/\/).*|\S+@\S+|\b(?:gh[pousr]_|github_pat_|sk-)\S+/gi;
+  return text.replace(/~~~/g, "---").replace(sensitive, "[redacted]");
+}
+
+function timeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
+  } catch {
+    return "Unknown";
+  }
+}
+
+function showReport(message) {
+  const dialog = byId("error");
+  if (dialog.open) {
+    byId("notice").textContent = message.operation + " failed.";
+    return;
+  }
+  byId("operation").textContent = message.operation;
+  byId("doing").value = byId("expected").value = byId("notice").textContent = "";
+  byId("frequency").selectedIndex = 0;
+  byId("report").hidden = true;
+  byId("toggle").textContent = "Show Details";
+  const details = [
+    message.report, "", "## Display and Locale", "~~~text",
+    "Active Window: " + (byId("about").open ? "About" : "Main"),
+    "Screen resolution: " + screen.width + "x" + screen.height,
+    "Display scaling: " + Math.round(devicePixelRatio * 100) + "%",
+    "Culture: " + navigator.language,
+    "Time Zone: " + timeZone(), "~~~"
+  ].join("\n");
+  dialog.oninput = () => {
+    byId("report").value = [
+      "# Application Error Report", "", "## User Description", "~~~text",
+      "What were you doing: " + redact(byId("doing").value),
+      "What did you expect: " + redact(byId("expected").value),
+      "Reproducibility: " + byId("frequency").value, "~~~", "", details
+    ].join("\n");
+  };
+  dialog.oninput();
+  dialog.showModal();
+}
+
+byId("toggle").onclick = () => {
+  const report = byId("report");
+  report.hidden = !report.hidden;
+  byId("toggle").textContent = report.hidden ? "Show Details" : "Hide Details";
+};
+byId("error").onclose = () => send("Dismiss");
+byId("copyReport").onclick = () => send("CopyReport", byId("report").value);
+byId("saveReport").onclick = () => send("SaveReport", byId("report").value);
+initialize();

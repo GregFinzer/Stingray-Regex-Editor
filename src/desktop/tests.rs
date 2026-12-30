@@ -1,0 +1,172 @@
+use super::*;
+use crate::engine::Language;
+use std::path::Path;
+
+#[derive(Default)]
+struct Mock {
+    messages: Vec<Value>,
+    report: Option<PathBuf>,
+    clipboard: String,
+    fail: bool,
+}
+impl Platform for Mock {
+    fn send(&mut self, data: Value) -> bool {
+        self.messages.push(data);
+        !self.fail
+    }
+    fn set_theme(&mut self, _: WindowTheme) {}
+    fn copy(&mut self, text: &str) -> bool {
+        self.clipboard = text.into();
+        !self.fail
+    }
+    fn choose_path(&self, _: &str, _: bool) -> Option<PathBuf> {
+        self.report.clone()
+    }
+    fn report_path(&self) -> Option<PathBuf> {
+        self.report.clone()
+    }
+    fn open(&mut self, _: &Path) -> io::Result<()> {
+        if self.fail {
+            Err(io::ErrorKind::NotFound.into())
+        } else {
+            Ok(())
+        }
+    }
+    fn post_message(&mut self) -> impl FnOnce(Message) + Send + 'static {
+        |_| {}
+    }
+}
+fn desktop(path: &Path) -> Desktop<Mock> {
+    Desktop::new(
+        Mock {
+            report: Some(path.join("report.md")),
+            ..Default::default()
+        },
+        Some(path.join("settings.json")),
+        Diagnostics::isolated(path),
+    )
+}
+#[test]
+fn preferences_and_session_round_trip() {
+    use Message::*;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    app.handle(Ready);
+    app.handle(Theme(AppTheme::Dark));
+    app.handle(Log("Theme changed".into()));
+    assert!(!app.handle(Exit));
+    assert!(app.handle(Session("project".into())));
+    let mut next = desktop(dir.path());
+    next.handle(Ready);
+    assert_eq!(next.preferences.theme, AppTheme::Dark);
+    assert_eq!(next.platform.messages[0]["session"], "project");
+    assert_eq!(AppTheme::Silver.name(), "Silver");
+    assert!(storage::webview_dir().is_some());
+    assert!(storage::settings_path().is_some());
+}
+#[test]
+fn failed_settings_report_and_dismiss() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    app.settings_path = None;
+    app.ready();
+    assert!(app.platform.messages.last().unwrap()["report"].is_string());
+    assert!(!app.save_session("".into()));
+    assert!(app.close());
+    assert!(app.handle(Message::Dismiss));
+}
+#[test]
+fn clipboard_reports_and_targets() {
+    use Message::*;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    app.handle(Copy("results".into()));
+    assert_eq!(app.platform.clipboard, "results");
+    app.handle(CopyReport("report".into()));
+    app.handle(SaveReport("report".into()));
+    assert_eq!(
+        fs::read_to_string(dir.path().join("report.md")).unwrap(),
+        "report"
+    );
+    for target in [
+        Target::Website,
+        Target::Help,
+        Target::Issues,
+        Target::License,
+        Target::Latest,
+        Target::Logs,
+    ] {
+        app.handle(Open(target));
+    }
+    app.platform.fail = true;
+    app.platform.report = Some(dir.path().into());
+    app.handle(SaveReport("".into()));
+    app.handle(Copy("".into()));
+    app.handle(Open(Target::Help));
+    assert!(app.platform.messages.last().unwrap()["report"].is_string());
+}
+#[test]
+fn evaluation_and_error_handling() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    app.handle(Message::Run(Request {
+        language: Language::Python,
+        pattern: "".into(),
+        sample: "".into(),
+        flags: "".into(),
+        lines: false,
+    }));
+    assert!(app.busy);
+    app.handle(Message::Finished(Ok(Err("invalid".into()))));
+    assert_eq!(app.platform.messages.last().unwrap()["invalid"], "invalid");
+    app.finish(Ok(Ok(Matches {
+        names: vec![],
+        rows: vec![],
+    })));
+    app.finish(Err(test_error()));
+    assert!(!app.busy);
+    app.handle(Message::TestErrorDialog);
+    assert!(app.platform.messages.last().unwrap()["report"].is_string());
+    for kind in ["CSV", "Sample", "Project"] {
+        let _dialog = file_dialog(kind);
+    }
+}
+
+#[test]
+fn file_commands_preserve_contents_and_report_io_errors() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    let content = include_str!("../../examples/Sample.json");
+    app.handle(Message::Save("Project".into(), content.into()));
+    app.handle(Message::Read("Project".into()));
+    assert_eq!(app.platform.messages.last().unwrap()["data"], content);
+    app.platform.report = Some(dir.path().to_owned());
+    app.save("Sample", "fail");
+    assert_eq!(
+        app.platform.messages.last().unwrap()["operation"],
+        "Saving file"
+    );
+    app.read("Sample");
+    assert_eq!(
+        app.platform.messages.last().unwrap()["operation"],
+        "Reading file"
+    );
+}
+
+#[test]
+fn save_reuses_only_an_accepted_project_path() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    app.handle(Message::Save("Project As".into(), "first".into()));
+    app.handle(Message::NewProject);
+    assert!(app.project_path.is_none());
+    app.read("Project");
+    assert!(app.project_path.is_none());
+    app.handle(Message::AcceptProject);
+    app.platform.report = None;
+    app.save("Project", "second");
+    assert_eq!(
+        fs::read_to_string(app.project_path.unwrap()).unwrap(),
+        "second"
+    );
+}

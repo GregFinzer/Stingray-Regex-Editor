@@ -1,0 +1,21 @@
+{
+  "language": "DotNet",
+  "pattern": "# Validate Dates in Month/Day/Year format\n^\n(?<Month>0?[1-9]|12|11|10)\n/\n(?<Day>[12]\\d|0?[1-9]|3[01])\n/\n(?<Year>(?:\\d{4}|\\d{2}))\n$",
+  "sample": "12/25/56\n1/2/1951\n03/05/2007\n12/29/2007\n12/7/1941\n11/22/1963\n10/12/1492\n7/4/1776\n1/1/00\n13/2/56\nx7/4/1776\n7/4/1776x\n7/17/234\n4/32/2007\n0/1/00\n1/0/11",
+  "replacement": "",
+  "flags": "icxv",
+  "library": [
+    {
+      "name": "Validate a date - must match entire line",
+      "pattern": "# Validate Dates in Month/Day/Year format\n^\n(?<Month>0?[1-9]|12|11|10)\n/\n(?<Day>[12]\\d|0?[1-9]|3[01])\n/\n(?<Year>(?:\\d{4}|\\d{2}))\n$",
+      "flags": "icxv",
+      "language": "DotNet"
+    },
+    {
+      "name": "Validate a date in - allow partial line match",
+      "pattern": "# Validate Dates in Month/Day/Year format\n\n(?<Month>0?[1-9]|12|11|10)\n/\n(?<Day>[12]\\d|0?[1-9]|3[01])\n/\n(?<Year>(?:\\d{4}|\\d{2}))\n",
+      "flags": "icxv",
+      "language": "DotNet"
+    }
+  ]
+}
