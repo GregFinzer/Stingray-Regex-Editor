@@ -32,8 +32,9 @@ with tempfile.TemporaryDirectory() as tmp:
     env = dict(os.environ, LLVM_PROFILE_FILE=str(root / "%p-%m.profraw"))
     subprocess.run([binary], env=env, check=True)
     subprocess.run(["python3","scripts/check-engines.py",app],env=env,check=True)
-    subprocess.run(["xvfb-run","-a","-s","-screen 0 1440x1000x24","bash","scripts/smoke.sh",tmp,app],
-                   env=env,check=True,timeout=30)
+    subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 1440x1000x24",
+                    "dbus-run-session", "--", "bash", "scripts/smoke.sh", tmp, app],
+                   env=env, check=True, timeout=65)
     subprocess.run([tools / "llvm-profdata", "merge", "-sparse", *root.glob("*.profraw"),
                     "-o", profile], check=True)
 

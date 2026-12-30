@@ -23,7 +23,7 @@ Install the packages for one distribution. They include Git, the compiler, GTK 3
 
 ```bash
 sudo apt update
-sudo apt install git curl build-essential pkg-config libdbus-1-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev squashfs-tools python3 xvfb xauth weston
+sudo apt install git curl build-essential pkg-config libdbus-1-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev squashfs-tools python3 dbus-daemon xvfb xauth xdotool weston
 ```
 
 Download the [VS Code .deb](https://code.visualstudio.com/download) and run `sudo apt install ./code_*.deb` from its folder.
