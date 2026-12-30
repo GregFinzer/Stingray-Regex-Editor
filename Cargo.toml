@@ -13,7 +13,7 @@ pcre2 = "0.2.11"
 regress = "0.12"
 stream-pcre-sys = "0.38.2"
 libc = "0.2"
-base64 = "0.22"
+base64 = "0.23"
 chrono = "0.4"
 dirs = "6"
 image = { version = "0.25", default-features = false, features = ["png"] }
