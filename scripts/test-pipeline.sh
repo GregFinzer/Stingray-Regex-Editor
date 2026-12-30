@@ -51,9 +51,6 @@ function gh() {
 }
 export -f gh
 export GITHUB_SERVER_URL=https://example.org GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=456 CI_RUN_ID=123
-GITHUB_SHA=$(git rev-parse HEAD) bash "$root/scripts/release.sh" | grep -q 'Skipping release'
-git switch -q main
-git merge --no-ff -qm 'Merge feature' origin/feature
 mkdir artifacts
 echo artifacts/SHA256SUMS > expected-assets
 for cpu in arm64 x86_64; do
@@ -63,6 +60,12 @@ for cpu in arm64 x86_64; do
         echo "$path" >> expected-assets
     done
 done
+# A manual main build can publish a single-parent commit without an upstream CI run.
+git switch -q main
+git merge --ff-only -q origin/feature
+CI_RUN_ID= GITHUB_SHA=$(git rev-parse HEAD) bash "$root/scripts/release.sh" > manual
+grep -Fxq '[Build releases](https://example.org/owner/repo/actions/runs/456)' manual
+
 for asset in Windows-{arm64,x86_64}{.zip,-Installer.exe} Linux-{arm64,x86_64}.{AppImage,deb,rpm,pkg.tar.zst} Mac-{arm64,x86_64}.zip; do
     missing="artifacts/Stingray-Regex-Editor-$asset"
     mv "$missing" pending

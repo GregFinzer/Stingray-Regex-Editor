@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
-if ! git rev-parse --verify --quiet "$GITHUB_SHA^2" >/dev/null; then
-    echo "Skipping release for a direct push without a merge commit."
-    exit 0
+if [[ -n "${CI_RUN_ID:-}" ]]; then
+    run_label="CI test results"
+    run_id=$CI_RUN_ID
+else
+    run_label="Build releases"
+    run_id=$GITHUB_RUN_ID
 fi
-run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID"
+run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
 
 previous=$(git describe --tags --abbrev=0 "$GITHUB_SHA^1" 2>/dev/null || true)
 range=$GITHUB_SHA
@@ -15,7 +18,7 @@ fi
 notes=$(mktemp)
 trap 'rm -f "$notes"' EXIT
 git log --format='- %s' "$range" > "$notes"
-printf '\n[CI test results](%s)\n' "$run_url" >> "$notes"
+printf '\n[%s](%s)\n' "$run_label" "$run_url" >> "$notes"
 if git rev-parse --verify --quiet "refs/tags/$version" >/dev/null; then
     test "$(git rev-list -1 "refs/tags/$version")" = "$GITHUB_SHA"
 fi

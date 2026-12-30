@@ -14,7 +14,8 @@ flowchart LR
  Coverage --> Docs[Publish documentation]
  CI --> Docs
  CI --> Packages[Build releases]
- Packages --> Release[Release on merge commit]
+ Manual[Manual dispatch] --> Packages
+ Packages --> Release[Publish on main]
 ```
 
 ## Increment revision
@@ -37,4 +38,6 @@ After successful main CI, install the locked documentation requirements, build M
 
 ## Build releases
 
-Run manually or after successful main CI. Invoke packaging/build-releases.sh on Linux, Windows and macOS runners. Upload AppImage, DEB, RPM, Arch, ZIP and Windows installer artifacts. For a merge commit, scripts/release.sh verifies the expected files, creates SHA256SUMS and publishes the versioned release using the GitHub CLI.
+Run manually or after successful main CI. Invoke packaging/build-releases.sh on Linux, Windows and macOS runners. Upload AppImage, DEB, RPM, Arch, ZIP and Windows installer artifacts. Manual runs on other branches only upload artifacts.
+
+Once all packages succeed on `main`, both automatic and manual runs publish a GitHub release using the version from `Cargo.toml`. The release script verifies the expected files and creates `SHA256SUMS`. Release notes link to the upstream CI run or, for manual builds, the packaging run.
