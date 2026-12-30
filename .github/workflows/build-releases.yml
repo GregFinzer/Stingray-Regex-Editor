@@ -60,7 +60,7 @@ jobs:
           $inno >> $env:GITHUB_PATH
       - shell: bash
         run: bash packaging/build-releases.sh ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Stingray-Regex-Editor-${{ matrix.target }}
           path: |
