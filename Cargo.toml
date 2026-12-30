@@ -15,7 +15,7 @@ stream-pcre-sys = "0.38.2"
 libc = "0.2"
 base64 = "0.22"
 chrono = "0.4"
-dirs = "6"
+dirs = "7"
 image = { version = "0.25", default-features = false, features = ["png"] }
 open = "5"
 rfd = "0.15"
