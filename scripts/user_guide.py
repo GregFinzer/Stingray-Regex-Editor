@@ -55,6 +55,7 @@ tools={
 'Validate':'Test each line independently. A match anywhere on a line counts. Use anchors to require a complete line.',
 'Split':'Separate the sample at each match. Captured separators are included on separate lines.',
 'Design Mode':'Press Ctrl+D to build a pattern.',
+'Regex Converter':'Press Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.',
 'View Code':'Show a starter snippet for the selected language.',
 'Copy Results':'Copy the output as plain text with Ctrl+Shift+C.',
 'Export Results':'Save the output as plain text.',

@@ -179,6 +179,20 @@ dialog label{align-items:stretch;flex-direction:column;margin:12px 0}
 #editFlags label{flex-direction:row;align-items:center;margin:2px}
 dialog textarea{height:125px}
 #code,#editor{width:640px}
+#offerConversion{padding:1px 6px;font-size:12px;margin-left:auto}
+#converter{width:min(920px,95vw)}
+#converter h1{margin:0}
+#converter .actions label{flex-direction:row;align-items:center;gap:8px;margin:0}
+#conversionColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#converter textarea{display:block;width:100%;margin:5px 0;height:80px}
+#converter label textarea{height:45px}
+#converter pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;background:var(--field);color:var(--ink);padding:8px;user-select:text}
+#converter mark{background:var(--hover);color:var(--ink);outline:1px solid var(--focus)}
+#conversionNotes,#comparison{max-height:165px;overflow:auto;overflow-wrap:anywhere;margin-top:8px;user-select:text}
+#converter .problem{color:var(--error);overflow-wrap:anywhere}
+#comparison button{display:block;width:100%;text-align:left;white-space:normal}
+#loadConversion{background:var(--generate)}
+#converter>.actions:last-child{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0;margin-bottom:0;border-top:1px solid var(--divider)}
 #snippet{width:100%;height:300px;margin-top:10px}
 [aria-invalid=true]{outline:2px solid var(--error);outline-offset:-2px}
 dialog ul{color:var(--error)}

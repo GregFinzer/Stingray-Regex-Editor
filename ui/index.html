@@ -16,7 +16,7 @@
 </header>
 <div id="tabs"></div>
 <main id="workspace" class="test">
- <section id="expression"><h2>Regular Expression</h2>
+ <section id="expression"><h2>Regular Expression <button id="offerConversion" hidden></button></h2>
  <div id="patternEditor">
  <div id="syntax" aria-hidden="true"></div>
  <textarea id="pattern" maxlength="65536" aria-label="Regular Expression" placeholder="Enter a regular expression"></textarea>
@@ -69,6 +69,22 @@
   <button class="ok">Close</button>
  </div>
  <ul hidden></ul>
+</dialog>
+<dialog id="converter" aria-labelledby="converterTitle">
+ <h1 id="converterTitle">Regex Converter</h1>
+ <div class="actions"><label>Convert to <select id="convertTo" autofocus></select></label>
+ <label id="literalOption" hidden><input type="checkbox" id="useLiteral">Read /pattern/flags</label>
+ <button id="compareAll">Compare all languages</button></div>
+ <div id="conversionColumns">
+  <div><strong id="sourceLabel"></strong><textarea id="sourcePattern" readonly aria-label="Source pattern"></textarea>
+  <div id="sourceTemplates"></div><div id="sourceResult"></div></div>
+  <div><strong id="targetLabel"></strong><textarea id="targetPattern" readonly aria-label="Converted pattern"></textarea>
+  <div id="targetTemplates"></div><div id="targetResult"></div></div>
+ </div>
+ <div id="conversionNotes" role="status"></div>
+ <div id="comparison"></div>
+ <div class="actions"><button id="loadConversion">Load into editor</button>
+ <button id="copyConversion">Copy pattern</button><button class="ok">Cancel</button></div>
 </dialog>
 <dialog id="timing"><h1>Regular Expression Timing</h1>
 <label>Iterations<input id="iterations" value="5" inputmode="numeric" maxlength="7"></label>

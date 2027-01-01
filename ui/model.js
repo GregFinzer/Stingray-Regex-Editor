@@ -84,7 +84,7 @@ const descriptions={"\\w":"Word character","\\d":"Digit","\\s":"Whitespace","\\W
 function analyze(pattern,spaces=true,language="DotNet",flags=""){
   const tokens=[],groups=[];
   const escape=/\\(?:[pPux]\{[^}]*\}|[kg](?:<[^>]*>|'[^']*'|\{[^}]*\})|u[\da-fA-F]{4}|x[\da-fA-F]{2}|\d+|.)?/suy;
-  const group=/\(\?(?:#[^)]*\)?|P?<[^>]+>|'[^']+'|<?[!=]|[:>|]|[a-zA-Z-]+[:)]|\(\w+\))|\(\?|\(/uy;
+  const group=/\(\?(?:#[^)]*\)?|<?[!=]|P?<[^>]+>|'[^']+'|P=[^)]+\)|[:>|]|[a-zA-Z-]+[:)]|\(\w+\))|\(\?|\(/uy;
   const basic=language==="Bre";
   const repeat=basic?/(?:\*|\\[+?]|\\\{(\d+)(?:,(\d*))?\\\})/uy:/(?:[*+?]|\{(\d+)(?:,(\d*))?\})\??/uy;
   const possessive=["Pcre","Pcre2","Python","Java"].includes(language);
@@ -101,7 +101,10 @@ function analyze(pattern,spaces=true,language="DotNet",flags=""){
     const c=pattern[i];
     if(inClass){
       const first=i===inClass.end;
-      if(c==="]"&&(!first||language==="JavaScript")){
+      const posixClass=c==="["&&["Ere","Bre","Pcre","Pcre2","Go","Rust"].includes(language)&&read(/\[:\^?[a-z]+:\]/y);
+      if(posixClass){
+        add(posixClass[0],"set","POSIX character class");
+      }else if(c==="]"&&(!first||language==="JavaScript")){
         const close=add(c,"set","End character class");
         inClass.until=close.end;close.from=inClass.start;
         previous=close;inClass=null;
@@ -124,6 +127,7 @@ function analyze(pattern,spaces=true,language="DotNet",flags=""){
     const repetition=read(repeat);
     if(operator==="("){
       const text=basic?"\\(":read(group)[0];
+      if(text.startsWith("(?P=")){previous=add(text,"reference","Named backreference");continue;}
       if(text.startsWith("(?#")){add(text,"comment","Comment",text.endsWith(")")?null:"Unclosed comment");continue;}
       const option=/^\(\?[a-zA-Z-]+[:)]$/.test(text);
       const outer=extended;

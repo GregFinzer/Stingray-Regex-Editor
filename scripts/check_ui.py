@@ -15,7 +15,7 @@ def open_view(browser):
     projects = [Path("examples",name+".json").read_text() for name in
                 ["Sample","Tutorial","DateValidationExample","SplitExample","XML-Parser"]]
     js = "window.messages=[];window.ipc={postMessage:m=>messages.push(JSON.parse(m))};\n"
-    js += "\n".join((ui/name).read_text() for name in ["model.js","builder.js","railroad.js","app.js"])
+    js += "\n".join((ui/name).read_text() for name in ["model.js","builder.js","railroad.js","converter.js","app.js"])
     page.add_script_tag(path="ui/vendor/mermaid.min.js")
     js = js.replace("/*EXAMPLES*/",",".join(projects).replace("<","\\u003c"))
     html = html.replace("{{LOGO}}",logo).replace("/*JS*/",js)
@@ -31,7 +31,7 @@ def finish(page):
         return i<0?null:messages.splice(i,1)[0].data;
     }""")
     assert request is not None
-    result=json.loads(subprocess.check_output(["target/debug/stingray-regex-editor","--evaluate"],
+    result=json.loads(subprocess.check_output([os.environ.get("EVAL_EXE","target/debug/stingray-regex-editor"),"--evaluate"],
                       input=json.dumps(request).encode()))
     page.evaluate("m=>receive(m)", {"matches":result["Ok"]} if "Ok" in result else {"invalid":result["Err"]})
     return result
@@ -42,6 +42,34 @@ def run(page,action):
     while page.evaluate("messages.some(m=>m.action==='Run')"):
         result=finish(page)
     return result
+
+def test_converter(page):
+    page.keyboard.press("Alt+Shift+c")
+    page.select_option("#convertTo","Python")
+    while page.evaluate("messages.some(m=>m.action==='Run')"):
+        finish(page)
+    assert page.input_value("#targetPattern").startswith(r"(?P<Month>")
+    assert page.locator("#targetResult mark").count()==4
+    page.click("#loadConversion")
+    finish(page)
+    assert page.input_value("#language")=="Python"
+    assert r"\g<Day>" in page.input_value("#replacement")
+    page.select_option("#language","JavaScript")
+    page.click("#offerConversion")
+    while page.evaluate("messages.some(m=>m.action==='Run')"):
+        finish(page)
+    assert page.is_enabled("#loadConversion")
+    page.click("#converter .ok")
+    assert page.input_value("#pattern").startswith("(?P<Month>")
+    page.fill("#pattern",r"/(?<id>\d+)/gi")
+    page.evaluate("execute('Regex Converter')")
+    page.check("#useLiteral")
+    page.select_option("#convertTo","Python")
+    while page.evaluate("messages.some(m=>m.action==='Run')"):
+        finish(page)
+    assert page.input_value("#targetPattern")==r"(?P<id>\d+)"
+    assert "Flags i" in page.inner_text("#targetLabel")
+    page.close()
 
 def test_live(page):
     finish(page)
@@ -354,6 +382,7 @@ def test(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"))
+        test_converter(open_view(browser))
         test_input_highlights(open_view(browser))
         test_templates(open_view(browser))
         test(open_view(browser))

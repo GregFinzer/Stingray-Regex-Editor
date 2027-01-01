@@ -46,6 +46,18 @@ Press Ctrl+D to build a pattern.
 
 ![Design Mode](Images/Tools-Menu-Design-Mode.png)
 
+### Regex Converter
+
+Select the source language and enter a pattern and sample. Choose **Tools → Regex Converter** or press **Alt+Shift+C**. If you already changed the language, choose **Convert from** above the pattern to use the previous language as the source.
+
+Choose a target under **Convert to**. For a JavaScript or PCRE expression such as `/abc/gi`, check **Read /pattern/flags** to treat the slashes as delimiters and use the suffix for flags and global matching.
+
+For example, converting Python `(?P<word>\w+)` to JavaScript gives `(?<word>\w+)`. The substitution and extraction templates change from `\g<word>` to `$<word>`. Open the converter from either mode to compare its output.
+
+**Compare all languages** runs the engines on your input and shows match counts, elapsed times including startup, and issues. Select a row to inspect it. Previews show the first 2,000 characters. Matching on one sample cannot guarantee equivalent behavior on other inputs.
+
+**Copy pattern** copies only the pattern. **Load into editor** applies the target language, pattern, flags and templates after both engines run successfully. **Cancel** leaves the editor as it was when the dialog opened.
+
 ### View Code
 
 Show a starter snippet for the selected language.

@@ -12,10 +12,11 @@ const menus={
  Edit:["Undo","Redo","Cut","Copy","Paste","Select All","Find and Replace","Insert Unicode"],
  Settings:["Word Wrap","Larger Text","Smaller Text","Reset Settings"],
  Library:["Expression Library","Add Expression","Edit Expression","Read Library","Append Library","Save Library","Restore Library"],
- Tools:[...actions,"Design Mode","View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
+ Tools:[...actions,"Design Mode","Regex Converter","View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
  Help:["About","Help","View Log Files"]
 };
 const icons={
+ "Regex Converter":"M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4",
  "Railroad Diagram":"M2 12h20M5 12q2 0 2-4t3-4h4q3 0 3 4t2 4M5 12q2 0 2 4t3 4h4q3 0 3-4t2-4",
  "New Project":"M5 2h9l5 5v15H5z M14 2v6h5 M9 15h6m-3-3v6",
  "Open Project":"M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z",
@@ -150,6 +151,7 @@ function resetResults(){
 // it is busy and discard both successes and failures for superseded input.
 let pending=null,benchmark=null,queued=null;
 function liveMatch(patternChanged){
+  byId("offerConversion").hidden=true;
   if(patternChanged){patternError="";renderTree();}
   if(pattern.value)return run("Run Match",true);
   clearErrors();resetResults();
@@ -157,7 +159,8 @@ function liveMatch(patternChanged){
   if(pending)pending.stale=true;
 }
 function dispatch(){
-  if(!queued||pending||benchmark)return;
+  if(pending||benchmark)return;
+  if(!queued)return dispatchConversion();
   pending=queued;queued=null;
   pending.start=performance.now();
   statusLine.textContent="Evaluating…";
@@ -214,6 +217,7 @@ function finishRun(message){
   if(timingResult(message)){dispatch();return;}
   const job=pending;pending=null;
   if(!job||job.stale){dispatch();return;}
+  if(job.conversion){finishConversion(job,message);dispatch();return;}
   if(job.request.pattern===pattern.value&&patternError!==(message.invalid||"")){
     patternError=message.invalid||"";renderTree();
   }
@@ -226,6 +230,7 @@ function finishRun(message){
     statusLine.textContent="";
     invalid("pattern",message.invalid);
   }else showMatches(message.matches,job);
+  dispatch();
 }
 function showMatches({rows,names},{action,start,project,automatic}){
   const elapsed=Math.round(performance.now()-start);
@@ -607,6 +612,7 @@ function execute(action){
     case "Help":send("Open","Help");break;
     case "View Log Files":send("Open","Logs");break;
     case "Copy Results":send("Copy",output.value);break;
+    case "Regex Converter":openConverter(vm.project);break;
     case "View Code":byId("snippet").value=snippet(vm.project);byId("code").showModal();break;
     case "Word Wrap":applyDisplay({...display,wrap:!display.wrap});break;
     case "Larger Text":case "Smaller Text":applyDisplay({...display,size:display.size+(action==="Larger Text"?1:-1)});break;
@@ -649,7 +655,10 @@ function receive(message){
     if(message.matches||message.invalid)finishRun(message);
     if(message.file)loadFile(message.file,message.data);
     if(message.report){
-      if(message.operation==="Matching"){pending=null;benchmark=null;byId("benchmark").disabled=false;dispatch();}
+      if(message.operation==="Matching"){
+        if(pending?.conversion)finishConversion(pending,{invalid:"Matching failed."});
+        pending=null;benchmark=null;byId("benchmark").disabled=false;dispatch();
+      }
       showReport(message);
     }
     if(message.notice)byId("notice").textContent=message.notice;
@@ -664,7 +673,14 @@ function initialize(){
   byId("iterations").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
   for(const [id,container] of [["language","flags"],["editLanguage","editFlags"]]){
     for(const [key,[name]] of Object.entries(languages))byId(id).add(new Option(name,key));
-    byId(id).onchange=e=>{flags(container,e.target.value,checked(container));if(id==="language")liveMatch(true);};
+    byId(id).onchange=e=>{
+      const active=checked(container),previous=vm.project.language;
+      flags(container,e.target.value,active);
+      if(id==="language"){
+        liveMatch(true);
+        if(pattern.value&&previous!==e.target.value)offerConversion(previous,active);
+      }
+    };
   }
   byId("flags").onchange=()=>liveMatch(true);
   byId("theme").onchange=e=>{theme(e.target.value);send("Theme",e.target.value);};
@@ -684,6 +700,7 @@ function initialize(){
   document.onkeydown=e=>{
     if(e.key==="Escape")document.querySelectorAll("nav details").forEach(m=>m.open=false);
     if(document.querySelector("dialog[open]"))return;
+    if(e.altKey&&e.shiftKey&&e.code==="KeyC"){e.preventDefault();execute("Regex Converter");return;}
     const shortcuts={q:"Exit",n:"New Project",o:"Open Project",s:"Save Project",p:"Partial Match",u:"Exclude Match",d:"Design Mode",f:"Find and Replace"};
     const action=e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="c"?"Copy Results":e.key==="F5"?"Run Match":e.key==="F1"?"Help":(e.ctrlKey||e.metaKey)?shortcuts[e.key]:null;
     if(action){e.preventDefault();log(action);execute(action);}
