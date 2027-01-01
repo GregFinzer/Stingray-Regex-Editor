@@ -7,7 +7,7 @@ const languages = {
 };
 const options = {c:"Compiled",i:"Ignore Case",m:"Multiline",n:"Explicit Capture",e:"ECMA Script",
   x:"Ignore White",s:"Singleline",r:"Right to Left",v:"Culture Invariant"};
-const limits={pattern:65536,replacement:65536,sample:10485760,name:256};
+const limits={pattern:65536,replacement:65536,extraction:65536,sample:10485760,name:256};
 function check(data,fields){
   if(!Object.hasOwn(languages,data.language)||typeof data.flags!=="string"||/[^cimnexsrv]/.test(data.flags))
     throw Error("Unknown language or flags.");
@@ -21,7 +21,7 @@ function libraryItems(items){
 class EditorViewModel{
   constructor(){this.recent=[];this.load(examples[0]);}
   load(data){
-    const project=check(data,["pattern","sample","replacement"]);
+    const project=check({extraction:"",...data},["pattern","sample","replacement","extraction"]);
     this.project={...project,library:libraryItems(project.library)};
   }
   remember(){
@@ -36,11 +36,13 @@ class EditorViewModel{
     return {language,flags,sample,pattern,lines:action==="Validate"};
   }
 }
-function expand(template,text,groups,names){
+function expand(template,text,groups,names,language){
   const value=i=>groups[i]?text.slice(...groups[i]):"";
   const special={"$$":"$","$&":value(0),"$'":text.slice(groups[0][1]),"$\x60":text.slice(0,groups[0][0]),"\\n":"\n","\\r":"\r","\\t":"\t","\\\\":"\\"};
   let size=0;
   return template.replace(/\$(?:[$&'\x60]|\d+|\{[^}]+\}|<[^>]+>)|\\(?:g<[^>]+>|\d+|[nrt\\])/g,token=>{
+    if(language==="Python"&&token.startsWith("$"))return token;
+    if(language==="JavaScript"&&/^(?:\\(?:g|\d)|\$\{|\$0$)/.test(token))return token;
     const key=token.slice(1).replace(/^(g?<|\{)|[>}]$/g,"");
     const i=/^\d+$/.test(key)?Number(key):names.indexOf(key);
     const part=special[token]??(i>=0&&i<groups.length?value(i):token);
@@ -49,24 +51,25 @@ function expand(template,text,groups,names){
   });
 }
 function transform(action,project,rows,names){
-  const {sample,replacement}=project;
+  const {sample,replacement,extraction}=project;
+  const extract=action==="Extract";
   const pieces=[];
   let offset=0,size=0;
   function append(text){
     if((size+=text.length)>2*limits.sample)throw Error("Result too large. Narrow the search.");
     pieces.push(text);
   }
-  for(const groups of [...rows].sort((a,b)=>a[0][0]-b[0][0])){
+  for(const groups of extract?rows:[...rows].sort((a,b)=>a[0][0]-b[0][0])){
     const [start,end]=groups[0];
     if(action==="Split"||action==="Replace")append(sample.slice(offset,start));
-    if(action==="Replace")append(expand(replacement,sample,groups,names));
+    if(extract||action==="Replace")append(expand(extract?extraction:replacement,sample,groups,names,project.language));
     else if(action==="Split"){
       for(const g of groups.slice(1))if(g)append(sample.slice(...g));
     }else append(sample.slice(start,end));
     offset=end;
   }
   if(action==="Split"||action==="Replace")append(sample.slice(offset));
-  return pieces.join(action==="Replace"?"":"\n");
+  return pieces.join(extract||action==="Replace"?"":"\n");
 }
 const descriptions={"\\w":"Word character","\\d":"Digit","\\s":"Whitespace","\\W":"Non-word character",
  "\\D":"Non-digit","\\S":"Non-whitespace","\\b":"Word boundary","\\B":"Non-word boundary",

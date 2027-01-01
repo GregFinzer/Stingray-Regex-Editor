@@ -5,6 +5,7 @@ const vm=new EditorViewModel();
 const pattern=byId("pattern"), sample=byId("sample"), output=byId("output");
 const statusLine=byId("status");
 const actions=["Run Match","Partial Match","Exclude Match","Replace","Validate","Split"];
+const modes={"Test Mode":"test","Design Mode":"design",Substitution:"substitution",Extraction:"extraction","Expression Library":"library"};
 const projects=["Sample Project","Tutorial","Validation Example","Split Example","Parse Nested HTML"];
 const menus={
  File:["New Project","Open Project","Save Project","Save Project As",...projects,"Read Input Data","Save Input Data","Exit"],
@@ -25,6 +26,10 @@ const icons={
  Validate:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l4 4 6-8",
  Split:"M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 8l13 12M8 16 21 4",
  "Design Mode":"M3 21l2-6L17 3l4 4L9 19z M14 6l4 4",
+ Substitution:"M3 6h17l-4-4m4 4-4 4M21 18H4l4-4m-4 4 4 4",
+ Extraction:"M2 4h20l-8 9v8l-4-3v-5z",
+ Copy:"M8 8h12v13H8z M5 16H3V3h12v2",
+ Find:"M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6",
  "Expression Library":"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
  "View Code":"M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-2 18",
  "Timing Test":"M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 8v5l4 2M9 2h6",
@@ -64,7 +69,7 @@ function initializeMenus(){
   }
   for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Railroad Diagram","Timing Test","Reference","Help"])
     button(byId("toolbar"),name,execute,true);
-  for(const name of ["Test Mode","Design Mode","Expression Library",...actions])button(byId("tabs"),name,execute);
+  for(const name of [...Object.keys(modes),...actions])button(byId("tabs"),name,execute);
   document.addEventListener("click",e=>{
     const b=e.target.closest("button,summary");
     if(b)log(b.closest(".scroll")?"Select result or token":b.title||b.id||b.textContent);
@@ -88,12 +93,31 @@ function invalid(id,message){
   list.hidden=false;list.scrollIntoView({block:"nearest"});
   log("Validation failed "+id);
 }
-function mode(name){
-  byId("workspace").className=name;
+let templateField=null,previewMatches=null;
+function mode(name,refresh=true){
+  const previous=templateField;
+  templateField=name==="substitution"?byId("replacement"):name==="extraction"?byId("extraction"):null;
+  const workspace=byId("workspace");
+  workspace.className=name;
+  workspace.classList.toggle("transform",!!templateField);
   (name==="design"?byId("workspace"):byId("expression")).append(byId("flags"));
-  const i=["test","design","library"].indexOf(name);
+  const i=Object.values(modes).indexOf(name);
   [...byId("tabs").children].forEach((b,j)=>b.classList.toggle("active",i===j));
   if(name==="library")refreshLists();
+  if(templateField){
+    const title=name==="extraction"?"Extraction":"Substitution";
+    byId("templateTitle").textContent=title;
+    output.setAttribute("aria-label",title+" result");
+    byId("preview").prepend(output);
+    focused=templateField;
+    liveMatch(false);
+  }else if(previous){
+    byId("search").append(output);
+    output.setAttribute("aria-label","Output");
+    focused=pattern;
+    resetResults();
+    if(refresh)liveMatch(false);
+  }
 }
 function flags(target,language,active){
   const box=byId(target);box.replaceChildren();
@@ -106,16 +130,21 @@ function flags(target,language,active){
 }
 function checked(id){return [...byId(id).querySelectorAll(":checked")].map(c=>c.value).join("");}
 function sync(){
-  for(const field of ["pattern","replacement","sample","language"])vm.project[field]=byId(field).value;
+  for(const field of ["pattern","replacement","extraction","sample","language"])vm.project[field]=byId(field).value;
   vm.project.flags=checked("flags");
+  vm.project.globalMatches=byId("globalMatches").checked;
 }
 function bind(){
-  for(const field of ["pattern","replacement","sample","language"])byId(field).value=vm.project[field];
+  for(const field of ["pattern","replacement","extraction","sample","language"])byId(field).value=vm.project[field];
+  byId("globalMatches").checked=vm.project.globalMatches!==false;
   flags("flags",vm.project.language,vm.project.flags);
   refreshLists();liveMatch(true);
 }
 function resetResults(){
+  previewMatches=null;
+  byId("matchLayer").replaceChildren();
   output.value="";byId("results").replaceChildren();statusLine.textContent="Ready";
+  if(templateField)updatePreview();
 }
 // The desktop adapter accepts only one Run at a time. Coalesce edits while
 // it is busy and discard both successes and failures for superseded input.
@@ -163,12 +192,13 @@ function run(action,automatic=false){
   const {selectionStart:start,selectionEnd:end}=pattern;
   if(actions.slice(1,3).includes(action)&&start===end)return invalid("pattern","Select part of the regular expression.");
   const request=vm.request(action,start,end);
+  request.first_only=automatic&&!!templateField&&!byId("globalMatches").checked;
   if(action==="Railroad Diagram"){
     if(!request.pattern)return invalid("pattern","Please enter a regular expression.");
     request.sample="";
   }else{
     if(!request.pattern)return invalid("pattern","Regular Expression is required.");
-    if(!automatic)mode("test");
+    if(!automatic)mode("test",false);
     resetResults();
   }
   if(pending)pending.stale=true;
@@ -214,7 +244,11 @@ function showMatches({rows,names},{action,start,project,automatic}){
   }
   const matches=rows[0];
   if(!names.length)names=inferNames(project.pattern);
-  output.value=transform(action,project,matches,names);
+  if(templateField){
+    previewMatches={matches,names};
+    markMatches(matches);
+    updatePreview();
+  }else output.value=transform(action,project,matches,names);
   let count=0;
   for(const groups of matches){
     if(++count>1000)break;
@@ -227,7 +261,64 @@ function showMatches({rows,names},{action,start,project,automatic}){
     });
   }
   if(!matches.length)element("p",container,"No matches");
-  statusLine.textContent=action+"   ·   "+matches.length+" matches"+(matches.length>1000?" (first 1,000 shown)":"")+"   ·   "+elapsed+" ms";
+  const label=templateField?byId("templateTitle").textContent:action;
+  statusLine.textContent=label+"   ·   "+matches.length+(matches.length===1?" match":" matches")+(matches.length>1000?" (first 1,000 shown)":"")+"   ·   "+elapsed+" ms";
+}
+function alignMatches(){
+  const layer=byId("matchLayer");
+  layer.style.width=sample.clientWidth+"px";
+  layer.style.height=sample.clientHeight+"px";
+  layer.scrollTop=sample.scrollTop;
+  layer.scrollLeft=sample.scrollLeft;
+}
+function markMatches(matches){
+  if(!matches.length)return;
+  const fragment=document.createDocumentFragment(),text=sample.value;
+  let offset=0;
+  for(const [[start,end]] of [...matches].sort((a,b)=>a[0][0]-b[0][0])){
+    fragment.append(text.slice(offset,start));
+    element("mark",fragment,text.slice(start,end));
+    offset=end;
+  }
+  fragment.append(text.slice(offset)+"\n");
+  byId("matchLayer").replaceChildren(fragment);
+  alignMatches();
+}
+function updatePosition(){
+  if(!templateField)return;
+  const before=output.value.slice(0,output.selectionStart);
+  byId("position").textContent="Line "+before.split("\n").length+", column "+(before.length-before.lastIndexOf("\n"))+"  ·  LF";
+}
+function updatePreview(){
+  byId("copyTemplate").disabled=!templateField.value;
+  templateField.title=byId("language").value==="Python"
+    ?"\\1 first capture · \\g<name> named capture · \\n newline"
+    :byId("language").value==="JavaScript"
+      ?"$& whole match · $1 first capture · $<name> named capture · \\n newline"
+      :"$& whole match · $1 first capture · ${name} named capture · \\n newline";
+  if(previewMatches){
+    const {matches,names}=previewMatches;
+    vm.project[templateField.id]=templateField.value;
+    try{
+      output.value=transform(templateField.id==="extraction"?"Extract":"Replace",vm.project,matches,names);
+      output.setSelectionRange(0,0);
+    }catch(error){
+      output.value="";
+      invalid(templateField.id,error.message);
+    }
+  }
+  byId("copyOutput").disabled=!output.value;
+  updatePosition();
+}
+function setupPreview(){
+  new ResizeObserver(alignMatches).observe(sample);
+  sample.onscroll=alignMatches;
+  button(byId("templateTools"),"Copy template",()=>send("Copy",templateField.value),true).id="copyTemplate";
+  const tools=byId("resultTools");
+  tools.prepend(button(tools,"Find",()=>{focused=output;execute("Find and Replace");},true));
+  button(tools,"Copy result",()=>execute("Copy Results"),true).id="copyOutput";
+  output.addEventListener("selectionchange",updatePosition);
+  byId("globalMatches").onchange=()=>liveMatch(false);
 }
 function inferNames(source){
   return ["0",...[...source.matchAll(/(?<!\\)\((?:\?<(\w+)>|(?!\?))/g)].map(m=>m[1]||"")];
@@ -469,18 +560,18 @@ function applyDisplay(data){
   }
   syntax.style.fontSize=pattern.style.fontSize;
   syntax.style.whiteSpace=display.wrap?"pre-wrap":"pre";
+  byId("matchLayer").style.fontSize=sample.style.fontSize;
+  byId("matchLayer").style.whiteSpace=syntax.style.whiteSpace;
   alignSyntax();
 }
 function execute(action){
   sync();clearErrors();
+  if(Object.hasOwn(modes,action))return mode(modes[action]);
   if(actions.includes(action)||action==="Railroad Diagram")return run(action);
   if(action==="Timing Test")return byId("timing").showModal();
   if(projects.includes(action)){send("NewProject");vm.load(examples[projects.indexOf(action)]);bind();mode("test");return;}
   if(action.startsWith("Export "))return exportResult(action.slice(7));
   switch(action){
-    case "Test Mode":mode("test");break;
-    case "Design Mode":mode("design");break;
-    case "Expression Library":mode("library");break;
     case "Add Expression":editEntry(-1);break;
     case "Edit Expression":mode("library");editEntry(byId("entries").selectedIndex);break;
     case "Restore Library":vm.project.library=libraryItems(examples[0].library);refreshLists();break;
@@ -501,7 +592,10 @@ function execute(action){
     case "Word Wrap":applyDisplay({...display,wrap:!display.wrap});break;
     case "Larger Text":case "Smaller Text":applyDisplay({...display,size:display.size+(action==="Larger Text"?1:-1)});break;
     case "Reset Settings":applyDisplay({wrap:true,size:15});theme("Blue");send("Theme","Blue");break;
-    case "Find and Replace":byId("find").showModal();break;
+    case "Find and Replace":
+      byId("change").hidden=byId("sub").parentElement.hidden=focused.readOnly;
+      byId("find").querySelector("h1").textContent=focused.readOnly?"Find":"Find and Replace";
+      byId("find").showModal();break;
     case "Insert Unicode":mode("design");openUnicodeBuilder();break;
     case "Select All":focused.select();break;
     case "Copy":send("Copy",focused.value.slice(focused.selectionStart,focused.selectionEnd));break;
@@ -544,7 +638,7 @@ function receive(message){
   }catch(error){pending=null;invalid("pattern","Unable to complete operation. "+error.message);}
 }
 function initialize(){
-  initializeMenus();build();setupLibrary();
+  initializeMenus();build();setupLibrary();setupPreview();
   byId("benchmark").onclick=timing;
   byId("iterations").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
   for(const [id,container] of [["language","flags"],["editLanguage","editFlags"]]){
@@ -560,11 +654,7 @@ function initialize(){
     field.onfocus=()=>focused=field;
     field.oninput=()=>{
       if(field===pattern||field===sample)liveMatch(field===pattern);
-      else if(field===byId("replacement")){
-        if(pending?.action==="Replace")pending.stale=true;
-        if(queued?.action==="Replace")queued=null;
-        resetResults();
-      }
+      else if(field===templateField)updatePreview();
     };
   }
   for(const b of document.querySelectorAll("[data-open]"))b.onclick=()=>send("Open",b.dataset.open);

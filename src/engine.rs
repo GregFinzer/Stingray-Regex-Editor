@@ -32,6 +32,8 @@ pub(crate) struct Request {
     pub sample: String,
     pub flags: String,
     pub lines: bool,
+    #[serde(default)]
+    pub first_only: bool,
 }
 
 #[derive(Serialize, Debug)]
@@ -49,7 +51,7 @@ impl Request {
         {
             return Err("Check the pattern, sample length and flags.".into());
         }
-        let mode = if self.lines { "L" } else { "" };
+        let mode = if self.lines || self.first_only { "L" } else { "" };
         let mut data = format!("{}{mode}\n{}\n", self.flags, STANDARD.encode(&self.pattern));
         let mut add = |subject: &str| {
             data.push_str(&STANDARD.encode(subject));

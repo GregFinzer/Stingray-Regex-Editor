@@ -51,10 +51,10 @@ tools={
 'Run Match':'Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.',
 'Partial Match':'Select part of the pattern and press Ctrl+P to test only that fragment.',
 'Exclude Match':'Select part of the pattern and press Ctrl+U to test the rest without changing the editor.',
-'Replace':'Apply the replacement from Design Mode. The output pane shows a preview and leaves Input Text unchanged.',
+'Replace':'Apply the replacement from Substitution. The output pane shows a preview and leaves Input Text unchanged.',
 'Validate':'Test each line independently. A match anywhere on a line counts. Use anchors to require a complete line.',
 'Split':'Separate the sample at each match. Captured separators are included on separate lines.',
-'Design Mode':'Press Ctrl+D to build a pattern or edit the replacement.',
+'Design Mode':'Press Ctrl+D to build a pattern.',
 'View Code':'Show a starter snippet for the selected language.',
 'Copy Results':'Copy the output as plain text with Ctrl+Shift+C.',
 'Export Results':'Save the output as plain text.',
@@ -112,13 +112,12 @@ def design_guide(page):
       'Options':'Choose the scope and cycle each checkbox through Off, On, and No Change. These options apply inside the pattern.',
       'Alternatives':'Add, remove, and reorder branches. Clear the checkbox to omit the surrounding non-capturing group.',
       'ASCII':'Hover over a character to see its codes. Select a character and format, then choose Insert or send it to Repetitions.',
-      'Substitutions':'Select a replacement token, then choose Insert to put it in Replacement String.'}
+      'Substitutions':'Select a replacement token, then choose Insert to add it to the Substitution tab.'}
     page.evaluate('mode("design")')
     page.click('#categories button[title="Characters"]')
     guide(page,'Design Mode','Select a tab and use its controls to build an expression. Each tab keeps its own settings. The builder uses .NET syntax. Support varies by engine.',[
-      ('Replacement String','#replacement','Optional. Up to 65,536 characters. Blank removes matches. Use `$&` for the match, `$1` for a capture and `$'+'{Day}` for a named capture.'),
       ('Regex','#fragment','Review or edit the generated text before inserting. Changing a builder control regenerates the preview.')],
-      [('Insert','#insert','Insert at the caret or replace the selection in the pattern. Substitutions targets the replacement field.'),
+      [('Insert','#insert','Insert at the caret or replace the selection in the pattern. Inserting a replacement token opens the Substitution tab.'),
        ('Undock','#dock','Float the builder inside the editor. Drag the blank area beside Dock to move it. Choose Dock to return it to the bottom.')]
       +buttons('#categories',categories))
 
@@ -134,6 +133,8 @@ def workspace(page):
     Path('docs/Images/Dark-Mode.png').write_bytes((IMAGES/'Dark.png').read_bytes())
     page.select_option('#theme','Blue')
     tabs={'Test Mode':'Return to Input Text and Match Results.','Design Mode':tools['Design Mode'],
+          'Substitution':'Replace matches and keep the surrounding text. Leave the replacement empty to remove matches. Use `$1` for the first capture or `$&` for the whole match. Clear Global (g) to change only the first match.',
+          'Extraction':'Build output from matches alone. Use `$1\\n` to put each first capture on its own line. The template supplies every separator, including the final newline. No matches produce empty output.',
           'Expression Library':menus['Library']['Expression Library'],**dict(list(tools.items())[:6])}
     guide(page,'Main Page','Matches update as you type or paste in Regular Expression or Input Text. Hover over a pattern token for an explanation. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.',[
       ('Language','#language','Required. Defaults to .NET (C#). Changing language changes the parser and available flags. See [Languages](Languages.md).'),

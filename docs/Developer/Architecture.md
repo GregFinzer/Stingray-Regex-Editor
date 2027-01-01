@@ -31,7 +31,9 @@ flowchart TD
  M --> A[Regex Analyzer] --> ET[Edit Token]
  M --> P[Expression and flags]
  T --> Test[Test Mode] --> Sample[Sample and results]
- T --> Design[Design Mode] --> Builder[Builder and replacement]
+ T --> Design[Design Mode] --> Builder[Expression builder]
+ T --> Sub[Substitution] --> Preview[Live output]
+ T --> Ext[Extraction] --> Preview
  T --> Lib[Expression Library] --> Recent[Recent and saved expressions]
  Recent --> Editor[Edit Expression Library]
  M --> File[File and Settings menus]

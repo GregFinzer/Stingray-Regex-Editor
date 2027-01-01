@@ -195,6 +195,7 @@ function setupBuilder(){
     if(next){e.preventDefault();next.focus();next.click();}
   };
   byId("insert").onclick=()=>{
+    if(active.replace)mode("substitution");
     const target=active.replace?byId("replacement"):pattern;
     const start=target.selectionStart;
     insert(target,fragment.value);

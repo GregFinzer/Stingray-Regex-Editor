@@ -115,6 +115,7 @@ fn evaluation_and_error_handling() {
         sample: "".into(),
         flags: "".into(),
         lines: false,
+        first_only: false,
     }));
     assert!(app.busy);
     app.handle(Message::Finished(Ok(Err("invalid".into()))));

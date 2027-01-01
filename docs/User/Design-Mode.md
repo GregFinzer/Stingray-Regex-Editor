@@ -4,12 +4,6 @@ Select a tab and use its controls to build an expression. Each tab keeps its own
 
 ## Design Mode Fields
 
-### Replacement String
-
-Optional. Up to 65,536 characters. Blank removes matches. Use `$&` for the match, `$1` for a capture and `${Day}` for a named capture.
-
-![Replacement String](Images/Design-Mode-Replacement-String.png)
-
 ### Regex
 
 Review or edit the generated text before inserting. Changing a builder control regenerates the preview.
@@ -20,7 +14,7 @@ Review or edit the generated text before inserting. Changing a builder control r
 
 ### Insert
 
-Insert at the caret or replace the selection in the pattern. Substitutions targets the replacement field.
+Insert at the caret or replace the selection in the pattern. Inserting a replacement token opens the Substitution tab.
 
 ![Insert](Images/Design-Mode-Insert.png)
 
@@ -86,6 +80,6 @@ Hover over a character to see its codes. Select a character and format, then cho
 
 ### Substitutions
 
-Select a replacement token, then choose Insert to put it in Replacement String.
+Select a replacement token, then choose Insert to add it to the Substitution tab.
 
 ![Substitutions](Images/Design-Mode-Substitutions.png)

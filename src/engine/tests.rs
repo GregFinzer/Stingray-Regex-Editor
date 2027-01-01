@@ -7,6 +7,7 @@ fn request(language: Language) -> Request {
         sample: "😀12\nnone\n5".into(),
         flags: "i".into(),
         lines: true,
+        first_only: false,
     }
 }
 

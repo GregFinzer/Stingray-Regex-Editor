@@ -92,9 +92,21 @@ Return to Input Text and Match Results.
 
 ### Design Mode
 
-Press Ctrl+D to build a pattern or edit the replacement.
+Press Ctrl+D to build a pattern.
 
 ![Design Mode](Images/Main-Page-Design-Mode.png)
+
+### Substitution
+
+Replace matches and keep the surrounding text. Leave the replacement empty to remove matches. Use `$1` for the first capture or `$&` for the whole match. Clear Global (g) to change only the first match.
+
+![Substitution](Images/Main-Page-Substitution.png)
+
+### Extraction
+
+Build output from matches alone. Use `$1\n` to put each first capture on its own line. The template supplies every separator, including the final newline. No matches produce empty output.
+
+![Extraction](Images/Main-Page-Extraction.png)
 
 ### Expression Library
 
@@ -122,7 +134,7 @@ Select part of the pattern and press Ctrl+U to test the rest without changing th
 
 ### Replace
 
-Apply the replacement from Design Mode. The output pane shows a preview and leaves Input Text unchanged.
+Apply the replacement from Substitution. The output pane shows a preview and leaves Input Text unchanged.
 
 ![Replace](Images/Main-Page-Replace.png)
 

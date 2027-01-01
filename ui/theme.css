@@ -106,8 +106,10 @@ button svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:var(--h
 #toolbar button svg{margin:0;width:21px;height:21px}
 #toolbar button,#tabs button,.bar button,#categories button{background:none;border-color:transparent;padding:4px 6px}
 #tabs button.active,#categories button.active,#toolbar button:hover,.bar button:hover,#tabs button:hover{background:var(--hover);border-color:var(--focus)}
-#tabs button:nth-child(4){margin-left:auto;background:var(--generate);border-color:var(--primary);font-weight:bold}
-#tabs button:nth-child(4) svg{stroke:#138853;fill:#1fa663}
+#tabs button[title="Run Match"]{margin-left:auto;background:var(--generate);border-color:var(--primary);font-weight:bold}
+#tabs button[title="Run Match"] svg{stroke:#138853;fill:#1fa663}
+@media(max-width:1260px){#tabs button{padding-inline:3px;font-size:12px}}
+@media(max-width:1120px){#tabs button svg{display:none}}
 main{min-height:0;margin:5px;display:grid;gap:5px;grid-template-columns:49% minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}
 main.test{position:relative;grid-template-columns:var(--columnSplit,49%) minmax(0,1fr);grid-template-rows:var(--rowSplit,42%) minmax(0,1fr)}
 main:not(.test) .splitter{display:none}
@@ -115,7 +117,7 @@ main:not(.test) .splitter{display:none}
 .splitter:hover,.splitter:focus-visible,.splitter:active{background:var(--focus)}
 #columnSplit{left:var(--columnSplit,49%);top:0;bottom:0;width:5px;cursor:col-resize}
 #rowSplit{top:var(--rowSplit,42%);left:0;right:0;height:5px;cursor:row-resize}
-main.design{grid-template-columns:minmax(0,1fr) max(310px,20%);grid-template-rows:minmax(95px,7fr) minmax(55px,3fr) min(350px,56%) auto}
+main.design{grid-template-columns:minmax(0,1fr) max(310px,20%);grid-template-rows:minmax(0,1fr) min(350px,56%) auto}
 main.library{grid-template-rows:51% 1fr}
 section{display:flex;flex-direction:column;min-width:0;min-height:0}
 section textarea,.scroll,select[size]{flex:1;width:100%;min-height:0;border:0;border-radius:0;background:var(--field);color:var(--ink)}
@@ -133,8 +135,39 @@ input[type=checkbox]{height:17px;width:15px;accent-color:#147acc}
 .scroll details{margin-left:12px}
 .scroll summary{padding:4px;cursor:pointer;color:var(--heading);font-weight:bold}
 #output{flex:0 1 28%;border-top:1px solid var(--border)}
-main:not(.test) #input,main:not(.test) #search,main:not(.design) #builder,main:not(.design) #substitution,main:not(.library) #library,main:not(.library) #recent{display:none}
-.design #analysis{grid-row:span 2}
+main:not(.test,.transform) #input,main:not(.test,.transform) #search,main:not(.design) #builder,main:not(.transform) #substitution,main:not(.library) #library,main:not(.library) #recent{display:none}
+main.transform{position:relative;background:var(--panel);border-radius:8px;grid-template-columns:var(--columnSplit,49%) minmax(0,1fr);grid-template-rows:minmax(149px,1fr) minmax(0,2fr) minmax(150px,2fr)}
+.transform #flags{max-height:66px;overflow:auto;font-size:12px}
+.transform #patternEditor{min-height:48px}
+.transform #expression{overflow:auto}
+.transform #analysis{grid-area:1/2/3/3}
+.transform #search{grid-area:3/2}
+.transform #search h2{font-size:0}
+.transform #search h2::before{content:"Match Information";font-size:14px}
+main.transform #columnSplit{display:block}
+.transform :is(#expression,#input,#substitution){border:0;background:transparent;padding-inline:6px}
+.transform h2{text-align:left;background:none;border:none;padding:4px 6px}
+.transform :is(#patternEditor,#sampleEditor,#templateRow,#preview){border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--field)}
+#sampleEditor{position:relative;flex:1;min-height:0}
+#sample,#matchLayer{position:absolute;inset:0;height:100%;padding:10px;font:15px/1.35 Consolas,Menlo,monospace;tab-size:8;font-variant-ligatures:none}
+#matchLayer{pointer-events:none;overflow:hidden;overflow-wrap:break-word;color:transparent}
+#matchLayer mark{background:rgba(64,153,247,.28);color:transparent}
+#matchLayer mark:nth-child(even){background:rgba(53,193,156,.28)}
+.transform #sample{background:transparent}
+#substitution h2,#templateRow,#resultTools,#templateTools{display:flex;align-items:center}
+#substitution h2{justify-content:space-between}
+#substitution label,#position{font-size:12px;font-weight:400}
+#templateRow{flex:none;margin-bottom:6px}
+#templateRow textarea{min-width:0;field-sizing:content;max-height:70px}
+.extraction #replacement,.substitution #extraction{display:none}
+#templateTools{border-left:1px solid var(--divider)}
+#substitution button{border:none;background:none;padding:5px 9px}
+#substitution button:hover{background:var(--hover)}
+#substitution button:disabled{opacity:.45}
+#substitution svg{margin:0;width:16px;height:16px}
+#substitution #preview{display:flex;flex-direction:column;flex:1;min-height:0;background:var(--status)}
+#preview #output{flex:1;border:0;background:transparent}
+#position{margin-left:auto}
 
 input[inputmode=numeric]{width:80px}
 dialog label{align-items:stretch;flex-direction:column;margin:12px 0}
@@ -234,7 +267,7 @@ dialog ul{color:var(--error)}
 #buildASCII output{white-space:pre;line-height:2;margin:10px}
 #builder.floating{position:fixed;left:12%;top:30%;z-index:1;width:min(740px,96vw);height:min(350px,65vh);min-width:630px;min-height:150px;resize:both;box-shadow:0 5px 20px #0004}
 .floating .builderBar{cursor:move;touch-action:none;width:100%;padding-right:75px}
-.design:has(.floating){grid-template-rows:7fr 3fr auto}
+.design:has(.floating){grid-template-rows:minmax(0,1fr) auto}
 
 
 @media(max-width:960px){
@@ -243,9 +276,7 @@ dialog ul{color:var(--error)}
   .design #flags{font-size:12px;column-gap:5px}
 }
 @media(max-height:700px){
-  main.design{grid-template-rows:minmax(0,7fr) minmax(0,4fr) 56% auto}
   .design h2{padding-block:1px}
-  .design #replacement{padding:4px}
 }
 
 #railroad{resize:both;overflow:auto;width:85vw;height:65vh;min-width:min(460px,90vw);min-height:290px;max-width:96vw}

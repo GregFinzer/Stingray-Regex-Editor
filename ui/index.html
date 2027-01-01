@@ -26,11 +26,28 @@
  <section id="analysis"><h2>Regex Analyzer</h2>
  <div class="bar" id="analysisBar"><label><input type="checkbox" id="spaces">Show Whitespace</label></div>
  <div class="scroll" id="tree"></div></section>
- <section id="input"><h2>Input Text</h2><textarea id="sample" aria-label="Input Text" maxlength="10485760"></textarea></section>
+ <section id="input"><h2>Input Text</h2>
+  <div id="sampleEditor">
+   <div id="matchLayer" aria-hidden="true"></div>
+   <textarea id="sample" aria-label="Input Text" maxlength="10485760"></textarea>
+  </div>
+ </section>
  <section id="search"><h2>Match Results</h2><div id="results" class="scroll"></div><textarea readonly id="output" aria-label="Output"></textarea></section>
  <div id="columnSplit" class="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Left pane width"></div>
  <div id="rowSplit" class="splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Top pane height"></div>
- <section id="substitution"><h2>Replacement String</h2><textarea id="replacement" maxlength="65536" aria-label="Replacement String"></textarea></section>
+ <section id="substitution">
+  <h2><span id="templateTitle">Substitution</span>
+   <label><input type="checkbox" id="globalMatches" checked>Global (g)</label>
+  </h2>
+  <div id="templateRow">
+   <textarea id="replacement" rows="1" maxlength="65536" aria-label="Replacement String" placeholder="Insert your replacement value here"></textarea>
+   <textarea id="extraction" rows="1" maxlength="65536" aria-label="Extraction template" placeholder="Enter your extraction template here"></textarea>
+   <div id="templateTools"></div>
+  </div>
+  <div id="preview">
+   <div id="resultTools"><span id="position"></span></div>
+  </div>
+ </section>
  <section id="builder">
  <div id="categories" role="tablist" aria-label="Expression builder"></div>
  <div class="builderBar"><label for="fragment">Regex</label>

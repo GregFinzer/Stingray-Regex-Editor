@@ -218,10 +218,13 @@ def test_builder(page):
     choose("Repetitions ...")
     preview(r"\101*")
     tab("Substitutions")
+    assert not page.is_visible("#replacement")
     page.evaluate("byId('replacement').select()")
     choose("Entire match $&")
     page.click("#insert")
     assert page.input_value("#replacement")=="$&"
+    assert page.is_visible("#replacement")
+    page.click('#tabs button[title="Design Mode"]')
     tab("Characters")
     preview("[^a-z-[aeiou]]{4,4}")
     page.fill("#fragment","abc")
@@ -239,6 +242,44 @@ def test_builder(page):
         assert page.evaluate("choices.scrollWidth<=choices.clientWidth && document.body.scrollWidth<=innerWidth")
     page.set_viewport_size({"width":1220,"height":820})
 
+
+def test_templates(page):
+    finish(page)
+    assert page.locator("#tabs button").all_text_contents()[1:4]==["Design Mode","Substitution","Extraction"]
+    page.select_option("#language","JavaScript")
+    page.fill("#pattern",r"\bORD-([0-9]{4})\b")
+    page.fill("#sample","ORD-0042 pending\nORD-0187 sent\nORD-42 invalid")
+    page.click('#tabs button[title="Substitution"]')
+    page.fill("#replacement","Order $1")
+    finish(page)
+    finish(page)
+    assert page.input_value("#output")=="Order 0042 pending\nOrder 0187 sent\nORD-42 invalid"
+    page.uncheck("#globalMatches")
+    finish(page)
+    assert page.input_value("#output")=="Order 0042 pending\nORD-0187 sent\nORD-42 invalid"
+    page.click('#tabs button[title="Extraction"]')
+    finish(page)
+    page.fill("#extraction",r"$1\n")
+    assert page.input_value("#output")=="0042\n"
+    page.check("#globalMatches")
+    finish(page)
+    assert page.input_value("#output")=="0042\n0187\n"
+    page.fill("#extraction","$1,")
+    assert page.input_value("#output")=="0042,0187,"
+    page.click("#copyOutput")
+    assert page.evaluate("messages.at(-1).data")=="0042,0187,"
+    page.evaluate("receive({closing:true})")
+    project=json.loads(page.evaluate("messages.at(-1).data"))["project"]
+    assert project["extraction"]=="$1," and project["replacement"]=="Order $1"
+    page.fill("#sample","no orders here")
+    finish(page)
+    assert page.input_value("#output")==""
+    page.click('#tabs button[title="Substitution"]')
+    finish(page)
+    assert page.input_value("#output")=="no orders here"
+    page.set_viewport_size({"width":910,"height":620})
+    assert page.evaluate("document.body.scrollWidth<=innerWidth && pattern.clientHeight>=40")
+    page.close()
 
 def test(page):
     test_live(page)
@@ -278,5 +319,6 @@ def test(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"))
+        test_templates(open_view(browser))
         test(open_view(browser))
         browser.close()

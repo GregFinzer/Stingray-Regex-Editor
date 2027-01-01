@@ -42,7 +42,7 @@ Select part of the pattern and press Ctrl+U to test the rest without changing th
 
 ### Replace
 
-Apply the replacement from Design Mode. The output pane shows a preview and leaves Input Text unchanged.
+Apply the replacement from Substitution. The output pane shows a preview and leaves Input Text unchanged.
 
 ![Replace](Images/Toolbar-Replace.png)
 
@@ -54,7 +54,7 @@ Show saved patterns and recent expressions.
 
 ### Design Mode
 
-Press Ctrl+D to build a pattern or edit the replacement.
+Press Ctrl+D to build a pattern.
 
 ![Design Mode](Images/Toolbar-Design-Mode.png)
 
