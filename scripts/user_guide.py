@@ -48,15 +48,9 @@ def buttons(parent,items):
 
 
 tools={
-'Run Match':'Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.',
-'Partial Match':'Select part of the pattern and press Ctrl+P to test only that fragment.',
-'Exclude Match':'Select part of the pattern and press Ctrl+U to test the rest without changing the editor.',
-'Replace':'Apply the replacement from Substitution. The output pane shows a preview and leaves Input Text unchanged.',
-'Validate':'Test each line independently. A match anywhere on a line counts. Use anchors to require a complete line.',
-'Split':'Separate the sample at each match. Captured separators are included on separate lines.',
-'Design Mode':'Press Ctrl+D to build a pattern.',
 'Regex Converter':'Press Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.',
 'View Code':'Show a starter snippet for the selected language.',
+'Railroad Diagram':'View and export a diagram of the current pattern.',
 'Copy Results':'Copy the output as plain text with Ctrl+Shift+C.',
 'Export Results':'Save the output as plain text.',
 'Export CSV':'Save numbered output lines as comma-separated values.',
@@ -66,28 +60,28 @@ tools={
 menus={
 'File':{
 'New Project':'Start with empty editors and retain the current library. Save changes first.',
-'Open Project':'Choose a JSON project. Its pattern, options, sample, replacement and library replace the current workspace.',
+'Open Project':'Choose a JSON project. The shared expression library stays available when you switch projects.',
 'Save Project':'Write JSON to the current project file. Choose a location on the first save.',
 'Save Project As':'Choose a different JSON file and use that location for future saves.',
-'Sample Project':'Load the sample dates, contact details and default library.',
-'Tutorial':'Load 47 exercises. Double-click a library entry and press F5.',
-'Validation Example':'Load the date rules and choose Validate to compare lines.',
-'Split Example':'Load delimited text and choose Split to inspect captured delimiters.',
+'Sample Project':'Load the sample dates and contact details.',
+'Tutorial':'Load the tutorial pattern and input text.',
+'Validation Example':'Load the date validation pattern and input text.',
+'Split Example':'Load a delimiter pattern and sample text.',
 'Parse Nested HTML':'Load the .NET example for balanced nested tags.',
 'Read Input Data':'Replace Input Text with a UTF-8 file of up to 10,485,760 characters.',
 'Save Input Data':'Save Input Text to a UTF-8 text file.',
 'Exit':'Save the session and theme, then close the window. Ctrl+Q also exits.'},
 'Edit':{'Undo':'Undo the last supported edit in the focused editor.','Redo':'Restore an undone edit.',
 'Cut':'Move selected text to the clipboard.','Copy':'Copy the selection without removing it.',
-'Paste':'Insert clipboard text. Use the keyboard shortcut if the system WebView blocks menu paste.',
+'Paste':'Insert clipboard text at the cursor or replace the selection.',
 'Select All':'Select the entire active text area.','Find and Replace':'Search the active text area for literal text.',
 'Insert Unicode':'Open the builder with a Unicode escape. Change the hexadecimal digits and click Insert.'},
 'Settings':{'Word Wrap':'Toggle wrapping in the text areas.','Larger Text':'Increase editor text up to 32 pixels.',
 'Smaller Text':'Reduce editor text down to 10 pixels.','Reset Settings':'Restore wrapping, 15-pixel text and the Blue theme.'},
-'Library':{'Expression Library':'Show saved patterns and recent expressions.','Add Expression':'Save the current pattern under a description.',
+'Library':{'Expression Library':'Show saved patterns and recent expressions.','Add Expression':'Name the current pattern and add a description and examples.',
 'Edit Expression':'Modify the selected library item.','Read Library':'Replace the list with an array of JSON entries.',
 'Append Library':'Add all entries from a JSON library.','Save Library':'Save the list as JSON.',
-'Restore Library':'Replace the list with the sample library. Export your custom entries first.'},
+'Restore Library':'Replace the list with the 500 built-in expressions. Export your custom entries first.'},
 'Tools':tools,
 'Help':{'About':'Show the application version and project links.','Help':'Open the online guide in the default browser with F1.',
 'View Log Files':'Open the local Logs directory. The app keeps today and the previous four UTC days.',
@@ -133,11 +127,16 @@ def workspace(page):
     (ROOT/'Themes.md').write_text(text)
     Path('docs/Images/Dark-Mode.png').write_bytes((IMAGES/'Dark.png').read_bytes())
     page.select_option('#theme','Blue')
-    tabs={'Test Mode':'Return to Input Text and Match Results.','Design Mode':tools['Design Mode'],
+    workspace_guide(page)
+    analyzer_guide(page)
+
+
+def workspace_guide(page):
+    tabs={'Test Mode':'Return to Input Text and Match Results.','Design Mode':'Build a pattern.',
           'Substitution':'Replace matches and keep the surrounding text. Leave the replacement empty to remove matches. Use `$1` for the first capture or `$&` for the whole match. Clear Global (g) to change only the first match.',
           'Extraction':'Build output from matches alone. Use `$1\\n` to put each first capture on its own line. The template supplies every separator, including the final newline. No matches produce empty output.',
           'Debugger':'Open Debugger to replay the first match or jump to the attempt that got furthest. For example, try `^ID-\\d{3}$` with `ID-12x`. The highlighted digit test fails at offset 5 because it encounters `x`. Select a step, drag the slider, or press Play to follow the pattern and input. To investigate a later example, place the caret in Input Text and choose Try at cursor. This tests only that starting position.\n\nThe replay simulates backtracking using JavaScript character tests. Find first match compares the result with the selected engine. Use Test Mode for the definitive result. POSIX, right-to-left matching, lookbehind, and some engine-specific syntax are unavailable in replay. Long traces stop at a work limit.',
-          'Expression Library':menus['Library']['Expression Library'],**dict(list(tools.items())[:6])}
+          'Expression Library':menus['Library']['Expression Library'],'Visualizer':'View a railroad diagram of the current pattern.'}
     guide(page,'Main Page','Matches update as you type or paste in Regular Expression or Input Text. Hover over a pattern token for an explanation. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.',[
       ('Language','#language','Required. Defaults to .NET (C#). Changing language changes the parser and available flags. See [Languages](Languages.md).'),
       ('Theme','#theme','Required. Choose Blue, Dark or Silver. The setting is saved on exit.'),
@@ -146,39 +145,58 @@ def workspace(page):
       *flags(page,'flags')],buttons('#tabs',tabs)+[
       ('Match','#results summary','Expand the result to see captured groups and highlight the matched text.')])
     guide(page,'Toolbar','Use these shortcuts from any workspace. Hover over an icon to see its command.',[],
-        buttons('#toolbar',{k:(menus['File']|menus['Library']|tools|menus['Help'])[k] for k in page.locator('#toolbar button').evaluate_all('bs=>bs.map(b=>b.title)')}))
-    guide(page,'Regex Analyzer','Hover over a token or group to highlight its source. Select a token to edit it. The active engine checks validity as you type. Errors appear in red when their location is known.',[
+        buttons('#toolbar',{k:(menus['File']|menus['Edit']|tools|menus['Help']|{'Reference':'Open the regular expression reference.'})[k] for k in page.locator('#toolbar button').evaluate_all('bs=>bs.map(b=>b.title)')}))
+
+
+def analyzer_guide(page):
+    guide(page,'Regex Analyzer','Hover over a token or group to highlight its source. Right-click a token to edit it. The active engine checks validity as you type. Errors appear in red when their location is known.',[
       ('Show Whitespace','#spaces','Optional. Include whitespace in the tree.')],
-      buttons('#analysisBar',{'Collapse':'Close all groups.','Expand':'Show the contents of all groups.',
-      'Edit':'Change the selected token. Right-clicking it also opens Edit Token.','Delete':'Remove the selected token from the pattern.'}))
+      buttons('#analysisBar',{'Collapse':'Close all groups.','Expand':'Show the contents of all groups.'}))
     page.evaluate('token=analyze(pattern.value,false)[0];editToken()')
     guide(page,'Edit Token','Change one part of the expression.',[('Expression','#tokenText','Optional. Up to 65,536 characters, subject to the total pattern limit.')],
           [('Apply','#applyToken','Replace the token.'),('Cancel','#token .ok','Keep the original pattern.')])
     page.evaluate('byId("token").close();mode("design")')
     design_guide(page)
-    page.evaluate('mode("library")')
-    guide(page,'Expression Library','Organize project patterns and reuse up to 30 recent expressions.',[
-      ('Library','#entries','Select a saved pattern to edit or load. Double-click to use it.'),
+    library_guide(page)
+
+
+def library_guide(page):
+    page.evaluate('mode("library");byId("recent").open=true')
+    guide(page,'Expression Library','The editor saves changes automatically in `library.json` beside `settings.json`. All projects share this library. Expand Recent Expressions to reuse up to 30 recent patterns.',[
+      ('Filter','#libraryFilter','Type part of a name or description. The first matching entry opens automatically. Clear the filter to see all entries.'),
+      ('Library','#entries','Names stay in alphabetical order. Select a name to preview its pattern and examples on the right. Double-click to use it.'),
       ('Recent Expressions','#history','Select a recent pattern to load, save or remove.')],
       buttons('#libraryBar',{'Select':'Load the entry and its flags into Test Mode.','Add':'Create a named entry.','Edit':'Change the selected entry.',
-      'Delete':'Remove the selected entry.','Up':'Move the entry up one position.','Down':'Move the entry down one position.'})+
+      'Delete':'Remove the selected entry.'})+
       [('Recent '+k,s,d) for k,s,d in buttons('#recentBar',{'Select':'Reuse this pattern.','Add to Library':'Name this recent expression and save it.',
       'Delete':'Remove this expression from history.','Delete All':'Clear the recent list.'})])
-    page.evaluate('editEntry(0)')
+    page.evaluate('editEntry(selectedEntry())')
     guide(page,'Edit Expression Library','Save a pattern with its own flags.',[
-      ('Description','#description','Required. Enter a name of up to 256 characters.'),('Regular Expression','#editPattern','Required. Maximum 65,536 characters.'),
+      ('Name','#entryName','Required. Enter a name of up to 256 characters.'),
+      ('Description','#description','Explain what the pattern matches. This text is searchable.'),
+      ('Regular Expression','#editPattern','Required. Maximum 65,536 characters.'),
+      ('Match Examples','#exampleMatches','Enter examples that should match, one per line.'),
+      ('Non-Match Examples','#exampleNonMatches','Enter examples that should fail, one per line.'),
       ('Language','#editLanguage','Required. Select the engine for this entry.'),*flags(page,'editFlags')],
-      [('Save','#commit','Update the library in memory. Save the project to keep a separate copy.'),('Cancel','#editor .ok','Discard this edit.')])
+      [('Save','#commit','Update the shared library. Choose Library > Save Library to export a separate copy.'),('Cancel','#editor .ok','Discard this edit.')])
     page.evaluate('byId("editor").close();mode("test")')
 
 
+def menu_guide(page,name):
+    page.locator('nav summary',has_text=name).first.click()
+    commands=menus[name]
+    items=buttons("nav details[open]",commands)
+    if name=='File':
+        page.click('nav summary:text-is("Examples")')
+        items.insert(4,('Examples','nav details details summary','Expand Examples to open one of the following five projects. Your shared library stays unchanged.'))
+    if name=='Help':items[-1]=('Test Error Dialog','#testError',commands['Test Error Dialog'])
+    guide(page,name+' Menu','Choose **'+name+'** on the menu bar. Press Escape to close the menu.',[],items)
+    page.keyboard.press('Escape')
+
+
 def dialogs(page):
-    for name,commands in menus.items():
-        page.locator('nav summary',has_text=name).first.click()
-        items=buttons("nav details[open]",commands)
-        if name=='Help':items[-1]=('Test Error Dialog','#testError',commands['Test Error Dialog'])
-        guide(page,name+' Menu','Choose **'+name+'** on the menu bar. Press Escape to close the menu.',[],items)
-        page.keyboard.press('Escape')
+    for name in menus:
+        menu_guide(page,name)
     for title,id_,fields,actions in [
         ('Find and Replace','find',[('Find','#needle','Required literal text, up to 4,096 characters.'),
         ('Replace with','#sub','Optional replacement up to 4,096 characters. Leave blank to remove all occurrences.')],

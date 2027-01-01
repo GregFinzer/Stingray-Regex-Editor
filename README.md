@@ -92,6 +92,8 @@ Choose **Help → View Log Files**. Each regex-YYYYMMDD.log records operations i
 
 ## Settings Files
 
+The editor saves the shared Expression Library in `library.json` beside `settings.json` whenever you change it. On first use, it imports a customized library from the previous session. Opening a project or example leaves the shared library unchanged.
+
 On exit the editor saves the theme in settings.json. The neighboring session.json contains the project, including sample text, recent expressions and display settings in plain text. Avoid sensitive samples on shared machines.
 
 ~~~json

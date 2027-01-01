@@ -81,8 +81,24 @@
  <textarea id="fragment" rows="1" wrap="off" title="Edit before inserting"></textarea>
  <button id="insert">Insert</button><button id="dock">Undock</button></div>
  <div id="choices"></div></section>
- <section id="library"><h2>Library</h2><div class="bar" id="libraryBar"></div><select size="8" id="entries" aria-label="Library"></select></section>
- <section id="recent"><h2>Recent Expressions</h2><div class="bar" id="recentBar"></div><select size="8" id="history" aria-label="Recent Expressions"></select></section>
+ <section id="library">
+  <h2>Library <span id="libraryCount"></span></h2>
+  <input type="search" id="libraryFilter" placeholder="Filter by name or description" aria-label="Filter by name or description">
+  <div class="bar" id="libraryBar"></div>
+  <select size="8" id="entries" aria-label="Library"></select>
+  <details id="recent"><summary>Recent Expressions</summary>
+   <div class="bar" id="recentBar"></div><select size="5" id="history" aria-label="Recent Expressions"></select>
+  </details>
+ </section>
+ <section id="libraryPreview">
+  <h2 id="entryHeading"></h2>
+  <dl id="entryDetails">
+   <dt>Description</dt><dd id="entryDescription"></dd>
+   <dt>Regular Expression</dt><dd id="entryPattern"></dd>
+   <dt>Match Examples</dt><dd id="entryMatches"></dd>
+   <dt>Non-Match Examples</dt><dd id="entryNonMatches"></dd>
+  </dl>
+ </section>
 </main>
 <footer><ul id="validation" role="alert" hidden></ul><div role="status" id="status">Ready</div></footer>
 <dialog id="railroad" aria-labelledby="railTitle">
@@ -117,9 +133,14 @@
 <label>Iterations<input id="iterations" value="5" inputmode="numeric" maxlength="7"></label>
 <p id="metrics">Measures complete runs, including engine startup.</p>
 <div class="actions"><button id="benchmark">Test</button><button class="ok">Close</button></div><ul hidden></ul></dialog>
-<dialog id="editor"><h1>Edit Expression Library</h1>
- <label>Description<input id="description" maxlength="256"></label>
+<dialog id="editor" aria-labelledby="editorTitle"><h1 id="editorTitle"></h1>
+ <label>Name<input id="entryName" maxlength="256" autofocus></label>
+ <label>Description<textarea id="description" maxlength="65536"></textarea></label>
  <label>Regular Expression<textarea id="editPattern" maxlength="65536"></textarea></label>
+ <div class="exampleFields">
+  <label>Match Examples<textarea id="exampleMatches" maxlength="65536"></textarea></label>
+  <label>Non-Match Examples<textarea id="exampleNonMatches" maxlength="65536"></textarea></label>
+ </div>
  <label>Language<select id="editLanguage"></select></label>
  <div id="editFlags"></div>
  <div class="actions"><button id="commit">Save</button><button class="ok">Cancel</button></div><ul hidden></ul></dialog>

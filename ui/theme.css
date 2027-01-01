@@ -96,6 +96,10 @@ nav{padding:0 8px}
 nav details div{max-height:85vh;overflow:auto}
 nav details button{width:236px}
 nav summary{padding:7px 12px}
+nav details details summary{display:flex;align-items:center;justify-content:space-between;height:30px;padding-left:38px;cursor:pointer}
+nav details details summary::after{content:"▸"}
+nav details details[open] summary::after{content:"▾"}
+nav details details button{padding-left:30px}
 header{padding:4px 10px}
 header label{gap:5px}
 #toolbar,#tabs,.bar,#flags,#categories,#editFlags{display:flex;align-items:center;gap:4px}
@@ -106,7 +110,6 @@ button{cursor:pointer;padding:4px 8px;white-space:nowrap}
 #toolbar .commandIcon{margin:0;width:24px;height:24px}
 #toolbar button,#tabs button,.bar button,#categories button{background:none;border-color:transparent;padding:4px 6px}
 #tabs button.active,#categories button.active,#toolbar button:hover,.bar button:hover,#tabs button:hover{background:var(--hover);border-color:var(--focus)}
-#tabs button[title="Run Match"]{margin-left:auto;background:var(--generate);border-color:var(--primary);font-weight:bold}
 @media(max-width:1260px){#tabs button{padding-inline:3px;font-size:12px}}
 
 main{min-height:0;margin:5px;display:grid;gap:5px;grid-template-columns:49% minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}
@@ -117,7 +120,23 @@ main:not(.test) .splitter{display:none}
 #columnSplit{left:var(--columnSplit,49%);top:0;bottom:0;width:5px;cursor:col-resize}
 #rowSplit{top:var(--rowSplit,42%);left:0;right:0;height:5px;cursor:row-resize}
 main.design{grid-template-columns:minmax(0,1fr) max(310px,20%);grid-template-rows:minmax(0,1fr) min(350px,56%) auto}
-main.library{grid-template-rows:51% 1fr}
+main.library{grid-template-columns:clamp(330px,35%,520px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.library :is(#expression,#analysis),main:not(.library) #libraryPreview{display:none}
+#libraryFilter{margin:10px 10px 2px;flex:none}
+#libraryCount{font-weight:400}
+#recent{border-top:1px solid var(--divider);max-height:48%;overflow:auto}
+#recent summary{cursor:pointer;padding:8px 12px;font-weight:600}
+#history{height:120px}
+#libraryPreview{overflow:auto;background:var(--field);user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#entryHeading{text-align:left;font-size:21px;line-height:1.3;padding:16px 20px}
+#entryDetails{margin:18px 20px;color:var(--ink)}
+#entryDetails dt{font-weight:600;color:var(--heading);margin-bottom:6px}
+#entryDetails dd{margin:0 0 20px;white-space:pre-wrap;line-height:1.5}
+#entryDetails dd:not(#entryDescription){font:15px/1.6 Consolas,Menlo,monospace;background:var(--panel);padding:10px 12px;border:1px solid var(--divider);border-radius:5px}
+#editor textarea{height:80px}
+#editor .exampleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#editor .exampleFields label,#editor #editFlags label{margin:0}
+#editor .actions{justify-content:flex-end}
 section{display:flex;flex-direction:column;min-width:0;min-height:0}
 section textarea,.scroll,select[size]{flex:1;width:100%;min-height:0;border:0;border-radius:0;background:var(--field);color:var(--ink)}
 select[size]{appearance:auto;padding:0}
@@ -134,7 +153,7 @@ input[type=checkbox]{height:17px;width:15px;accent-color:#147acc}
 .scroll details{margin-left:12px}
 .scroll summary{padding:4px;cursor:pointer;color:var(--heading);font-weight:bold}
 #output{flex:0 1 28%;border-top:1px solid var(--border)}
-main:not(.test,.transform) #input,main:not(.test,.transform) #search,main:not(.design) #builder,main:not(.transform) #substitution,main:not(.library) #library,main:not(.library) #recent{display:none}
+main:not(.test,.transform) #input,main:not(.test,.transform) #search,main:not(.design) #builder,main:not(.transform) #substitution,main:not(.library) #library{display:none}
 main.transform{position:relative;background:var(--panel);border-radius:8px;grid-template-columns:var(--columnSplit,49%) minmax(0,1fr);grid-template-rows:minmax(149px,1fr) minmax(0,2fr) minmax(150px,2fr)}
 .transform #flags{max-height:66px;overflow:auto;font-size:12px}
 .transform #patternEditor{min-height:48px}
@@ -288,8 +307,10 @@ dialog ul{color:var(--error)}
 .design:has(.floating){grid-template-rows:minmax(0,1fr) auto}
 
 
-@media(max-width:960px){
+@media(max-width:1000px){
   header{gap:2px} #toolbar button{padding-inline:4px}
+}
+@media(max-width:960px){
   #tabs{gap:0;padding-inline:4px}
   .design #flags{font-size:12px;column-gap:5px}
 }

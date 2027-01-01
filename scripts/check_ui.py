@@ -19,6 +19,7 @@ def open_view(browser):
     js += "\n".join((ui/name).read_text() for name in ["model.js","builder.js","railroad.js","converter.js","debugger.js","app.js"])
     page.add_script_tag(path="ui/vendor/mermaid.min.js")
     js = js.replace("/*EXAMPLES*/",",".join(projects).replace("<","\\u003c"))
+    js = js.replace("/*LIBRARY*/[]",Path("assets/CommonRegexVersion3.json").read_text(encoding="utf8").replace("<","\\u003c"))
     html = html.replace("{{LOGO}}",logo).replace("/*JS*/",js)
     page.set_content(html.replace("<!--RUSTROVER-->",'<button id="testError" data-action="TestErrorDialog">Test Error Dialog</button>'))
     page.evaluate("receive({preferences:{theme:'Blue'},version:'1.0.0'})")
@@ -384,6 +385,28 @@ def test_templates(page):
     assert page.evaluate("document.body.scrollWidth<=innerWidth && pattern.clientHeight>=40")
     page.close()
 
+def test_edit_toolbar(page):
+    for width in [910,961,1051,1220]:
+        page.set_viewport_size({"width":width,"height":700})
+        assert page.evaluate("byId('theme').getBoundingClientRect().right<=innerWidth")
+    def click(name):
+        page.click(f'#toolbar button[title="{name}"]')
+    page.fill("#sample","original")
+    click("Select All")
+    click("Copy")
+    assert page.evaluate("messages.at(-1)")=={"action":"Copy","data":"original"}
+    click("Paste")
+    assert page.evaluate("messages.at(-1).action")=="Paste"
+    page.evaluate("receive({paste:'changed'})")
+    assert page.input_value("#sample")=="changed"
+    click("Undo")
+    assert page.input_value("#sample")=="original"
+    click("Redo")
+    assert page.input_value("#sample")=="changed"
+    click("Find and Replace")
+    assert page.is_visible("#find")
+    page.close()
+
 def test(page):
     test_live(page)
     test_railroad(page)
@@ -394,7 +417,19 @@ def test(page):
     assert len(run(page,"Run Match")["Ok"]["rows"][0])>=4
     run(page,"Replace")
     assert "[25-12-02]" in page.input_value("#output")
-    page.evaluate("execute('Validation Example')")
+    page.click('nav summary:text-is("File")')
+    page.click('nav summary:text-is("Examples")')
+    assert page.locator("nav details details button").all_text_contents()==[
+        "Sample Project","Tutorial","Validation Example","Split Example","Parse Nested HTML"]
+    page.click('nav button[title="Validation Example"]')
+    assert not page.locator("nav details[open]").count()
+    assert page.locator("#tabs button").count()==7
+    assert page.locator("#toolbar button").evaluate_all("bs=>bs.map(b=>b.title)")==[
+        "New Project","Open Project","Save Project","Undo","Redo","Cut","Copy","Paste","Select All",
+        "Find and Replace","View Code","Railroad Diagram","Timing Test","Reference","Help"]
+    assert page.locator("#analysisBar button").all_text_contents()==["Collapse","Expand"]
+    assert not set(page.locator('nav details:has(> summary:text-is("Tools")) button').all_text_contents()).intersection(
+        {"Run Match","Partial Match","Exclude Match","Replace","Validate","Split","Design Mode"})
     run(page,"Validate")
     assert "Invalid" in page.input_value("#output")
     page.evaluate("execute('Split Example')")
@@ -408,16 +443,65 @@ def test(page):
         page.evaluate("pattern.setSelectionRange(0,3)")
         assert run(page,action)["Ok"]["rows"][0]
     test_builder(page)
-    page.evaluate("execute('Expression Library');execute('Add Expression')")
-    page.fill("#description","Test")
-    page.click("#commit")
-    assert page.locator("#entries option").last.text_content()=="Test"
-    page.evaluate("receive({closing:true})")
-    assert json.loads(page.evaluate("messages.at(-1).data"))["project"]["library"][-1]["name"]=="Test"
+    test_library(page)
     page.evaluate("execute('Sample Project');theme('Dark')")
     run(page,"Run Match")
     assert page.evaluate("document.body.scrollWidth<=innerWidth")
     page.screenshot(path="target/preview.png")
+
+def test_library(page):
+    page.evaluate("execute('Expression Library')")
+    names=page.locator("#entries option")
+    assert names.count()==500
+    assert page.inner_text("#entryHeading")==names.first.text_content()
+    assert page.evaluate("vm.library.every((e,i,a)=>!i||nameOrder.compare(a[i-1].name,e.name)<=0)")
+    page.fill("#libraryFilter","DOTTED DOMAIN")
+    assert page.inner_text("#entryHeading")=="Email Address"
+    assert page.inner_text("#entryMatches")=="a@example.com\ndev+tag@sub.example.org"
+    page.fill("#libraryFilter","unmatched search string")
+    assert names.count()==0 and page.is_hidden("#entryDetails")
+    assert page.is_disabled('#libraryBar [title="Edit"]')
+    page.click('#libraryBar [title="Add"]')
+    page.fill("#entryName","Test")
+    page.fill("#description","Custom test entry")
+    page.fill("#editPattern","^abc$")
+    page.fill("#exampleMatches","abc")
+    page.fill("#exampleNonMatches","def\nghi")
+    page.click("#commit")
+    assert names.count()==501 and page.inner_text("#entryHeading")=="Test"
+    page.evaluate("receive({closing:true})")
+    session=page.evaluate("messages.at(-1).data")
+    assert "library" not in json.loads(session)["project"]
+    library=page.evaluate("messages.filter(m=>m.action==='StoreLibrary').at(-1).data")
+    assert len(json.loads(library))==501
+    old_session=json.loads(session)
+    old_session["project"]["library"]=[dict(name="Migrated",pattern="abc",language="DotNet",flags="")]
+    page.evaluate("session=>receive({session,library:null})",json.dumps(old_session))
+    assert page.inner_text("#entryHeading")=="Migrated"
+    assert page.evaluate("JSON.parse(messages.filter(m=>m.action==='StoreLibrary').at(-1).data)[0].name")=="Migrated"
+    page.evaluate("library=>receive({library})",library)
+    page.evaluate("execute('Tutorial');execute('New Project')")
+    assert page.evaluate("vm.library.length")==501
+    page.evaluate("execute('Restore Library');execute('Expression Library')")
+    page.evaluate("([session,library])=>receive({session,library})",[session,library])
+    page.fill("#libraryFilter","custom test entry")
+    assert names.count()==1 and page.inner_text("#entryNonMatches")=="def\nghi"
+    page.click('#libraryBar [title="Edit"]')
+    page.fill("#entryName","AAA Test")
+    page.click("#commit")
+    assert page.inner_text("#entryHeading")=="AAA Test"
+    page.click('#libraryBar [title="Select"]')
+    assert page.input_value("#pattern")=="^abc$"
+    page.evaluate("execute('Expression Library')")
+    page.fill("#libraryFilter","AAA Test")
+    page.click('#libraryBar [title="Delete"]')
+    assert names.count()==0
+    page.fill("#libraryFilter","")
+    assert names.count()==500
+    page.evaluate("loadFile('Library',JSON.stringify([{name:'Legacy',pattern:'abc',language:'DotNet',flags:''}]))")
+    assert names.count()==1 and page.inner_text("#entryHeading")=="Legacy"
+    page.evaluate("execute('Restore Library')")
+    assert names.count()==500 and page.inner_text("#entryHeading")==names.first.text_content()
 
 def test_debugger(page):
     finish(page)
@@ -473,6 +557,7 @@ def test_debugger(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"))
+        test_edit_toolbar(open_view(browser))
         test_visualizer(open_view(browser))
         test_debugger(open_view(browser))
         test_converter(open_view(browser))

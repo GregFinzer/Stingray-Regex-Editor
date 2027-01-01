@@ -129,6 +129,10 @@ fn application_html(rust_rover: bool) -> String {
         )
         .replace("/*EXAMPLES*/", &examples())
         .replace(
+            "/*LIBRARY*/[]",
+            &include_str!("../assets/CommonRegexVersion3.json").replace('<', "\\u003c"),
+        )
+        .replace(
             "{{COMMANDS}}",
             &STANDARD.encode(include_bytes!("../assets/Commands.png")),
         )

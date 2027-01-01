@@ -8,11 +8,11 @@ const actions=["Run Match","Partial Match","Exclude Match","Replace","Validate",
 const modes={"Test Mode":"test","Design Mode":"design",Substitution:"substitution",Extraction:"extraction",Debugger:"debugger",Visualizer:"visualizer","Expression Library":"library"};
 const projects=["Sample Project","Tutorial","Validation Example","Split Example","Parse Nested HTML"];
 const menus={
- File:["New Project","Open Project","Save Project","Save Project As",...projects,"Read Input Data","Save Input Data","Exit"],
+ File:["New Project","Open Project","Save Project","Save Project As","Examples","Read Input Data","Save Input Data","Exit"],
  Edit:["Undo","Redo","Cut","Copy","Paste","Select All","Find and Replace","Insert Unicode"],
  Settings:["Word Wrap","Larger Text","Smaller Text","Reset Settings"],
  Library:["Expression Library","Add Expression","Edit Expression","Read Library","Append Library","Save Library","Restore Library"],
- Tools:[...actions,"Design Mode","Regex Converter","View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
+ Tools:["Regex Converter","View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
  Help:["About","Help","View Log Files"]
 };
 // Rows of the 8 x 8 IconEX V Collection sprite in assets/Commands.png.
@@ -57,17 +57,22 @@ function initializeMenus(){
     const menu=element("details",byId("menus"));
     element("summary",menu,name).accessKey=name[0].toLowerCase();
     const list=element("div",menu);
-    for(const item of items)button(list,item,execute);
+    for(const item of items){
+      if(item==="Examples"){
+        const submenu=element("details",list);
+        element("summary",submenu,item);
+        for(const project of projects)button(submenu,project,execute);
+      }else button(list,item,execute);
+    }
     if(name==="Help"&&byId("testError"))list.append(byId("testError"));
   }
-  for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Railroad Diagram","Timing Test","Reference","Help"])
+  for(const name of [...menus.File.slice(0,3),...menus.Edit.slice(0,7),"View Code","Railroad Diagram","Timing Test","Reference","Help"])
     button(byId("toolbar"),name,execute,true);
   for(const name of Object.keys(modes))button(byId("tabs"),name,execute).className="modeTab";
-  for(const name of actions)button(byId("tabs"),name,execute);
   document.addEventListener("click",e=>{
     const b=e.target.closest("button,summary");
     if(b)log(b.closest(".scroll")?"Select result or token":b.title||b.id||b.textContent);
-    for(const menu of document.querySelectorAll("nav details"))if(e.target!==menu.firstChild)menu.open=false;
+    for(const menu of document.querySelectorAll("nav details"))if(!menu.contains(e.target.closest("summary")))menu.open=false;
   },true);
   document.addEventListener("input",e=>{
     log("Edit "+(e.target.id||"option"));
@@ -465,65 +470,104 @@ function insert(field,text,start=field.selectionStart,end=field.selectionEnd){
   field.setRangeText(text,start,end,"end");field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
 }
 function build(){
-  for(const name of ["Collapse","Expand","Edit","Delete"])button(byId("analysisBar"),name,()=>{
-    if(name==="Edit")editToken();
-    else if(name==="Delete"){if(token)insert(pattern,"",token.start,token.end);}
-    else document.querySelectorAll("#tree details").forEach(d=>d.open=name==="Expand");
+  for(const name of ["Collapse","Expand"])button(byId("analysisBar"),name,()=>{
+    document.querySelectorAll("#tree details").forEach(d=>d.open=name==="Expand");
   });
   byId("spaces").onchange=renderTree;
   setupBuilder();
 }
-function refreshLists(){
-  for(const [id,list] of [["entries",vm.project.library],["history",vm.recent]]){
-    const select=byId(id);const index=select.selectedIndex;
-    select.replaceChildren();
-    for(const item of list)select.add(new Option(item.name,item.pattern));
-    select.selectedIndex=Math.max(0,Math.min(index,list.length-1));
-  }
+const entries=byId("entries"),libraryFilter=byId("libraryFilter");
+function storeLibrary(){
+  send("StoreLibrary",JSON.stringify(vm.library,null,2));
 }
-function editEntry(index){
+function selectedEntry(){
+  return vm.library[entries.value];
+}
+function previewEntry(){
+  const item=selectedEntry();
+  byId("entryHeading").textContent=item?.name??(vm.library.length?"No matching expressions":"Library is empty");
+  byId("entryDetails").hidden=!item;
+  for(const [id,key] of [["entryDescription","description"],["entryPattern","pattern"],
+      ["entryMatches","exampleMatches"],["entryNonMatches","exampleNonMatches"]])
+    byId(id).textContent=item?.[key]||"—";
+  for(const b of byId("libraryBar").children)b.disabled=!item&&b.title!=="Add";
+  byId("libraryPreview").scrollTop=0;
+}
+function matchesFilter(item,query){
+  return item.name.toLowerCase().includes(query)||item.description.toLowerCase().includes(query);
+}
+function refreshLibrary(preferred){
+  const query=libraryFilter.value.trim().toLowerCase();
+  const options=[];
+  vm.library.forEach((item,i)=>{
+    if(matchesFilter(item,query))options.push(new Option(item.name,String(i),false,item===preferred));
+  });
+  entries.replaceChildren(...options);
+  if(entries.selectedIndex<0&&options.length)entries.selectedIndex=0;
+  entries.selectedOptions[0]?.scrollIntoView({block:"nearest"});
+  byId("libraryCount").textContent="("+options.length+")";
+  previewEntry();
+}
+function refreshLists(){
+  if(byId("workspace").classList.contains("library"))refreshLibrary();
+  const history=byId("history"),index=history.selectedIndex;
+  history.replaceChildren(...vm.recent.map(item=>new Option(item.name,item.pattern)));
+  history.selectedIndex=Math.max(0,Math.min(index,vm.recent.length-1));
+}
+function editEntry(original,source=vm.project){
   sync();clearErrors();
-  const item=index<0?vm.project:vm.project.library[index];
-  if(!item)return;
-  byId("description").value=index<0?"":item.name;
+  const item=original??source;
+  byId("editorTitle").textContent=original?"Edit Expression":"Add Expression";
+  byId("entryName").value=original?.name??"";
+  for(const key of ["description","exampleMatches","exampleNonMatches"])byId(key).value=original?.[key]??"";
   byId("editPattern").value=item.pattern;
   byId("editLanguage").value=item.language;
   flags("editFlags",item.language,item.flags);
   byId("editor").showModal();
   byId("commit").onclick=()=>{
     clearErrors();
-    const name=byId("description").value.trim(),expression=byId("editPattern").value;
-    if(!name)invalid("description","Description is required.");
+    const name=byId("entryName").value.trim(),expression=byId("editPattern").value;
+    if(!name)invalid("entryName","Name is required.");
     if(!expression)invalid("editPattern","Regular Expression is required.");
     if(!name||!expression)return;
-    const entry={name,pattern:expression,language:byId("editLanguage").value,flags:checked("editFlags")};
-    const i=index<0?vm.project.library.length:index;
-    vm.project.library[i]=entry;refreshLists();byId("entries").selectedIndex=i;byId("editor").close();
+    const entry={name,pattern:expression,language:byId("editLanguage").value,flags:checked("editFlags"),
+      description:byId("description").value,exampleMatches:byId("exampleMatches").value,
+      exampleNonMatches:byId("exampleNonMatches").value};
+    const list=vm.library;
+    if(original)list[list.indexOf(original)]=entry;
+    else list.push(entry);
+    sortLibrary(list);
+    storeLibrary();
+    if(!matchesFilter(entry,libraryFilter.value.trim().toLowerCase()))libraryFilter.value="";
+    byId("editor").close();
+    refreshLibrary(entry);
   };
 }
 function setupLibrary(){
-  for(const [bar,id,commands] of [["libraryBar","entries",["Select","Add","Edit","Delete","Up","Down"]],
+  libraryFilter.oninput=()=>refreshLibrary();
+  entries.onchange=previewEntry;
+  for(const [bar,id,commands] of [["libraryBar","entries",["Select","Add","Edit","Delete"]],
       ["recentBar","history",["Select","Add to Library","Delete","Delete All"]]]){
     const select=byId(id);
     function change(action){
       sync();
-      const list=id==="entries"?vm.project.library:vm.recent;
-      const i=select.selectedIndex;
-      if(action==="Add")return editEntry(-1);
-      if(i<0)return;
-      if(action==="Select"||action==="Add to Library"){
-        const {pattern,flags,language}=list[i];
-        Object.assign(vm.project,{pattern,flags,language});bind();
-        if(action==="Add to Library")editEntry(-1);else mode("test");
+      const recent=id==="history";
+      const item=recent?vm.recent[select.selectedIndex]:selectedEntry();
+      if(action==="Add")return editEntry();
+      if(action==="Delete All"){vm.recent=[];refreshLists();return;}
+      if(!item)return;
+      if(action==="Add to Library")return editEntry(null,item);
+      if(action==="Edit")return editEntry(item);
+      if(action==="Select"){
+        const {pattern,flags,language}=item;
+        Object.assign(vm.project,{pattern,flags,language});mode("test");bind();
       }
-      if(action==="Edit")editEntry(i);
-      if(action==="Delete")list.splice(i,1);
-      if(action==="Delete All")list.length=0;
-      if(action==="Up"||action==="Down"){
-        const j=i+(action==="Up"?-1:1);
-        if(list[j]){[list[j],list[i]]=[list[i],list[j]];select.selectedIndex=j;}
+      if(action==="Delete"){
+        const list=recent?vm.recent:vm.library;
+        list.splice(list.indexOf(item),1);
+        if(!recent)storeLibrary();
+        refreshLists();
       }
-      refreshLists();
     }
     for(const action of commands)button(byId(bar),action,change);
     select.ondblclick=()=>{log("Select expression");change("Select");};
@@ -537,14 +581,18 @@ function loadFile(kind,data){
     sample.value=data;liveMatch(false);return;
   }
   const parsed=JSON.parse(data);
+  libraryFilter.value="";
   if(kind==="Project"){vm.load(parsed);send("AcceptProject");}
   else if(kind==="Session"){
     vm.load(parsed.project);vm.recent=libraryItems(parsed.recent);
     applyDisplay(parsed.display);
   }else{
-    vm.project.library=(kind==="Append"?vm.project.library:[]).concat(libraryItems(parsed));mode("library");
+    vm.library=sortLibrary((kind==="Append"?vm.library:[]).concat(libraryItems(parsed)));
+    storeLibrary();
+    mode("library");
   }
   bind();
+  if(kind==="Session")return parsed.project.library;
 }
 function exportResult(type){
   const lines=output.value.split("\n");
@@ -608,18 +656,20 @@ function execute(action){
   if(Object.hasOwn(modes,action))return mode(modes[action]);
   if(actions.includes(action)||action==="Railroad Diagram")return run(action);
   if(action==="Timing Test")return byId("timing").showModal();
-  if(projects.includes(action)){send("NewProject");vm.load(examples[projects.indexOf(action)]);bind();mode("test");return;}
+  if(projects.includes(action)){libraryFilter.value="";send("NewProject");vm.load(examples[projects.indexOf(action)]);bind();mode("test");return;}
   if(action.startsWith("Export "))return exportResult(action.slice(7));
   switch(action){
-    case "Add Expression":editEntry(-1);break;
-    case "Edit Expression":mode("library");editEntry(byId("entries").selectedIndex);break;
-    case "Restore Library":vm.project.library=libraryItems(examples[0].library);refreshLists();break;
-    case "New Project":send("NewProject");vm.load({...examples[0],pattern:"",sample:"",replacement:"",library:vm.project.library});mode("test");bind();break;
+    case "Add Expression":editEntry();break;
+    case "Edit Expression":if(!byId("workspace").classList.contains("library"))mode("library");
+      if(selectedEntry())editEntry(selectedEntry());
+      break;
+    case "Restore Library":vm.library=sortLibrary(libraryItems(defaultLibrary));storeLibrary();libraryFilter.value="";refreshLists();break;
+    case "New Project":send("NewProject");vm.load({...examples[0],pattern:"",sample:"",replacement:""});mode("test");bind();break;
     case "Open Project":send("Read","Project");break;
     case "Save Project":case "Save Project As":send("Save",[action==="Save Project"?"Project":"Project As",JSON.stringify(vm.project,null,2)]);break;
     case "Read Input Data":send("Read","Sample");break;
     case "Save Input Data":send("Save",["Sample",sample.value]);break;
-    case "Save Library":send("Save",["Library",JSON.stringify(vm.project.library,null,2)]);break;
+    case "Save Library":send("Save",["Library",JSON.stringify(vm.library,null,2)]);break;
     case "Read Library":case "Append Library":send("Read",action==="Read Library"?"Library":"Append");break;
     case "Exit":send("Exit");break;
     case "About":byId("about").showModal();break;
@@ -638,6 +688,9 @@ function execute(action){
       byId("find").showModal();break;
     case "Insert Unicode":mode("design");openUnicodeBuilder();break;
     case "Select All":focused.select();break;
+    case "Paste":
+      if(!focused.readOnly){focused.focus();send("Paste");}
+      break;
     case "Copy":send("Copy",focused.value.slice(focused.selectionStart,focused.selectionEnd));break;
     default:focused.focus();if(!document.execCommand(action.toLowerCase()))statusLine.textContent="Use the keyboard shortcut for "+action+".";
   }
@@ -662,13 +715,35 @@ function theme(name){
   document.documentElement.className=name.toLowerCase();
   byId("theme").value=name;
 }
+function restoreWorkspace({session,library}){
+  let legacy;
+  if(session){
+    try{legacy=loadFile("Session",session);}
+    catch(error){invalid("pattern","Could not restore session. "+error.message);}
+  }
+  if(library===null){
+    // Only migrate a customized session when the shared file does not yet exist.
+    if(legacy&&JSON.stringify(legacy)!==JSON.stringify(examples[0].library))
+      vm.library=sortLibrary(libraryItems(legacy));
+    storeLibrary();
+  }else if(library!==undefined){
+    vm.library=sortLibrary(libraryItems(JSON.parse(library)));
+  }
+  refreshLists();
+}
 function receive(message){
   try{
     if(message.preferences){theme(message.preferences.theme);byId("version").textContent="Version "+message.version;}
-    if(message.session)loadFile("Session",message.session);
+    if("session" in message||"library" in message)restoreWorkspace(message);
     if(message.closing){sync();send("Session",JSON.stringify({project:vm.project,recent:vm.recent,display}));}
     if(message.matches||message.invalid)finishRun(message);
     if(message.file)loadFile(message.file,message.data);
+    if(message.paste&&document.activeElement===focused&&!focused.readOnly){
+      const text=message.paste.replace(/\r\n?/g,"\n");
+      if(focused.value.length+text.length-(focused.selectionEnd-focused.selectionStart)>focused.maxLength)
+        return invalid(focused.id,"Text exceeds the field limit.");
+      if(!document.execCommand("insertText",false,text))insert(focused,text);
+    }
     if(message.report){
       if(message.operation==="Matching"){
         if(pending?.conversion)finishConversion(pending,{invalid:"Matching failed."});

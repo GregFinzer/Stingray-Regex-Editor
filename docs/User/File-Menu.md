@@ -12,7 +12,7 @@ Start with empty editors and retain the current library. Save changes first.
 
 ### Open Project
 
-Choose a JSON project. Its pattern, options, sample, replacement and library replace the current workspace.
+Choose a JSON project. The shared expression library stays available when you switch projects.
 
 ![Open Project](Images/File-Menu-Open-Project.png)
 
@@ -28,27 +28,33 @@ Choose a different JSON file and use that location for future saves.
 
 ![Save Project As](Images/File-Menu-Save-Project-As.png)
 
+### Examples
+
+Expand Examples to open one of the following five projects. Your shared library stays unchanged.
+
+![Examples](Images/File-Menu-Examples.png)
+
 ### Sample Project
 
-Load the sample dates, contact details and default library.
+Load the sample dates and contact details.
 
 ![Sample Project](Images/File-Menu-Sample-Project.png)
 
 ### Tutorial
 
-Load 47 exercises. Double-click a library entry and press F5.
+Load the tutorial pattern and input text.
 
 ![Tutorial](Images/File-Menu-Tutorial.png)
 
 ### Validation Example
 
-Load the date rules and choose Validate to compare lines.
+Load the date validation pattern and input text.
 
 ![Validation Example](Images/File-Menu-Validation-Example.png)
 
 ### Split Example
 
-Load delimited text and choose Split to inspect captured delimiters.
+Load a delimiter pattern and sample text.
 
 ![Split Example](Images/File-Menu-Split-Example.png)
 

@@ -18,6 +18,9 @@ impl Platform for Mock {
         self.clipboard = text.into();
         !self.fail
     }
+    fn clipboard_text(&mut self) -> Option<String> {
+        (!self.fail).then(|| self.clipboard.clone())
+    }
     fn choose_path(&self, _: &str, _: bool) -> Option<PathBuf> {
         self.report.clone()
     }
@@ -51,6 +54,12 @@ fn preferences_and_session_round_trip() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = desktop(dir.path());
     app.handle(Ready);
+    assert_eq!(app.platform.messages[0]["library"], Value::Null);
+    app.handle(StoreLibrary("[]".into()));
+    assert_eq!(
+        fs::read_to_string(dir.path().join("library.json")).unwrap(),
+        "[]"
+    );
     app.handle(Theme(AppTheme::Dark));
     app.handle(Log("Theme changed".into()));
     assert_eq!(app.handle(Exit), Outcome::Continue);
@@ -60,6 +69,7 @@ fn preferences_and_session_round_trip() {
     assert_eq!(next.handle(Reference), Outcome::Reference(AppTheme::Dark));
     assert_eq!(next.preferences.theme, AppTheme::Dark);
     assert_eq!(next.platform.messages[0]["session"], "project");
+    assert_eq!(next.platform.messages[0]["library"], "[]");
     assert_eq!(AppTheme::Silver.name(), "Silver");
     assert!(storage::webview_dir().is_some());
     assert!(storage::settings_path().is_some());
@@ -82,6 +92,8 @@ fn clipboard_reports_and_targets() {
     let mut app = desktop(dir.path());
     app.handle(Copy("results".into()));
     assert_eq!(app.platform.clipboard, "results");
+    app.handle(Paste);
+    assert_eq!(app.platform.messages.last().unwrap()["paste"], "results");
     app.handle(CopyReport("report".into()));
     app.handle(SaveReport("report".into()));
     assert_eq!(

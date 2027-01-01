@@ -4,9 +4,15 @@ Save a pattern with its own flags.
 
 ## Edit Expression Library Fields
 
-### Description
+### Name
 
 Required. Enter a name of up to 256 characters.
+
+![Name](Images/Edit-Expression-Library-Name.png)
+
+### Description
+
+Explain what the pattern matches. This text is searchable.
 
 ![Description](Images/Edit-Expression-Library-Description.png)
 
@@ -15,6 +21,18 @@ Required. Enter a name of up to 256 characters.
 Required. Maximum 65,536 characters.
 
 ![Regular Expression](Images/Edit-Expression-Library-Regular-Expression.png)
+
+### Match Examples
+
+Enter examples that should match, one per line.
+
+![Match Examples](Images/Edit-Expression-Library-Match-Examples.png)
+
+### Non-Match Examples
+
+Enter examples that should fail, one per line.
+
+![Non-Match Examples](Images/Edit-Expression-Library-Non-Match-Examples.png)
 
 ### Language
 
@@ -80,7 +98,7 @@ Optional. Use invariant culture.
 
 ### Save
 
-Update the library in memory. Save the project to keep a separate copy.
+Update the shared library. Choose Library > Save Library to export a separate copy.
 
 ![Save](Images/Edit-Expression-Library-Save.png)
 

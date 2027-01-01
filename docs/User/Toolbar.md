@@ -12,7 +12,7 @@ Start with empty editors and retain the current library. Save changes first.
 
 ### Open Project
 
-Choose a JSON project. Its pattern, options, sample, replacement and library replace the current workspace.
+Choose a JSON project. The shared expression library stays available when you switch projects.
 
 ![Open Project](Images/Toolbar-Open-Project.png)
 
@@ -22,41 +22,47 @@ Write JSON to the current project file. Choose a location on the first save.
 
 ![Save Project](Images/Toolbar-Save-Project.png)
 
-### Run Match
+### Undo
 
-Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.
+Undo the last supported edit in the focused editor.
 
-![Run Match](Images/Toolbar-Run-Match.png)
+![Undo](Images/Toolbar-Undo.png)
 
-### Partial Match
+### Redo
 
-Select part of the pattern and press Ctrl+P to test only that fragment.
+Restore an undone edit.
 
-![Partial Match](Images/Toolbar-Partial-Match.png)
+![Redo](Images/Toolbar-Redo.png)
 
-### Exclude Match
+### Cut
 
-Select part of the pattern and press Ctrl+U to test the rest without changing the editor.
+Move selected text to the clipboard.
 
-![Exclude Match](Images/Toolbar-Exclude-Match.png)
+![Cut](Images/Toolbar-Cut.png)
 
-### Replace
+### Copy
 
-Apply the replacement from Substitution. The output pane shows a preview and leaves Input Text unchanged.
+Copy the selection without removing it.
 
-![Replace](Images/Toolbar-Replace.png)
+![Copy](Images/Toolbar-Copy.png)
 
-### Expression Library
+### Paste
 
-Show saved patterns and recent expressions.
+Insert clipboard text at the cursor or replace the selection.
 
-![Expression Library](Images/Toolbar-Expression-Library.png)
+![Paste](Images/Toolbar-Paste.png)
 
-### Design Mode
+### Select All
 
-Press Ctrl+D to build a pattern.
+Select the entire active text area.
 
-![Design Mode](Images/Toolbar-Design-Mode.png)
+![Select All](Images/Toolbar-Select-All.png)
+
+### Find and Replace
+
+Search the active text area for literal text.
+
+![Find and Replace](Images/Toolbar-Find-And-Replace.png)
 
 ### View Code
 
@@ -64,11 +70,23 @@ Show a starter snippet for the selected language.
 
 ![View Code](Images/Toolbar-View-Code.png)
 
+### Railroad Diagram
+
+View and export a diagram of the current pattern.
+
+![Railroad Diagram](Images/Toolbar-Railroad-Diagram.png)
+
 ### Timing Test
 
 Measure repeated end-to-end evaluations.
 
 ![Timing Test](Images/Toolbar-Timing-Test.png)
+
+### Reference
+
+Open the regular expression reference.
+
+![Reference](Images/Toolbar-Reference.png)
 
 ### Help
 

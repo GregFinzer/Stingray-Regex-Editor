@@ -30,7 +30,9 @@ pub(crate) enum Message {
     Read(String),
     Save(String, String),
     Session(String),
+    StoreLibrary(String),
     Copy(String),
+    Paste,
     TestErrorDialog,
     Open(Target),
     SaveReport(String),
@@ -89,6 +91,7 @@ impl Outcome {
 pub(crate) trait Platform {
     fn send(&mut self, data: Value) -> bool;
     fn copy(&mut self, text: &str) -> bool;
+    fn clipboard_text(&mut self) -> Option<String>;
     fn report_path(&self) -> Option<PathBuf>;
     fn choose_path(&self, kind: &str, save: bool) -> Option<PathBuf> {
         if save {
@@ -134,6 +137,22 @@ impl Platform for Native {
             self.clipboard
                 .as_mut()
                 .is_some_and(|clipboard| clipboard.set_text(text).is_ok())
+        }
+    }
+
+    fn clipboard_text(&mut self) -> Option<String> {
+        #[cfg(target_os = "linux")]
+        {
+            gtk::Clipboard::default(&gtk::gdk::Display::default()?)?
+                .wait_for_text()
+                .map(|text| text.to_string())
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            if self.clipboard.is_none() {
+                self.clipboard = Clipboard::new().ok();
+            }
+            self.clipboard.as_mut()?.get_text().ok()
         }
     }
 
@@ -214,7 +233,19 @@ impl<P: Platform> Desktop<P> {
             .path()
             .ok()
             .and_then(|path| fs::read_to_string(path.with_file_name("session.json")).ok());
-        self.send(json!({"session":session}));
+        let library = self
+            .path()
+            .and_then(|path| fs::read_to_string(path.with_file_name("library.json")));
+        match library {
+            Ok(data) => self.send(json!({"session":session,"library":data})),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                self.send(json!({"session":session,"library":null}));
+            }
+            Err(e) => {
+                self.send(json!({"session":session}));
+                self.failure("Loading library", Failure::new(e.kind().to_string()));
+            }
+        }
         self.send(json!({"preferences":self.preferences,"version":env!("CARGO_PKG_VERSION")}));
         if let Some(error) = error {
             self.send(json!({"status":"Could not load saved settings. Using defaults."}));
@@ -229,6 +260,17 @@ impl<P: Platform> Desktop<P> {
         }
         self.send(json!({"closing":true}));
         false
+    }
+
+    fn store_library(&mut self, data: &str) {
+        let save = || -> io::Result<()> {
+            let path = self.path()?.with_file_name("library.json");
+            fs::create_dir_all(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
+            storage::write_file(&path, data.as_bytes())
+        };
+        if let Err(error) = save() {
+            self.failure("Saving library", Failure::new(error.kind().to_string()));
+        }
     }
 
     fn save_session(&mut self, session: String) -> bool {
@@ -261,6 +303,7 @@ impl<P: Platform> Desktop<P> {
                 self.log.record("Theme changed");
                 self.preferences.theme = theme;
             }
+            StoreLibrary(data) => self.store_library(&data),
             Session(data) => return Outcome::exit_if(self.save_session(data)),
             Log(label) => self.log.record(
                 &label
@@ -274,6 +317,10 @@ impl<P: Platform> Desktop<P> {
             Read(kind) => self.read(&kind),
             Save(kind, text) => self.save(&kind, &text),
             Copy(text) => self.copy(&text, false),
+            Paste => match self.platform.clipboard_text() {
+                Some(text) => self.send(json!({"paste": text})),
+                None => self.send(json!({"status": "No clipboard text available."})),
+            },
             CopyReport(text) => self.copy(&text, true),
             SaveReport(report) => self.save_report(&report),
             TestErrorDialog => {

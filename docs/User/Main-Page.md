@@ -92,7 +92,7 @@ Return to Input Text and Match Results.
 
 ### Design Mode
 
-Press Ctrl+D to build a pattern.
+Build a pattern.
 
 ![Design Mode](Images/Main-Page-Design-Mode.png)
 
@@ -122,41 +122,11 @@ Show saved patterns and recent expressions.
 
 ![Expression Library](Images/Main-Page-Expression-Library.png)
 
-### Run Match
+### Visualizer
 
-Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.
+View a railroad diagram of the current pattern.
 
-![Run Match](Images/Main-Page-Run-Match.png)
-
-### Partial Match
-
-Select part of the pattern and press Ctrl+P to test only that fragment.
-
-![Partial Match](Images/Main-Page-Partial-Match.png)
-
-### Exclude Match
-
-Select part of the pattern and press Ctrl+U to test the rest without changing the editor.
-
-![Exclude Match](Images/Main-Page-Exclude-Match.png)
-
-### Replace
-
-Apply the replacement from Substitution. The output pane shows a preview and leaves Input Text unchanged.
-
-![Replace](Images/Main-Page-Replace.png)
-
-### Validate
-
-Test each line independently. A match anywhere on a line counts. Use anchors to require a complete line.
-
-![Validate](Images/Main-Page-Validate.png)
-
-### Split
-
-Separate the sample at each match. Captured separators are included on separate lines.
-
-![Split](Images/Main-Page-Split.png)
+![Visualizer](Images/Main-Page-Visualizer.png)
 
 ### Match
 

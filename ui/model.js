@@ -1,5 +1,10 @@
 "use strict";
 const examples = [/*EXAMPLES*/];
+const defaultLibrary = /*LIBRARY*/[];
+const nameOrder = new Intl.Collator("en",{sensitivity:"base"});
+function sortLibrary(items){
+  return items.sort((a,b)=>nameOrder.compare(a.name,b.name));
+}
 const languages = {
   DotNet:[".NET (C#)","cimnexsrv"], JavaScript:["JavaScript","ims"], Python:["Python","imsx"],
   Go:["Golang","ims"], Java:["Java","imsx"], Rust:["Rust","imsx"],
@@ -7,7 +12,7 @@ const languages = {
 };
 const options = {c:"Compiled",i:"Ignore Case",m:"Multiline",n:"Explicit Capture",e:"ECMA Script",
   x:"Ignore White",s:"Singleline",r:"Right to Left",v:"Culture Invariant"};
-const limits={pattern:65536,replacement:65536,extraction:65536,sample:10485760,name:256};
+const limits={pattern:65536,replacement:65536,extraction:65536,sample:10485760,name:256,description:65536,exampleMatches:65536,exampleNonMatches:65536};
 function check(data,fields){
   if(!Object.hasOwn(languages,data.language)||typeof data.flags!=="string"||/[^cimnexsrv]/.test(data.flags))
     throw Error("Unknown language or flags.");
@@ -16,13 +21,20 @@ function check(data,fields){
 }
 function libraryItems(items){
   if(!Array.isArray(items))throw Error("A library must be a JSON array.");
-  return items.map(item=>check(item,["name","pattern"]));
+  return items.map(item=>check({description:"",exampleMatches:"",exampleNonMatches:"",...item},
+    ["name","pattern","description","exampleMatches","exampleNonMatches"]));
 }
 class EditorViewModel{
-  constructor(){this.recent=[];this.load(examples[0]);}
+  constructor(){
+    this.recent=[];
+    this.library=sortLibrary(libraryItems(defaultLibrary));
+    this.load(examples[0]);
+  }
   load(data){
     const project=check({extraction:"",...data},["pattern","sample","replacement","extraction"]);
-    this.project={...project,library:libraryItems(project.library)};
+    // Older projects embedded their own library. Opening one must leave the shared list alone.
+    delete project.library;
+    this.project=project;
   }
   remember(){
     const {pattern,language,flags}=this.project;
