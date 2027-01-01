@@ -122,6 +122,8 @@ fn application_html(rust_rover: bool) -> String {
                 "\n",
                 include_str!("../ui/converter.js"),
                 "\n",
+                include_str!("../ui/debugger.js"),
+                "\n",
                 include_str!("../ui/app.js")
             ),
         )

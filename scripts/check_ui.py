@@ -15,7 +15,7 @@ def open_view(browser):
     projects = [Path("examples",name+".json").read_text() for name in
                 ["Sample","Tutorial","DateValidationExample","SplitExample","XML-Parser"]]
     js = "window.messages=[];window.ipc={postMessage:m=>messages.push(JSON.parse(m))};\n"
-    js += "\n".join((ui/name).read_text() for name in ["model.js","builder.js","railroad.js","converter.js","app.js"])
+    js += "\n".join((ui/name).read_text() for name in ["model.js","builder.js","railroad.js","converter.js","debugger.js","app.js"])
     page.add_script_tag(path="ui/vendor/mermaid.min.js")
     js = js.replace("/*EXAMPLES*/",",".join(projects).replace("<","\\u003c"))
     html = html.replace("{{LOGO}}",logo).replace("/*JS*/",js)
@@ -379,9 +379,61 @@ def test(page):
     assert page.evaluate("document.body.scrollWidth<=innerWidth")
     page.screenshot(path="target/preview.png")
 
+def test_debugger(page):
+    finish(page)
+    page.select_option("#language","JavaScript")
+    page.fill("#pattern",r"^ID-\d{3}$")
+    page.fill("#sample","ID-12x")
+    page.click('#tabs button[title="Extraction"] + button[title="Debugger"]')
+    finish(page)
+    finish(page)
+    assert page.is_visible("#sample") and page.is_visible("#pattern")
+    assert page.inner_text("#debugPattern mark")==r"\d{3}"
+    assert page.inner_text("#debugInput mark")=="x"
+    assert "Offset 5" in page.inner_text("#debugDetail")
+    page.screenshot(path="target/debugger.png")
+    page.click("#debugFirst")
+    assert page.input_value("#debugRange")=="1"
+    page.click("#debugNext")
+    assert page.input_value("#debugRange")=="2"
+    page.click("#debugFocus")
+    assert 'found "x"' in page.inner_text("#debugDetail")
+    page.fill("#pattern",r"(a+)ab")
+    page.fill("#sample","aaab aax")
+    finish(page)
+    finish(page)
+    assert page.inner_text("#debugResult")=="Match at 0"
+    assert '1 = "aa"' in page.inner_text("#debugCaptures")
+    assert "Backtrack" in page.inner_text("#debugSteps")
+    page.evaluate("sample.setSelectionRange(5,5)")
+    page.click("#debugHere")
+    assert "Tried only offset 5" in page.inner_text("#debugResult")
+    assert page.inner_text("#debugInput mark")=="x"
+    page.fill("#pattern","(")
+    finish(page)
+    assert not page.is_visible("#debugBody") and page.is_visible("#validation")
+    page.fill("#pattern","")
+    assert "Enter a regular expression" in page.inner_text("#debugResult")
+    for pattern,sample,expected in [
+        (r"(?<part>ab|a)\k<part>","zaa",[1,3]),
+        (r"(?=a)(?!b)a+?b","aaab",[0,4]),
+        (r"^(?:ab?)*$","aba",[0,3]),
+        (r"^a{0}b$","b",[0,1]),
+        (r"(?:a?)*","",[0,0]),
+        (r"[a-z]{2,4}\d","🙂abc9",[2,6]),
+    ]:
+        result=page.evaluate("""([pattern,sample])=>debugTrace({
+            pattern,sample,language:"JavaScript",flags:""
+        }).matched""",[pattern,sample])
+        assert result==expected,pattern
+    assert page.evaluate("""debugTrace({pattern:"(a+)+b",sample:"a".repeat(30),
+        language:"JavaScript",flags:""}).truncated""")
+    page.close()
+
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"))
+        test_debugger(open_view(browser))
         test_converter(open_view(browser))
         test_input_highlights(open_view(browser))
         test_templates(open_view(browser))

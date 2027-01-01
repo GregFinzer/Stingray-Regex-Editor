@@ -48,6 +48,30 @@
    <div id="resultTools"><span id="position"></span></div>
   </div>
  </section>
+ <section id="debugPanel" aria-label="Regex debugger">
+  <h2>Debugger</h2>
+  <div class="bar">
+   <button id="debugAll">Find first match</button>
+   <button id="debugHere" title="Place the cursor in Input Text to test only that starting position">Try at cursor</button>
+   <span id="debugResult" role="status"></span>
+  </div>
+  <div id="debugBody" hidden>
+   <div id="debugContext">
+    <b>Pattern</b><code id="debugPattern"></code>
+    <b>Input</b><code id="debugInput"></code>
+   </div>
+   <div id="debugDetail"></div>
+   <div id="debugCaptures"></div>
+   <div class="bar">
+    <button id="debugFirst">First</button><button id="debugPrev">Previous</button>
+    <button id="debugPlay">Play</button><button id="debugNext">Next</button><button id="debugLast">Last</button>
+    <button id="debugFocus">Closest failure</button>
+   </div>
+   <label id="debugProgress"><span id="debugCount"></span><input type="range" min="1" id="debugRange" aria-label="Trace step"></label>
+   <div class="scroll" id="debugSteps" aria-label="Execution steps"></div>
+  </div>
+  <small>Simulated backtracking with JavaScript character tests. Steps may differ from the selected engine.</small>
+ </section>
  <section id="builder">
  <div id="categories" role="tablist" aria-label="Expression builder"></div>
  <div class="builderBar"><label for="fragment">Regex</label>

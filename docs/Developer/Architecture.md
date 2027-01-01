@@ -34,6 +34,7 @@ flowchart TD
  T --> Design[Design Mode] --> Builder[Expression builder]
  T --> Sub[Substitution] --> Preview[Live output]
  T --> Ext[Extraction] --> Preview
+ T --> Debug[Debugger] --> Trace[Simulated backtracking trace]
  T --> Lib[Expression Library] --> Recent[Recent and saved expressions]
  Recent --> Editor[Edit Expression Library]
  M --> File[File and Settings menus]

@@ -108,6 +108,14 @@ Build output from matches alone. Use `$1\n` to put each first capture on its own
 
 ![Extraction](Images/Main-Page-Extraction.png)
 
+### Debugger
+
+Open Debugger to replay the first match or jump to the attempt that got furthest. For example, try `^ID-\d{3}$` with `ID-12x`. The highlighted digit test fails at offset 5 because it encounters `x`. Select a step, drag the slider, or press Play to follow the pattern and input. To investigate a later example, place the caret in Input Text and choose Try at cursor. This tests only that starting position.
+
+The replay simulates backtracking using JavaScript character tests. Find first match compares the result with the selected engine. Use Test Mode for the definitive result. POSIX, right-to-left matching, lookbehind, and some engine-specific syntax are unavailable in replay. Long traces stop at a work limit.
+
+![Debugger](Images/Main-Page-Debugger.png)
+
 ### Expression Library
 
 Show saved patterns and recent expressions.

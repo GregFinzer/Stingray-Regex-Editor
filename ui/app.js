@@ -5,7 +5,7 @@ const vm=new EditorViewModel();
 const pattern=byId("pattern"), sample=byId("sample"), output=byId("output");
 const statusLine=byId("status");
 const actions=["Run Match","Partial Match","Exclude Match","Replace","Validate","Split"];
-const modes={"Test Mode":"test","Design Mode":"design",Substitution:"substitution",Extraction:"extraction","Expression Library":"library"};
+const modes={"Test Mode":"test","Design Mode":"design",Substitution:"substitution",Extraction:"extraction",Debugger:"debugger","Expression Library":"library"};
 const projects=["Sample Project","Tutorial","Validation Example","Split Example","Parse Nested HTML"];
 const menus={
  File:["New Project","Open Project","Save Project","Save Project As",...projects,"Read Input Data","Save Input Data","Exit"],
@@ -29,6 +29,7 @@ const icons={
  "Design Mode":"M3 21l2-6L17 3l4 4L9 19z M14 6l4 4",
  Substitution:"M3 6h17l-4-4m4 4-4 4M21 18H4l4-4m-4 4 4 4",
  Extraction:"M2 4h20l-8 9v8l-4-3v-5z",
+ Debugger:"M7 8h10v8a5 5 0 0 1-10 0z M9 8V6a3 3 0 0 1 6 0v2 M3 6l4 4m10 0 4-4M3 14h4m10 0h4M3 21l4-4m10 0 4 4M12 13v8",
  Copy:"M8 8h12v13H8z M5 16H3V3h12v2",
  Find:"M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6",
  "Expression Library":"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
@@ -100,6 +101,7 @@ function mode(name,refresh=true){
   templateField=name==="substitution"?byId("replacement"):name==="extraction"?byId("extraction"):null;
   const workspace=byId("workspace");
   workspace.className=name;
+  debuggerView.reset();
   workspace.classList.toggle("transform",!!templateField);
   (name==="design"?byId("workspace"):byId("expression")).append(byId("flags"));
   const i=Object.values(modes).indexOf(name);
@@ -117,8 +119,9 @@ function mode(name,refresh=true){
     output.setAttribute("aria-label","Output");
     focused=pattern;
     resetResults();
-    if(refresh)liveMatch(false);
+    if(refresh&&name!=="debugger")liveMatch(false);
   }
+  if(name==="debugger")liveMatch(false);
 }
 function flags(target,language,active){
   const box=byId(target);box.replaceChildren();
@@ -151,6 +154,7 @@ function resetResults(){
 // it is busy and discard both successes and failures for superseded input.
 let pending=null,benchmark=null,queued=null;
 function liveMatch(patternChanged){
+  if(debuggerView.active())debuggerView.reset();
   byId("offerConversion").hidden=true;
   if(patternChanged){patternError="";renderTree();}
   if(pattern.value)return run("Run Match",true);
@@ -227,6 +231,7 @@ function finishRun(message){
     return showRailroad(job.request);
   }
   if(message.invalid){
+    if(debuggerView.active())debuggerView.reset(message.invalid);
     statusLine.textContent="";
     invalid("pattern",message.invalid);
   }else showMatches(message.matches,job);
@@ -251,6 +256,7 @@ function showMatches({rows,names},{action,start,project,automatic}){
     return;
   }
   const matches=rows[0];
+  if(debuggerView.active())debuggerView.load(project,matches[0]?.[0]||null);
   markMatches(matches);
   if(!names.length)names=inferNames(project.pattern);
   if(templateField){
@@ -666,6 +672,7 @@ function receive(message){
   }catch(error){pending=null;invalid("pattern","Unable to complete operation. "+error.message);}
 }
 function initialize(){
+  debuggerView.init();
   new ResizeObserver(alignMatches).observe(sample);
   sample.onscroll=alignMatches;
   initializeMenus();build();setupLibrary();setupPreview();

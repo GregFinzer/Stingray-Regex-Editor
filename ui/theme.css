@@ -307,3 +307,33 @@ dialog ul{color:var(--error)}
 #railView span{margin:auto;padding:16px;color:#17365d;overflow-wrap:anywhere}
 #railImage{margin:auto;flex:none;max-width:100%;max-height:100%;object-fit:contain}
 #railImage.actual{max-width:none;max-height:none}
+
+#tabs{overflow-x:auto}
+@media(max-width:1200px){#tabs button svg{display:none}}
+main:not(.debugger) #debugPanel,.debugger #analysis{display:none}
+main.debugger{grid-template-columns:42% minmax(0,1fr)}
+main.debugger #input{display:flex;grid-area:2/1}
+#debugPanel{grid-area:1/2/3/3;overflow:auto}
+#debugPanel .bar{gap:3px;padding:5px 8px}
+#debugPanel button:disabled{opacity:.55;cursor:default}
+#debugPanel .bar button{border-color:var(--edge);background:var(--button)}
+#debugPanel .bar button:hover:not(:disabled){background:var(--hover)}
+#debugResult{flex:1 1 160px;padding-left:6px;font-weight:600}
+#debugBody{display:flex;flex:1;min-height:315px;flex-direction:column}
+#debugContext{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 12px;background:var(--field);padding:10px;color:var(--heading)}
+#debugContext code{position:relative;overflow:auto;white-space:pre;font:15px/1.6 Consolas,monospace;color:var(--ink)}
+#debugContext mark{background:var(--hover);color:var(--ink);border-bottom:2px solid var(--focus)}
+#debugDetail,#debugCaptures,#debugContext{user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#debugDetail,#debugCaptures{padding:6px 10px;max-height:76px;overflow:auto;white-space:pre-wrap}
+#debugCaptures:empty{display:none}
+#debugCaptures{font-family:monospace}
+#debugProgress{padding:0 10px 5px;gap:12px;font-variant-numeric:tabular-nums}
+#debugRange{flex:1;accent-color:var(--lock)}
+#debugSteps{position:relative;min-height:85px;padding:0}
+#debugSteps button{width:100%;display:grid;grid-template-columns:6ch 11ch 10ch 1fr;height:28px;font-size:13px;border-bottom:1px solid var(--divider)}
+#debugSteps span{overflow:hidden;text-overflow:ellipsis}
+#debugSteps button:hover{background:var(--status)}
+#debugSteps .selected{box-shadow:inset 3px 0 var(--focus)}
+#debugPanel [data-kind=Fail] strong{color:var(--error)}
+#debugPanel [data-kind=Backtrack] strong{color:var(--heading)}
+#debugPanel small{padding:6px 10px;font-size:12px}
