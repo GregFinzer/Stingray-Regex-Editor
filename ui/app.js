@@ -89,6 +89,7 @@ function invalid(id,message){
 }
 function mode(name){
   byId("workspace").className=name;
+  (name==="design"?byId("workspace"):byId("expression")).append(byId("flags"));
   const i=["test","design","library"].indexOf(name);
   [...byId("tabs").children].forEach((b,j)=>b.classList.toggle("active",i===j));
   if(name==="library")refreshLists();
@@ -330,30 +331,7 @@ function build(){
     else document.querySelectorAll("#tree details").forEach(d=>d.open=name==="Expand");
   });
   byId("spaces").onchange=renderTree;
-  let category;
-  function choose(name){
-    category=name;
-    for(const b of byId("categories").children)b.classList.toggle("active",b.title===name);
-    const choices=byId("choices");choices.replaceChildren();
-    byId("fragment").value=builder[name][0];
-    for(const text of builder[name])button(choices,text,()=>byId("fragment").value=text);
-  }
-  for(const name in builder)button(byId("categories"),name,choose);
-  choose("Characters");
-  byId("insert").onclick=()=>{
-    const field=category==="Substitutions"?byId("replacement"):pattern;
-    insert(field,byId("fragment").value.replace("…",()=>field.value.slice(field.selectionStart,field.selectionEnd)));
-  };
-  for(const id of ["minimum","maximum"])byId(id).oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
-  byId("repeat").onclick=()=>{
-    clearErrors();
-    const [a,b]=["minimum","maximum"].map(id=>byId(id).value);
-    if(!a||+a>1000000)invalid("minimum","Minimum must be between 0 and 1,000,000.");
-    if(!b||+b>1000000||+b<+a)invalid("maximum","Maximum must be between Minimum and 1,000,000.");
-    if(!byId("validation").hidden)return;
-    const field=byId("fragment");
-    insert(field,"{"+a+","+b+"}"+(byId("lazy").checked?"?":""),field.value.length,field.value.length);
-  };
+  setupBuilder();
 }
 function refreshLists(){
   for(const [id,list] of [["entries",vm.project.library],["history",vm.recent]]){
@@ -513,7 +491,7 @@ function execute(action){
     case "Larger Text":case "Smaller Text":applyDisplay({...display,size:display.size+(action==="Larger Text"?1:-1)});break;
     case "Reset Settings":applyDisplay({wrap:true,size:15});theme("Blue");send("Theme","Blue");break;
     case "Find and Replace":byId("find").showModal();break;
-    case "Insert Unicode":mode("design");byId("fragment").value="\\u0020";byId("fragment").select();break;
+    case "Insert Unicode":mode("design");openUnicodeBuilder();break;
     case "Select All":focused.select();break;
     case "Copy":send("Copy",focused.value.slice(focused.selectionStart,focused.selectionEnd));break;
     default:focused.focus();if(!document.execCommand(action.toLowerCase()))statusLine.textContent="Use the keyboard shortcut for "+action+".";

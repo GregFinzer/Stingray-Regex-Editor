@@ -15,7 +15,7 @@ def open_view(browser):
     projects = [Path("examples",name+".json").read_text() for name in
                 ["Sample","Tutorial","DateValidationExample","SplitExample","XML-Parser"]]
     js = "window.messages=[];window.ipc={postMessage:m=>messages.push(JSON.parse(m))};\n"
-    js += (ui/"model.js").read_text() + "\n" + (ui/"app.js").read_text()
+    js += (ui/"model.js").read_text() + "\n" + (ui/"builder.js").read_text() + "\n" + (ui/"app.js").read_text()
     js = js.replace("/*EXAMPLES*/",",".join(projects).replace("<","\\u003c"))
     html = html.replace("{{LOGO}}",logo).replace("/*JS*/",js)
     page.set_content(html.replace("<!--RUSTROVER-->",'<button id="testError" data-action="TestErrorDialog">Test Error Dialog</button>'))
@@ -117,6 +117,97 @@ def test_splitters(page):
     assert pane.bounding_box()["width"] < resized["width"]
     page.evaluate("execute('Reset Settings')")
 
+def test_builder(page):
+    page.evaluate("execute('Design Mode')")
+    panel=page.locator(".builderPage:visible")
+    def tab(name):
+        page.get_by_role("tab",name=name,exact=True).click()
+    def choose(label):
+        panel.get_by_text(label,exact=True).click()
+    def preview(value):
+        assert page.input_value("#fragment")==value, page.input_value("#fragment")
+    def fill(label,value):
+        panel.locator("input[aria-label]").and_(panel.get_by_label(label,exact=True)).fill(value)
+
+    preview(r"\w")
+    choose("Match only if absent")
+    choose(r"Named Class \p{Class}")
+    panel.locator("select").select_option("Lu")
+    preview(r"\P{Lu}")
+    choose("Class Subtraction [a-z-[aeiou]]")
+    choose("Between n and m {n,m}")
+    choose("As few as possible ?")
+    preview("[^a-z-[aeiou]]{1,3}?")
+    fill("n","4")
+    preview("[^a-z-[aeiou]]{4,4}")
+    tab("Groups")
+    fill("Subexpression in Group","ab")
+    fill("Name","letters")
+    choose("One or more +")
+    preview("(?<letters>ab)+")
+    choose("Comment (?#)")
+    preview("(?#ab)")
+    tab("Special")
+    fill(r"Unicode \u0041","A")
+    preview(r"\u000A")
+    tab("Position")
+    choose(r"End of string \z")
+    preview(r"\z")
+    tab("Misc")
+    choose("No:")
+    preview("(?(Expression)Yes)")
+    fill("Group name","test")
+    preview(r"\k<test>")
+    choose("Comment group (?#)")
+    preview("(?#Comment)")
+    tab("Repetitions")
+    fill("Item to repeat","xy")
+    choose("Use non-capturing group")
+    choose("Any number *")
+    preview("(?:xy)*")
+    tab("Options")
+    preview("(?-imsnx:)")
+    choose("Ignore Case i")
+    preview("(?i-msnx:)")
+    choose("Ignore Case i")
+    preview("(?-msnx:)")
+    tab("Alternatives")
+    fill("New alternative","Three")
+    choose("Add")
+    choose("Move Up")
+    preview("(?:One|Three|Two)")
+    choose("Delete")
+    preview("(?:One|Two)")
+    tab("ASCII")
+    assert panel.locator(".asciiGrid button").count()==128
+    choose("A")
+    choose("Octal")
+    preview(r"\101")
+    choose("Repetitions ...")
+    preview(r"\101*")
+    tab("Substitutions")
+    page.evaluate("byId('replacement').select()")
+    choose("Entire match $&")
+    page.click("#insert")
+    assert page.input_value("#replacement")=="$&"
+    tab("Characters")
+    preview("[^a-z-[aeiou]]{4,4}")
+    page.fill("#fragment","abc")
+    page.click("#dock")
+    page.click("#dock")
+    preview("abc")
+    page.evaluate("pattern.select()")
+    page.click("#insert")
+    assert page.input_value("#pattern")=="abc"
+    page.evaluate("execute('Insert Unicode')")
+    preview(r"\u0020")
+    page.set_viewport_size({"width":910,"height":620})
+    for button in page.locator("#categories button").all():
+        button.click()
+        assert page.evaluate("choices.scrollWidth<=choices.clientWidth && document.body.scrollWidth<=innerWidth")
+    page.set_viewport_size({"width":1220,"height":820})
+
+
 def test(page):
     test_live(page)
     page.click('#toolbar button[title="Reference"]')
@@ -139,10 +230,7 @@ def test(page):
     for action in ["Partial Match","Exclude Match"]:
         page.evaluate("pattern.setSelectionRange(0,3)")
         assert run(page,action)["Ok"]["rows"][0]
-    page.evaluate("execute('Design Mode')")
-    page.fill("#minimum","1000001")
-    page.click("#repeat")
-    assert page.is_visible("#validation")
+    test_builder(page)
     page.evaluate("execute('Expression Library');execute('Add Expression')")
     page.fill("#description","Test")
     page.click("#commit")

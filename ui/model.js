@@ -68,18 +68,6 @@ function transform(action,project,rows,names){
   if(action==="Split"||action==="Replace")append(sample.slice(offset));
   return pieces.join(action==="Replace"?"":"\n");
 }
-const builder={
-  Characters:[".","\\w","\\d","\\s","\\W","\\D","\\S","[a-zA-Z]","[^0-9]","\\p{L}","[a-z-[aeiou]]"],
-  Groups:["(…)","(?:…)","(?<name>…)","(?P<name>…)","(?>…)","\\1","\\k<name>"],
-  Special:["\\n","\\r","\\t","\\b","\\f","\\v","\\\\","\\.","\\$","\\*","\\+"],
-  Position:["^","$","\\A","\\Z","\\z","\\G","\\b","\\B","(?=…)","(?!…)","(?<=…)","(?<!…)"],
-  Misc:["(?#comment)","(?(name)yes|no)","\\x20","\\u0020","\\p{Lu}","\\P{N}"],
-  Repetitions:["*","+","?","*?","+?","??","{2}","{2,}","{2,5}"],
-  Options:["(?i)","(?-i)","(?m)","(?s)","(?x)","(?n)","(?im:…)"],
-  Alternatives:["a|b","(?:a|b)","(a|b|c)"],
-  ASCII:Array.from({length:128},(_,i)=>"\\x"+i.toString(16).padStart(2,"0")),
-  Substitutions:["$&","$1","$"+"{name}","$$","$'","$\x60","\\1","\\g<name>","$<name>"]
-};
 const descriptions={"\\w":"Word character","\\d":"Digit","\\s":"Whitespace","\\W":"Non-word character",
  "\\D":"Non-digit","\\S":"Non-whitespace","\\b":"Word boundary","\\B":"Non-word boundary",
  "\\n":"Newline","\\t":"Tab","\\r":"Carriage return","\\f":"Form feed","\\v":"Vertical tab",

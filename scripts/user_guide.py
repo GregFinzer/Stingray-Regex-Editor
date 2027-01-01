@@ -13,6 +13,8 @@ def slug(name):
 
 def shot(page,selector,name):
     target=page.locator(selector).first
+    if selector.startswith('#categories '):
+        target.click()
     target.scroll_into_view_if_needed()
     target.evaluate("""e=>{
       const r=e.getBoundingClientRect();
@@ -99,6 +101,28 @@ def flags(page,box):
     return [(label,f'#{box} label:nth-child({i+1})','Optional. '+flag_notes[i]) for i,label in enumerate(labels)]
 
 
+def design_guide(page):
+    categories={
+      'Characters':'Choose a character class, a single character, or a custom set. Use Match only if absent to negate it. Set repetitions on the right.',
+      'Groups':'Enter a subexpression and choose a capture, balancing group, lookaround, atomic group, or comment. Comments disable repetitions.',
+      'Special':'Choose a control character or metacharacter, or enter an octal, hexadecimal, Unicode, or control code.',
+      'Position':'Choose a line, string, search, or word boundary. The first two anchors depend on Multiline.',
+      'Misc':'Build a conditional with an optional No branch, a backreference, or a comment. X-mode comments require Ignore White.',
+      'Repetitions':'Enter the item to repeat. Wrap multiple elements in a non-capturing group to repeat them together. Set n and m for a range and select As few as possible for lazy matching.',
+      'Options':'Choose the scope and cycle each checkbox through Off, On, and No Change. These options apply inside the pattern.',
+      'Alternatives':'Add, remove, and reorder branches. Clear the checkbox to omit the surrounding non-capturing group.',
+      'ASCII':'Hover over a character to see its codes. Select a character and format, then choose Insert or send it to Repetitions.',
+      'Substitutions':'Select a replacement token, then choose Insert to put it in Replacement String.'}
+    page.evaluate('mode("design")')
+    page.click('#categories button[title="Characters"]')
+    guide(page,'Design Mode','Select a tab and use its controls to build an expression. Each tab keeps its own settings. The builder uses .NET syntax. Support varies by engine.',[
+      ('Replacement String','#replacement','Optional. Up to 65,536 characters. Blank removes matches. Use `$&` for the match, `$1` for a capture and `$'+'{Day}` for a named capture.'),
+      ('Regex','#fragment','Review or edit the generated text before inserting. Changing a builder control regenerates the preview.')],
+      [('Insert','#insert','Insert at the caret or replace the selection in the pattern. Substitutions targets the replacement field.'),
+       ('Undock','#dock','Float the builder inside the editor. Drag the blank area beside Dock to move it. Choose Dock to return it to the bottom.')]
+      +buttons('#categories',categories))
+
+
 def workspace(page):
     run(page,'Run Match')
     text='# Stingray Regex Editor Themes\n'
@@ -128,19 +152,7 @@ def workspace(page):
     guide(page,'Edit Token','Change one part of the expression.',[('Expression','#tokenText','Optional. Up to 65,536 characters, subject to the total pattern limit.')],
           [('Apply','#applyToken','Replace the token.'),('Cancel','#token .ok','Keep the original pattern.')])
     page.evaluate('byId("token").close();mode("design")')
-    categories=['Choose character classes and sets.','Wrap a selection in a group or insert a reference.','Insert escapes for control characters and punctuation.',
-      'Choose anchors or assertions.','Choose comments, conditionals, Unicode or hex escapes.','Choose a quantifier.',
-      'Set inline flags for compatible engines.','Choose alternative branches.','Choose a hexadecimal code from 00 to 7F.',
-      'Insert a substitution in Replacement String.']
-    guide(page,'Design Mode','Select a category and a fragment. Edit the fragment, then choose Insert. An ellipsis wraps the current selection. Syntax support depends on the engine.',[
-      ('Replacement String','#replacement','Optional. Up to 65,536 characters. Blank removes matches. Use `$&` for the match, `$1` for a capture and `'+'$'+'{Day}` for a named capture.'),
-      ('Regex','#fragment','Optional builder fragment, up to 4,096 characters.'),
-      ('Minimum','#minimum','Required for Apply range. Enter 0 to 1,000,000.'),
-      ('Maximum','#maximum','Required for Apply range. Enter Minimum through 1,000,000.'),
-      ('Lazy','#lazy','Optional. Prefer the shortest repetition.')],
-      [('Insert','#insert','Insert at the selection or caret.'),('Apply range','#repeat','Append a bounded quantifier to the fragment.'),
-       ('Fragment choices','#choices button','Select a fragment to preview its syntax. No text is inserted until you choose Insert.')]
-      +buttons('#categories',dict(zip(page.evaluate('Object.keys(builder)'),categories))))
+    design_guide(page)
     page.evaluate('mode("library")')
     guide(page,'Expression Library','Organize project patterns and reuse up to 30 recent expressions.',[
       ('Library','#entries','Select a saved pattern to edit or load. Double-click to use it.'),

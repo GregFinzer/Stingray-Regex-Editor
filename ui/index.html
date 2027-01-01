@@ -31,12 +31,12 @@
  <div id="columnSplit" class="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Left pane width"></div>
  <div id="rowSplit" class="splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Top pane height"></div>
  <section id="substitution"><h2>Replacement String</h2><textarea id="replacement" maxlength="65536" aria-label="Replacement String"></textarea></section>
- <section id="builder"><div id="categories"></div>
- <div class="bar"><label>Regex<input id="fragment" maxlength="4096"></label><button id="insert">Insert</button></div>
- <div id="choices"></div>
- <div class="bar"><label>Minimum<input id="minimum" value="1" inputmode="numeric" maxlength="7"></label>
- <label>Maximum<input id="maximum" value="3" inputmode="numeric" maxlength="7"></label>
- <label><input id="lazy" type="checkbox">Lazy</label><button id="repeat">Apply range</button></div></section>
+ <section id="builder">
+ <div id="categories" role="tablist" aria-label="Expression builder"></div>
+ <div class="builderBar"><label for="fragment">Regex</label>
+ <textarea id="fragment" rows="1" wrap="off" title="Edit before inserting"></textarea>
+ <button id="insert">Insert</button><button id="dock">Undock</button></div>
+ <div id="choices"></div></section>
  <section id="library"><h2>Library</h2><div class="bar" id="libraryBar"></div><select size="8" id="entries" aria-label="Library"></select></section>
  <section id="recent"><h2>Recent Expressions</h2><div class="bar" id="recentBar"></div><select size="8" id="history" aria-label="Recent Expressions"></select></section>
 </main>

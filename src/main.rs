@@ -116,6 +116,8 @@ fn application_html(rust_rover: bool) -> String {
             concat!(
                 include_str!("../ui/model.js"),
                 "\n",
+                include_str!("../ui/builder.js"),
+                "\n",
                 include_str!("../ui/app.js")
             ),
         )
