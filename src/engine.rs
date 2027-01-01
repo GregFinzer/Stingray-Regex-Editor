@@ -51,7 +51,11 @@ impl Request {
         {
             return Err("Check the pattern, sample length and flags.".into());
         }
-        let mode = if self.lines || self.first_only { "L" } else { "" };
+        let mode = if self.lines || self.first_only {
+            "L"
+        } else {
+            ""
+        };
         let mut data = format!("{}{mode}\n{}\n", self.flags, STANDARD.encode(&self.pattern));
         let mut add = |subject: &str| {
             data.push_str(&STANDARD.encode(subject));
