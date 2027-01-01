@@ -15,34 +15,25 @@ const menus={
  Tools:[...actions,"Design Mode","Regex Converter","View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
  Help:["About","Help","View Log Files"]
 };
-const icons={
- "Test Mode":"M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 14h10",
- Visualizer:"M2 12h5m10 0h5M7 9h10v6H7zM4 12Q4 4 9 4h6q5 0 5 8",
- "Regex Converter":"M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4",
- "Railroad Diagram":"M2 12h20M5 12q2 0 2-4t3-4h4q3 0 3 4t2 4M5 12q2 0 2 4t3 4h4q3 0 3-4t2-4",
- "New Project":"M5 2h9l5 5v15H5z M14 2v6h5 M9 15h6m-3-3v6",
- "Open Project":"M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z",
- "Save Project":"M3 3h14l4 4v14H3z M7 3v6h9V3M7 21v-8h10v8",
- "Run Match":"M6 3l14 9-14 9z","Partial Match":"M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7M6 9h6",
- "Exclude Match":"M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7M7 7l4 4m0-4-4 4",
- Replace:"M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4",
- Validate:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l4 4 6-8",
- Split:"M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 8l13 12M8 16 21 4",
- "Design Mode":"M3 21l2-6L17 3l4 4L9 19z M14 6l4 4",
- Substitution:"M3 6h17l-4-4m4 4-4 4M21 18H4l4-4m-4 4 4 4",
- Extraction:"M2 4h20l-8 9v8l-4-3v-5z",
- Debugger:"M7 8h10v8a5 5 0 0 1-10 0z M9 8V6a3 3 0 0 1 6 0v2 M3 6l4 4m10 0 4-4M3 14h4m10 0h4M3 21l4-4m10 0 4 4M12 13v8",
- Copy:"M8 8h12v13H8z M5 16H3V3h12v2",
- Find:"M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6",
- "Expression Library":"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
- "View Code":"M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-2 18",
- "Timing Test":"M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 8v5l4 2M9 2h6",
- Reference:"M4 4a2 2 0 0 1 2-2h14v20H6a2 2 0 0 1-2-2z M4 20a2 2 0 0 1 2-2h14M9 2v10l3-2 3 2V2",
- Help:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4 3l-1 2m0 3v.2",
- Delete:"M5 5l14 14M19 5 5 19",Add:"M12 4v16M4 12h16",Select:"M5 12l5 5L20 6",
- "View Log Files":"M4 3h16v18H4z M8 8h8M8 12h8M8 16h6",
- About:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6m0-10v1"
-};
+// Rows of the 8 x 8 IconEX V Collection sprite in assets/Commands.png.
+const commandIcons=[
+  "New Project","Open Project","Save Project","Save Project As","Sample Project","Tutorial","Validation Example","Split Example",
+  "Parse Nested HTML","Read Input Data","Save Input Data","Exit","Undo","Redo","Cut","Copy",
+  "Paste","Select All","Find and Replace","Insert Unicode","Word Wrap","Larger Text","Smaller Text","Reset Settings",
+  "Expression Library","Add Expression","Edit Expression","Read Library","Append Library","Save Library","Restore Library","Test Mode",
+  "Run Match","Partial Match","Exclude Match","Replace","Validate","Split","Design Mode","Regex Converter",
+  "View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test",
+  "About","Help","View Log Files","Reference","Substitution","Extraction","Debugger","Visualizer",
+  "Find","Select","Add","Edit","Delete","Up","Down","Delete All",
+];
+function addCommandIcon(b,label){
+  const index=commandIcons.indexOf(label);
+  if(index<0)return;
+  const icon=element("span",b);
+  icon.className="commandIcon";
+  icon.setAttribute("aria-hidden","true");
+  icon.style.backgroundPosition=(index%8*100/7)+"% "+(Math.floor(index/8)*100/7)+"%";
+}
 function element(tag,parent,text){
   const node=document.createElement(tag);
   if(text!==undefined)node.textContent=text;
@@ -52,12 +43,10 @@ function element(tag,parent,text){
 function button(parent,label,handler,compact=false){
   const b=element("button",parent);
   b.title=label;
-  const path=icons[label]||icons[label.split(" ")[0]]||"M5 12h14m-6-6 6 6-6 6";
-  if(compact||parent.closest("nav")||icons[label]){
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    svg.setAttribute("viewBox","0 0 24 24");
-    const shape=document.createElementNS(svg.namespaceURI,"path");
-    shape.setAttribute("d",path);svg.append(shape);b.append(svg);
+  if(compact)b.setAttribute("aria-label",label);
+  if(!parent.closest(".scroll")){
+    const aliases={"Copy template":"Copy","Copy result":"Copy","Add to Library":"Add Expression"};
+    addCommandIcon(b,Object.hasOwn(aliases,label)?aliases[label]:label);
   }
   if(!compact)b.append(label);
   b.onclick=()=>handler(label);

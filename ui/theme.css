@@ -102,12 +102,11 @@ header label{gap:5px}
 #toolbar{flex:1}
 #tabs{background:var(--status);padding:4px 10px;gap:2px}
 button{cursor:pointer;padding:4px 8px;white-space:nowrap}
-button svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:var(--heading);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:6px}
-#toolbar button svg{margin:0;width:21px;height:21px}
+.commandIcon{display:inline-block;vertical-align:middle;width:18px;height:18px;background-size:800% 800%;margin-right:6px;pointer-events:none}
+#toolbar .commandIcon{margin:0;width:24px;height:24px}
 #toolbar button,#tabs button,.bar button,#categories button{background:none;border-color:transparent;padding:4px 6px}
 #tabs button.active,#categories button.active,#toolbar button:hover,.bar button:hover,#tabs button:hover{background:var(--hover);border-color:var(--focus)}
 #tabs button[title="Run Match"]{margin-left:auto;background:var(--generate);border-color:var(--primary);font-weight:bold}
-#tabs button[title="Run Match"] svg{stroke:#138853;fill:#1fa663}
 @media(max-width:1260px){#tabs button{padding-inline:3px;font-size:12px}}
 
 main{min-height:0;margin:5px;display:grid;gap:5px;grid-template-columns:49% minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}
@@ -169,7 +168,7 @@ main.transform #columnSplit{display:block}
 #substitution button{border:none;background:none;padding:5px 9px}
 #substitution button:hover{background:var(--hover)}
 #substitution button:disabled{opacity:.45}
-#substitution svg{margin:0;width:16px;height:16px}
+#substitution .commandIcon{margin:0;width:16px;height:16px}
 #substitution #preview{display:flex;flex-direction:column;flex:1;min-height:0;background:var(--status)}
 #preview #output{flex:1;border:0;background:transparent}
 #position{margin-left:auto}
@@ -196,7 +195,7 @@ dialog textarea{height:125px}
 #snippet{width:100%;height:300px;margin-top:10px}
 [aria-invalid=true]{outline:2px solid var(--error);outline-offset:-2px}
 dialog ul{color:var(--error)}
-@media(max-width:1050px){#tabs button{padding:3px;font-size:12px}#tabs svg{margin-right:3px;width:15px}#toolbar{gap:0}}
+@media(max-width:1050px){#tabs button{padding:3px;font-size:12px}#tabs .commandIcon{margin-right:3px;width:16px;height:16px}#toolbar{gap:0}}
 
 /* Native textarea owns editing, selection, undo and scroll. The mirror
    shares its content width (excluding scrollbars) and text metrics. */
@@ -313,9 +312,9 @@ dialog ul{color:var(--error)}
 #tabs .modeTab{align-self:end;height:35px;border:1px solid var(--edge);border-radius:8px 8px 0 0;background:var(--button)}
 #tabs .modeTab.active{background:var(--window);color:var(--heading);border-color:var(--border);
   border-bottom-color:var(--window);box-shadow:inset 0 3px var(--lock);font-weight:600;height:39px}
-@media(max-width:1420px){#tabs button:not(.modeTab) svg{display:none}}
-@media(max-width:1260px){#tabs .modeTab svg{width:16px;margin-right:3px}}
-@media(max-width:1160px){#tabs button:not(.modeTab){font-size:0;padding:5px}#tabs button:not(.modeTab) svg{display:block;margin:0}}
+@media(max-width:1420px){#tabs button:not(.modeTab) .commandIcon{display:none}}
+@media(max-width:1260px){#tabs .modeTab .commandIcon{width:16px;height:16px;margin-right:3px}}
+@media(max-width:1160px){#tabs button:not(.modeTab){font-size:0;padding:5px}#tabs button:not(.modeTab) .commandIcon{display:block;margin:0}}
 @media(max-width:920px){body{grid-template-rows:30px 48px auto minmax(0,1fr) auto}#tabs{padding-top:2px}}
 main:not(.debugger) #debugPanel,.debugger #analysis{display:none}
 main.debugger{grid-template-columns:42% minmax(0,1fr)}

@@ -107,4 +107,5 @@ fn embedded_markup_and_examples_are_complete() {
     assert!(html.contains("const examples = [{"));
     assert!(!html.contains("/*EXAMPLES*/"));
     assert!(!html.contains("{{LOGO}}"));
+    assert!(!html.contains("{{COMMANDS}}"));
 }

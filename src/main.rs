@@ -129,6 +129,10 @@ fn application_html(rust_rover: bool) -> String {
         )
         .replace("/*EXAMPLES*/", &examples())
         .replace(
+            "{{COMMANDS}}",
+            &STANDARD.encode(include_bytes!("../assets/Commands.png")),
+        )
+        .replace(
             "{{LOGO}}",
             &STANDARD.encode(include_bytes!("../assets/Icon.png")),
         )

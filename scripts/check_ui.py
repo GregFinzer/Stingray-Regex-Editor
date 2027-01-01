@@ -11,6 +11,7 @@ def open_view(browser):
     page.on("pageerror",lambda err:print("SCRIPT ERROR",err))
     ui = Path("ui")
     html = (ui/"index.html").read_text().replace("/*CSS*/",(ui/"theme.css").read_text())
+    html = html.replace("{{COMMANDS}}",base64.b64encode(Path("assets/Commands.png").read_bytes()).decode())
     logo = base64.b64encode(Path("assets/Icon.png").read_bytes()).decode()
     projects = [Path("examples",name+".json").read_text() for name in
                 ["Sample","Tutorial","DateValidationExample","SplitExample","XML-Parser"]]
@@ -125,7 +126,10 @@ def test_live(page):
     finish(page)
 
 def test_visualizer(page):
-    assert page.is_visible('#tabs [title="Test Mode"] svg')
+    assert not page.locator("header img").count()
+    assert page.is_visible('#tabs [title="Test Mode"] .commandIcon')
+    assert not page.locator("#toolbar button, #tabs button, nav button:not(#testError)").evaluate_all(
+        "buttons=>buttons.filter(b=>!b.querySelector('.commandIcon')).map(b=>b.title)")
     page.click('#tabs [title="Debugger"] + [title="Visualizer"]')
     assert page.locator("main > section:visible").evaluate_all("els=>els.map(e=>e.id)")==["expression","visualPanel"]
     assert not page.is_visible("#flags")
