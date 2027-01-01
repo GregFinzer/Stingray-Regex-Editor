@@ -154,6 +154,23 @@ fn file_commands_preserve_contents_and_report_io_errors() {
 }
 
 #[test]
+fn diagram_saves_preserve_binary_and_markdown_contents() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    let path = dir.path().join("report.md");
+    let markdown = "~~~mermaid\nflowchart LR\n~~~";
+    app.save("Markdown", markdown);
+    assert_eq!(fs::read_to_string(&path).unwrap(), markdown);
+    for kind in ["PNG", "PDF"] {
+        let bytes = [0, 255, 128, 10];
+        app.save(kind, &STANDARD.encode(bytes));
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        app.save(kind, "invalid!");
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+}
+
+#[test]
 fn save_reuses_only_an_accepted_project_path() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = desktop(dir.path());

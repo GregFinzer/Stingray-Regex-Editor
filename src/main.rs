@@ -118,6 +118,8 @@ fn application_html(rust_rover: bool) -> String {
                 "\n",
                 include_str!("../ui/builder.js"),
                 "\n",
+                include_str!("../ui/railroad.js"),
+                "\n",
                 include_str!("../ui/app.js")
             ),
         )
@@ -144,12 +146,22 @@ fn webview(
         .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
         .with_drag_drop_handler(|_| true);
     let builder = if let Some(proxy) = proxy {
-        builder.with_ipc_handler(move |request| {
-            if let Ok(message) = serde_json::from_str(request.body()) {
-                // A closed event loop no longer has a window to update.
-                let _ = proxy.send_event(message);
-            }
-        })
+        // Keep Mermaid outside the size-limited WebView2 HTML document.
+        builder
+            .with_initialization_script(concat!(
+                // Some WebViews scope initialization scripts to a function. Share
+                // the bundle's export object with its globalThis lookup.
+                "window.loadMermaid = () => { if (window.mermaid) return;\n",
+                "var __esbuild_esm_mermaid_nm = globalThis.__esbuild_esm_mermaid_nm = {};\n",
+                include_str!("../ui/vendor/mermaid.min.js"),
+                "\n};"
+            ))
+            .with_ipc_handler(move |request| {
+                if let Ok(message) = serde_json::from_str(request.body()) {
+                    // A closed event loop no longer has a window to update.
+                    let _ = proxy.send_event(message);
+                }
+            })
     } else {
         builder
     };

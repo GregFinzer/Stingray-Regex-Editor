@@ -15,7 +15,8 @@ def open_view(browser):
     projects = [Path("examples",name+".json").read_text() for name in
                 ["Sample","Tutorial","DateValidationExample","SplitExample","XML-Parser"]]
     js = "window.messages=[];window.ipc={postMessage:m=>messages.push(JSON.parse(m))};\n"
-    js += (ui/"model.js").read_text() + "\n" + (ui/"builder.js").read_text() + "\n" + (ui/"app.js").read_text()
+    js += "\n".join((ui/name).read_text() for name in ["model.js","builder.js","railroad.js","app.js"])
+    page.add_script_tag(path="ui/vendor/mermaid.min.js")
     js = js.replace("/*EXAMPLES*/",",".join(projects).replace("<","\\u003c"))
     html = html.replace("{{LOGO}}",logo).replace("/*JS*/",js)
     page.set_content(html.replace("<!--RUSTROVER-->",'<button id="testError" data-action="TestErrorDialog">Test Error Dialog</button>'))
@@ -92,6 +93,37 @@ def test_live(page):
     page.fill("#pattern","")
     assert not page.locator(".rx-error").count()
     assert not page.is_visible("#validation")
+    page.evaluate("execute('Sample Project')")
+    finish(page)
+
+def test_railroad(page):
+    button = page.locator('#toolbar button[title="Railroad Diagram"]')
+    page.fill("#pattern","")
+    button.click()
+    assert page.inner_text("#validation")=="Please enter a regular expression."
+    page.fill("#pattern","(")
+    assert "Err" in run(page,"Railroad Diagram")
+    assert page.inner_text("#validation")=="Please correct the regular expression."
+    assert not page.is_visible("#railroad")
+    page.fill("#pattern",r"^(?<pet>cat|dog)+[A-Z]?\d{2,4}$")
+    button.click()
+    finish(page)
+    finish(page)
+    page.wait_for_selector("#railPNG:enabled")
+    assert page.evaluate("getComputedStyle(railroad).resize")=="both"
+    assert page.evaluate("""() => new DOMParser().parseFromString(
+        decodeURIComponent(railImage.src.split(',')[1]), 'image/svg+xml'
+    ).documentElement.textContent.includes('(?<pet>')""")
+    page.click("#railZoom")
+    page.click("#railMarkdown")
+    kind, source = page.evaluate("messages.at(-1).data")
+    assert kind=="Markdown" and source.startswith("~~~mermaid\nflowchart LR")
+    assert all(label in source for label in ["cat","dog","One or more","skip",r"\d","Repeat 2 to 4 times"])
+    for kind, signature in [("PNG",b"\x89PNG\r\n\x1a\n"),("PDF",b"%PDF-")]:
+        page.click("#rail"+kind)
+        name, data = page.evaluate("messages.at(-1).data")
+        assert name==kind and base64.b64decode(data).startswith(signature)
+    page.click("#railroad .ok")
     page.evaluate("execute('Sample Project')")
     finish(page)
 
@@ -210,6 +242,7 @@ def test_builder(page):
 
 def test(page):
     test_live(page)
+    test_railroad(page)
     page.click('#toolbar button[title="Reference"]')
     assert page.evaluate("messages.at(-1).action") == "Reference"
     test_splitters(page)

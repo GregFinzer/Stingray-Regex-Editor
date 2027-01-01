@@ -7,6 +7,7 @@ use crate::{
 };
 #[cfg(not(target_os = "linux"))]
 use arboard::Clipboard;
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fs, io, path::PathBuf, thread};
@@ -235,7 +236,7 @@ impl<P: Platform> Desktop<P> {
         let save = || -> io::Result<()> {
             let path = self.path()?;
             self.preferences.save(path)?;
-            storage::write_file(&path.with_file_name("session.json"), &session)
+            storage::write_file(&path.with_file_name("session.json"), session.as_bytes())
         };
         if let Err(error) = save() {
             self.closing = true;
@@ -334,7 +335,7 @@ impl<P: Platform> Desktop<P> {
         let Some(path) = current.or_else(|| self.platform.choose_path(kind, true)) else {
             return;
         };
-        if let Err(e) = storage::write_file(&path, text) {
+        if let Err(e) = save_content(&path, kind, text) {
             self.failure("Saving file", Failure::new(e.kind().to_string()));
             return;
         }
@@ -395,7 +396,28 @@ fn test_error() -> Failure {
     catch_failure("This is a test", || panic!("This is a test")).unwrap_err()
 }
 
+fn save_content(path: &std::path::Path, kind: &str, text: &str) -> io::Result<()> {
+    if matches!(kind, "PNG" | "PDF") {
+        let data = STANDARD
+            .decode(text)
+            .map_err(|_| io::ErrorKind::InvalidData)?;
+        storage::write_file(path, &data)
+    } else {
+        storage::write_file(path, text.as_bytes())
+    }
+}
+
 fn file_dialog(kind: &str) -> rfd::FileDialog {
+    if let Some(ext) = match kind {
+        "Markdown" => Some("md"),
+        "PNG" => Some("png"),
+        "PDF" => Some("pdf"),
+        _ => None,
+    } {
+        return rfd::FileDialog::new()
+            .add_filter(kind, &[ext])
+            .set_file_name(format!("Railroad Diagram.{ext}"));
+    }
     let ext = if matches!(kind, "CSV" | "TSV" | "XML") {
         kind
     } else if matches!(kind, "Sample" | "Results" | "Code") {

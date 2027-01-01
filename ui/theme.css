@@ -247,3 +247,13 @@ dialog ul{color:var(--error)}
   .design h2{padding-block:1px}
   .design #replacement{padding:4px}
 }
+
+#railroad{resize:both;overflow:auto;width:85vw;height:65vh;min-width:min(460px,90vw);min-height:290px;max-width:96vw}
+#railroad[open]{display:flex;flex-direction:column}
+#railroad h1{flex:none;margin:0 0 14px}
+#railroad .actions{margin-bottom:0}
+#railZoom{margin-right:auto}
+#railView{flex:1;overflow:auto;display:flex;background:white;border:1px solid var(--edge);border-radius:4px}
+#railView span{margin:auto;padding:16px;color:#17365d;overflow-wrap:anywhere}
+#railImage{margin:auto;flex:none;max-width:100%;max-height:100%;object-fit:contain}
+#railImage.actual{max-width:none;max-height:none}

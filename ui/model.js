@@ -162,6 +162,7 @@ function analyze(pattern,spaces=true,language="DotNet",flags=""){
       const special="^$.".includes(text);
       const t=add(text,special?"special":"literal",special?descriptions[text]:text.trim()?"Literal text":"Whitespace");
       if(text.trim()||!extended)previous=t;
+      else t.ignored=true;
     }
   }
   if(inClass)inClass.issue="Unclosed character class";

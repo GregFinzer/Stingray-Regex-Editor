@@ -41,6 +41,18 @@
  <section id="recent"><h2>Recent Expressions</h2><div class="bar" id="recentBar"></div><select size="8" id="history" aria-label="Recent Expressions"></select></section>
 </main>
 <footer><ul id="validation" role="alert" hidden></ul><div role="status" id="status">Ready</div></footer>
+<dialog id="railroad" aria-labelledby="railTitle">
+ <h1 id="railTitle">Railroad Diagram</h1>
+ <div id="railView"><img id="railImage" alt="Mermaid railroad diagram"></div>
+ <div class="actions">
+  <button id="railZoom">Actual Size</button>
+  <button id="railMarkdown">Save Markdown</button>
+  <button id="railPNG">Save PNG</button>
+  <button id="railPDF">Save PDF</button>
+  <button class="ok">Close</button>
+ </div>
+ <ul hidden></ul>
+</dialog>
 <dialog id="timing"><h1>Regular Expression Timing</h1>
 <label>Iterations<input id="iterations" value="5" inputmode="numeric" maxlength="7"></label>
 <p id="metrics">Measures complete runs, including engine startup.</p>

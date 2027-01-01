@@ -11,10 +11,11 @@ const menus={
  Edit:["Undo","Redo","Cut","Copy","Paste","Select All","Find and Replace","Insert Unicode"],
  Settings:["Word Wrap","Larger Text","Smaller Text","Reset Settings"],
  Library:["Expression Library","Add Expression","Edit Expression","Read Library","Append Library","Save Library","Restore Library"],
- Tools:[...actions,"Design Mode","View Code","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
+ Tools:[...actions,"Design Mode","View Code","Railroad Diagram","Copy Results","Export Results","Export CSV","Export TSV","Export XML","Timing Test"],
  Help:["About","Help","View Log Files"]
 };
 const icons={
+ "Railroad Diagram":"M2 12h20M5 12q2 0 2-4t3-4h4q3 0 3 4t2 4M5 12q2 0 2 4t3 4h4q3 0 3-4t2-4",
  "New Project":"M5 2h9l5 5v15H5z M14 2v6h5 M9 15h6m-3-3v6",
  "Open Project":"M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z",
  "Save Project":"M3 3h14l4 4v14H3z M7 3v6h9V3M7 21v-8h10v8",
@@ -61,7 +62,7 @@ function initializeMenus(){
     for(const item of items)button(list,item,execute);
     if(name==="Help"&&byId("testError"))list.append(byId("testError"));
   }
-  for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Timing Test","Reference","Help"])
+  for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Railroad Diagram","Timing Test","Reference","Help"])
     button(byId("toolbar"),name,execute,true);
   for(const name of ["Test Mode","Design Mode","Expression Library",...actions])button(byId("tabs"),name,execute);
   document.addEventListener("click",e=>{
@@ -162,9 +163,14 @@ function run(action,automatic=false){
   const {selectionStart:start,selectionEnd:end}=pattern;
   if(actions.slice(1,3).includes(action)&&start===end)return invalid("pattern","Select part of the regular expression.");
   const request=vm.request(action,start,end);
-  if(!request.pattern)return invalid("pattern","Regular Expression is required.");
-  if(!automatic)mode("test");
-  resetResults();
+  if(action==="Railroad Diagram"){
+    if(!request.pattern)return invalid("pattern","Please enter a regular expression.");
+    request.sample="";
+  }else{
+    if(!request.pattern)return invalid("pattern","Regular Expression is required.");
+    if(!automatic)mode("test");
+    resetResults();
+  }
   if(pending)pending.stale=true;
   queued={action,automatic,request,project:{...vm.project}};
   dispatch();
@@ -180,6 +186,11 @@ function finishRun(message){
   if(!job||job.stale){dispatch();return;}
   if(job.request.pattern===pattern.value&&patternError!==(message.invalid||"")){
     patternError=message.invalid||"";renderTree();
+  }
+  if(job.action==="Railroad Diagram"){
+    statusLine.textContent="Ready";
+    if(message.invalid)return invalid("pattern","Please correct the regular expression.");
+    return showRailroad(job.request);
   }
   if(message.invalid){
     statusLine.textContent="";
@@ -462,7 +473,7 @@ function applyDisplay(data){
 }
 function execute(action){
   sync();clearErrors();
-  if(actions.includes(action))return run(action);
+  if(actions.includes(action)||action==="Railroad Diagram")return run(action);
   if(action==="Timing Test")return byId("timing").showModal();
   if(projects.includes(action)){send("NewProject");vm.load(examples[projects.indexOf(action)]);bind();mode("test");return;}
   if(action.startsWith("Export "))return exportResult(action.slice(7));
