@@ -72,7 +72,7 @@ Show a starter snippet for the selected language.
 
 ### Railroad Diagram
 
-View and export a diagram of the current pattern.
+Open the [Railroad Diagram](Railroad-Diagram.md) to export Markdown, PNG or PDF.
 
 ![Railroad Diagram](Images/Toolbar-Railroad-Diagram.png)
 
@@ -84,7 +84,7 @@ Measure repeated end-to-end evaluations.
 
 ### Reference
 
-Open the regular expression reference.
+Open the [Regular Expression Quick Reference](Regular-Expression-Quick-Reference.md) in a separate window.
 
 ![Reference](Images/Toolbar-Reference.png)
 

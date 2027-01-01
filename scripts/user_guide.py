@@ -1,7 +1,8 @@
 """Capture the embedded UI, with a red arrow at each documented control."""
+import os
 import re
 from pathlib import Path
-from check_ui import open_view,run,sync_playwright
+from check_ui import finish,open_view,run,sync_playwright
 
 ROOT=Path('docs/User')
 IMAGES=ROOT/'Images'
@@ -24,7 +25,11 @@ def shot(page,selector,name):
       const x=right?Math.min(innerWidth-90,r.right+3):r.left-82;
       const y=Math.max(4,Math.min(innerHeight-32,r.y+r.height/2-14));
       a.style.cssText="position:fixed;z-index:99999;background:#f31821;width:80px;height:28px;clip-path:polygon(0 37%,66% 37%,66% 0,100% 50%,66% 100%,66% 63%,0 63%);left:"+x+"px;top:"+y+"px;transform:rotate("+(right?180:0)+"deg)";
-      if(right && r.right>innerWidth-90)a.style.left=(r.left+12)+"px";
+      if(e.id==="rowSplit"){
+        a.style.left="25%";
+        a.style.top=(r.top-57)+"px";
+        a.style.transform="rotate(90deg)";
+      }else if(right && r.right>innerWidth-90)a.style.left=(r.left+12)+"px";
       (e.closest("dialog")||document.body).append(a);
     }""")
     page.screenshot(path=IMAGES/(name+'.png'),animations='disabled')
@@ -48,9 +53,9 @@ def buttons(parent,items):
 
 
 tools={
-'Regex Converter':'Press Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.',
+'Regex Converter':'Open the [Regex Converter](Regex-Converter.md) with Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.',
 'View Code':'Show a starter snippet for the selected language.',
-'Railroad Diagram':'View and export a diagram of the current pattern.',
+'Railroad Diagram':'Open the [Railroad Diagram](Railroad-Diagram.md) to export Markdown, PNG or PDF.',
 'Copy Results':'Copy the output as plain text with Ctrl+Shift+C.',
 'Export Results':'Save the output as plain text.',
 'Export CSV':'Save numbered output lines as comma-separated values.',
@@ -77,7 +82,7 @@ menus={
 'Select All':'Select the entire active text area.','Find and Replace':'Search the active text area for literal text.',
 'Insert Unicode':'Open the builder with a Unicode escape. Change the hexadecimal digits and click Insert.'},
 'Settings':{'Word Wrap':'Toggle wrapping in the text areas.','Larger Text':'Increase editor text up to 32 pixels.',
-'Smaller Text':'Reduce editor text down to 10 pixels.','Reset Settings':'Restore wrapping, 15-pixel text and the Blue theme.'},
+'Smaller Text':'Reduce editor text down to 10 pixels.','Reset Settings':'Restore wrapping, 15-pixel text, the Blue theme and the original Test Mode layout. The editor saves both divider positions on exit.'},
 'Library':{'Expression Library':'Show saved patterns and recent expressions.','Add Expression':'Name the current pattern and add a description and examples.',
 'Edit Expression':'Modify the selected library item.','Read Library':'Replace the list with an array of JSON entries.',
 'Append Library':'Add all entries from a JSON library.','Save Library':'Save the list as JSON.',
@@ -132,20 +137,22 @@ def workspace(page):
 
 
 def workspace_guide(page):
-    tabs={'Test Mode':'Return to Input Text and Match Results.','Design Mode':'Build a pattern.',
-          'Substitution':'Replace matches and keep the surrounding text. Leave the replacement empty to remove matches. Use `$1` for the first capture or `$&` for the whole match. Clear Global (g) to change only the first match.',
-          'Extraction':'Build output from matches alone. Use `$1\\n` to put each first capture on its own line. The template supplies every separator, including the final newline. No matches produce empty output.',
-          'Debugger':'Open Debugger to replay the first match or jump to the attempt that got furthest. For example, try `^ID-\\d{3}$` with `ID-12x`. The highlighted digit test fails at offset 5 because it encounters `x`. Select a step, drag the slider, or press Play to follow the pattern and input. To investigate a later example, place the caret in Input Text and choose Try at cursor. This tests only that starting position.\n\nThe replay simulates backtracking using JavaScript character tests. Find first match compares the result with the selected engine. Use Test Mode for the definitive result. POSIX, right-to-left matching, lookbehind, and some engine-specific syntax are unavailable in replay. Long traces stop at a work limit.',
-          'Expression Library':menus['Library']['Expression Library'],'Visualizer':'View a railroad diagram of the current pattern.'}
-    guide(page,'Main Page','Matches update as you type or paste in Regular Expression or Input Text. Hover over a pattern token for an explanation. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.',[
-      ('Language','#language','Required. Defaults to .NET (C#). Changing language changes the parser and available flags. See [Languages](Languages.md).'),
+    tabs={'Test Mode':'Return to Input Text and Match Results.','Design Mode':'Use [Design Mode](Design-Mode.md) to build a pattern.',
+          'Substitution':'In [Substitution](Substitution.md), replace matches and keep the surrounding text. Leave the replacement empty to remove matches. In .NET, use `$1` for the first capture or `$&` for the whole match. Clear Global (g) to change only the first match.',
+          'Extraction':'Use [Extraction](Extraction.md) to build output from matches alone. In .NET, use `$1\\n` to put each first capture on its own line. The template supplies every separator, including the final newline. No matches produce empty output.',
+          'Debugger':'Open [Debugger](Debugger.md) to replay the first match or jump to the attempt that got furthest. For example, try `^ID-\\d{3}$` with `ID-12x`. The highlighted digit test fails at offset 5 because it encounters `x`. Select a step, drag the slider, or press Play to follow the pattern and input. To investigate a later example, place the caret in Input Text and choose Try at cursor. This tests only that starting position.\n\nThe replay simulates backtracking using JavaScript character tests. Find first match compares the result with the selected engine. Use Test Mode for the definitive result. POSIX, right-to-left matching, lookbehind, and some engine-specific syntax are unavailable in replay. Long traces stop at a work limit.',
+          'Expression Library':menus['Library']['Expression Library'],'Visualizer':'Explore the pattern in the interactive [Visualizer](Visualizer.md).'}
+    guide(page,'Main Page','Start with the [Regular Expression Tutorial](Regular-Expression-Tutorial.md) or the [Language Difference Tutorial](Language-Difference-Tutorial.md).\n\nMatches update as you type or paste in Regular Expression or Input Text. Matching spans are highlighted in Input Text. Press F5 to run again. Hover over a colored pattern token for an explanation. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.',[
+      ('Language','#language','Required. Defaults to .NET (C#). Changing language updates the parser and flags. Choose Convert from beside the pattern to translate from the previous language. See [Languages](Languages.md).'),
       ('Theme','#theme','Required. Choose Blue, Dark or Silver. The setting is saved on exit.'),
       ('Regular Expression','#pattern','Required to run a test. Enter up to 65,536 characters without language delimiters.'),
       ('Input Text','#sample','Optional. Enter up to 10,485,760 characters. An empty sample can still match an anchor.'),
       *flags(page,'flags')],buttons('#tabs',tabs)+[
+      ('Left pane width','#columnSplit','Drag the vertical divider or focus it and press Left or Right. The left side can occupy 20% to 80% of Test Mode.'),
+      ('Top pane height','#rowSplit','Drag the horizontal divider or focus it and press Up or Down. The top can occupy 20% to 80%. Each arrow press changes the split by one percentage point.'),
       ('Match','#results summary','Expand the result to see captured groups and highlight the matched text.')])
     guide(page,'Toolbar','Use these shortcuts from any workspace. Hover over an icon to see its command.',[],
-        buttons('#toolbar',{k:(menus['File']|menus['Edit']|tools|menus['Help']|{'Reference':'Open the regular expression reference.'})[k] for k in page.locator('#toolbar button').evaluate_all('bs=>bs.map(b=>b.title)')}))
+        buttons('#toolbar',{k:(menus['File']|menus['Edit']|tools|menus['Help']|{'Reference':'Open the [Regular Expression Quick Reference](Regular-Expression-Quick-Reference.md) in a separate window.'})[k] for k in page.locator('#toolbar button').evaluate_all('bs=>bs.map(b=>b.title)')}))
 
 
 def analyzer_guide(page):
@@ -173,10 +180,10 @@ def library_guide(page):
     page.evaluate('editEntry(selectedEntry())')
     guide(page,'Edit Expression Library','Save a pattern with its own flags.',[
       ('Name','#entryName','Required. Enter a name of up to 256 characters.'),
-      ('Description','#description','Explain what the pattern matches. This text is searchable.'),
+      ('Description','#description','Optional. Explain what the pattern matches in up to 65,536 characters. This text is searchable.'),
       ('Regular Expression','#editPattern','Required. Maximum 65,536 characters.'),
-      ('Match Examples','#exampleMatches','Enter examples that should match, one per line.'),
-      ('Non-Match Examples','#exampleNonMatches','Enter examples that should fail, one per line.'),
+      ('Match Examples','#exampleMatches','Optional. Enter up to 65,536 characters of examples that should match, one per line.'),
+      ('Non-Match Examples','#exampleNonMatches','Optional. Enter up to 65,536 characters of examples that should fail, one per line.'),
       ('Language','#editLanguage','Required. Select the engine for this entry.'),*flags(page,'editFlags')],
       [('Save','#commit','Update the shared library. Choose Library > Save Library to export a separate copy.'),('Cancel','#editor .ok','Discard this edit.')])
     page.evaluate('byId("editor").close();mode("test")')
@@ -222,11 +229,98 @@ def dialogs(page):
        ('View Log File','#error [data-open=Latest]','Open the current daily log.'),('Open Log Folder','#error [data-open=Logs]','Show the log directory.'),
        ('OK','#error .ok','Dismiss the report.')])
 
+
+def settle(page):
+    while page.evaluate("messages.some(m=>m.action==='Run')"):
+        finish(page)
+
+
+def feature_guides(page):
+    settle(page)
+    page.select_option('#language','JavaScript')
+    page.fill('#pattern',r'\bORD-([0-9]{4})\b')
+    page.fill('#sample','ORD-0042 pending\nORD-0187 sent\nORD-42 invalid')
+    settle(page)
+    page.screenshot(path=IMAGES/'Order-Matches.png')
+    for title,field,value,description in [
+        ('Substitution','replacement','Order $1',
+         'Change matching text while keeping the rest. Here the first line becomes **Order 0042 pending**. The third line stays unchanged.'),
+        ('Extraction','extraction',r'$1\n',
+         'Collect only the text generated for each match. Here the output contains 0042 and 0187 on separate lines. Include a separator in the template. It also follows the last match.')]:
+        page.evaluate('name=>execute(name)',title)
+        page.fill('#'+field,value)
+        settle(page)
+        guide(page,title,description+' See the [tutorial](Regular-Expression-Tutorial.md) for this example and [Languages](Languages.md) for template syntax.',[
+            ('Replacement String' if field=='replacement' else 'Extraction template','#'+field,
+             'Optional. Enter up to 65,536 characters. An empty template '+('deletes matched text.' if field=='replacement' else 'produces empty output.')),
+            ('Global (g)','#globalMatches','Optional. Select to process every match or clear for the first match only. Both tabs share this setting.')],
+            buttons('#substitution',{'Copy template':'Copy the template exactly as entered.',
+                'Find':'Search the read-only output for literal text.',
+                'Copy result':'Copy the generated output. Input Text stays unchanged.'}))
+    page.evaluate('mode("test")')
+    page.fill('#pattern',r'^ID-\d{3}$')
+    page.fill('#sample','ID-12x')
+    page.evaluate('mode("debugger")')
+    settle(page)
+    guide(page,'Debugger',r'Try `^ID-\d{3}$` on `ID-12x`. The third digit test fails at offset 5. Change x to 3 and compare the last steps. Select a row to inspect the token, input and captures. Replay simulates backtracking with JavaScript character tests. Check actual results in Test Mode. POSIX, right-to-left searches and lookbehind are unsupported. Long traces can stop early.',[
+        ('Trace step','#debugRange','Optional. Drag from step 1 to the last recorded step.')],[
+        (label,'#debug'+key,note) for label,key,note in [
+            ('Find first match','All','Search from the beginning and check the result against the selected engine.'),
+            ('Try at cursor','Here','Place the caret in Input Text first. Replay only the attempt starting there.'),
+            ('First','First','Return to the beginning of the trace.'),
+            ('Previous','Prev','Move back one step.'),
+            ('Play','Play','Advance automatically. Choose Pause to stop.'),
+            ('Next','Next','Advance one step.'),
+            ('Last','Last','Jump to the final recorded step.'),
+            ('Closest failure','Focus','Inspect the failure that reached furthest into the input.')]])
+    page.evaluate('mode("visualizer")')
+    page.fill('#pattern',r'(?<pet>cat|dog)+[A-Z]?')
+    page.locator('#diagram').get_by_text('dog',exact=True).hover()
+    guide(page,'Visualizer','Follow the paths from left to right. The fork accepts cat or dog, the loop repeats the group, and the bypass makes the final uppercase letter optional. Hover over a shape to highlight its source or hover over a token to locate its shape. Use [Railroad Diagram](Railroad-Diagram.md) for export.',[
+        ('Regular Expression','#pattern','Enter a pattern of up to 65,536 characters. The diagram updates as you edit. Switch to Test Mode to change flags and check matches.')],[])
+    page.mouse.move(0,0)
+    page.evaluate('mode("test")')
+    settle(page)
+    page.evaluate('execute("Railroad Diagram")')
+    settle(page)
+    page.wait_for_selector('#railPNG:enabled')
+    guide(page,'Railroad Diagram','Choose Tools > Railroad Diagram or use the toolbar. Resize the dialog to inspect a large diagram. For interactive highlighting use [Visualizer](Visualizer.md).',[],[
+        ('Actual Size','#railZoom','Show the full-size diagram. Choose Fit to Window to scale it back down.'),
+        ('Save Markdown','#railMarkdown','Save Mermaid source in a fenced Markdown block. Open it in a Mermaid-compatible viewer.'),
+        ('Save PNG','#railPNG','Save the diagram as a PNG image.'),
+        ('Save PDF','#railPDF','Save the diagram as a PDF document.'),
+        ('Close','#railroad .ok','Return to the editor.')])
+    page.click('#railroad .ok')
+    page.fill('#sample','ORD-0042 pending\nord-0187 sent\nORD-42 invalid')
+    page.fill('#pattern',r'/ORD-(?<id>[0-9]{4})/gi')
+    page.evaluate('mode("substitution")')
+    page.fill('#replacement','Order $<id>')
+    page.evaluate('execute("Regex Converter")')
+    page.check('#useLiteral')
+    page.select_option('#convertTo','Python')
+    settle(page)
+    guide(page,'Regex Converter','Choose Tools > Regex Converter or press Alt+Shift+C. Compare the source on the left with the translation on the right. Review flags, warnings and highlighted matches. Open from Substitution or Extraction to compare output too. See the [Language Difference Tutorial](Language-Difference-Tutorial.md).',[
+        ('Convert to','#convertTo','Choose a target other than the current language. The source and translated fields are read-only.'),
+        ('Read /pattern/flags','#literalOption','Optional for slash-delimited JavaScript and PCRE patterns. Interpret the delimiters and trailing flags, including g for global output.')],[
+        ('Compare all languages','#compareAll','Check each language on the same sample. Select a target to inspect changes, errors and warnings.'),
+        ('Load into editor','#loadConversion','Apply the target language, flags, pattern and both templates. Both engines must return results first.'),
+        ('Copy pattern','#copyConversion','Copy just the translated pattern. Set flags separately in your application.'),
+        ('Cancel','#converter .ok','Close without applying the conversion.')])
+    page.screenshot(path=IMAGES/'Language-Comparison.png')
+    browser=page.context.browser
+    page.close()
+    page=browser.new_page(viewport={'width':1100,'height':790})
+    page.set_content(Path('assets/Reference.html').read_text(encoding='utf8').replace('/*CSS*/',Path('ui/theme.css').read_text(encoding='utf8')))
+    page.screenshot(path=IMAGES/'Regular-Expression-Quick-Reference.png')
+    page.close()
+
+
 if __name__=='__main__':
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+        browser=pw.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'))
         page=open_view(browser)
         page.set_default_timeout(3500)
         workspace(page)
         dialogs(page)
+        feature_guides(open_view(browser))
         browser.close()

@@ -6,7 +6,7 @@ Choose **Tools** on the menu bar. Press Escape to close the menu.
 
 ### Regex Converter
 
-Press Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.
+Open the [Regex Converter](Regex-Converter.md) with Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.
 
 ![Regex Converter](Images/Tools-Menu-Regex-Converter.png)
 
@@ -18,7 +18,7 @@ Show a starter snippet for the selected language.
 
 ### Railroad Diagram
 
-View and export a diagram of the current pattern.
+Open the [Railroad Diagram](Railroad-Diagram.md) to export Markdown, PNG or PDF.
 
 ![Railroad Diagram](Images/Tools-Menu-Railroad-Diagram.png)
 

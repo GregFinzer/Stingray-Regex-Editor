@@ -74,6 +74,7 @@ def test_converter(page):
     page.close()
 
 def test_live(page):
+    assert page.input_value("#language")=="JavaScript"
     finish(page)
     page.fill("#pattern","(")
     page.fill("#pattern",r"^(?<name>[A-Z]+)\d{2}$")
@@ -480,7 +481,11 @@ def test_library(page):
     assert page.inner_text("#entryHeading")=="Migrated"
     assert page.evaluate("JSON.parse(messages.filter(m=>m.action==='StoreLibrary').at(-1).data)[0].name")=="Migrated"
     page.evaluate("library=>receive({library})",library)
-    page.evaluate("execute('Tutorial');execute('New Project')")
+    page.evaluate("execute('Tutorial')")
+    page.select_option("#language","Python")
+    page.click('#toolbar button[title="New Project"]')
+    assert page.input_value("#language")=="Python"
+    assert page.evaluate("vm.project.flags")==""
     assert page.evaluate("vm.library.length")==501
     page.evaluate("execute('Restore Library');execute('Expression Library')")
     page.evaluate("([session,library])=>receive({session,library})",[session,library])

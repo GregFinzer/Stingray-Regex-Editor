@@ -12,7 +12,7 @@ Required. Enter a name of up to 256 characters.
 
 ### Description
 
-Explain what the pattern matches. This text is searchable.
+Optional. Explain what the pattern matches in up to 65,536 characters. This text is searchable.
 
 ![Description](Images/Edit-Expression-Library-Description.png)
 
@@ -24,13 +24,13 @@ Required. Maximum 65,536 characters.
 
 ### Match Examples
 
-Enter examples that should match, one per line.
+Optional. Enter up to 65,536 characters of examples that should match, one per line.
 
 ![Match Examples](Images/Edit-Expression-Library-Match-Examples.png)
 
 ### Non-Match Examples
 
-Enter examples that should fail, one per line.
+Optional. Enter up to 65,536 characters of examples that should fail, one per line.
 
 ![Non-Match Examples](Images/Edit-Expression-Library-Non-Match-Examples.png)
 

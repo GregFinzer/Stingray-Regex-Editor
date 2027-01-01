@@ -664,7 +664,7 @@ function execute(action){
       if(selectedEntry())editEntry(selectedEntry());
       break;
     case "Restore Library":vm.library=sortLibrary(libraryItems(defaultLibrary));storeLibrary();libraryFilter.value="";refreshLists();break;
-    case "New Project":send("NewProject");vm.load({...examples[0],pattern:"",sample:"",replacement:""});mode("test");bind();break;
+    case "New Project":send("NewProject");vm.load({language:vm.project.language,flags:"",pattern:"",sample:"",replacement:""});mode("test");bind();break;
     case "Open Project":send("Read","Project");break;
     case "Save Project":case "Save Project As":send("Save",[action==="Save Project"?"Project":"Project As",JSON.stringify(vm.project,null,2)]);break;
     case "Read Input Data":send("Read","Sample");break;

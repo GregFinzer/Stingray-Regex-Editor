@@ -10,6 +10,10 @@ Stingray Regex Editor uses MVVM. The WebView binds HTML controls to EditorViewMo
 flowchart LR
  subgraph ui
  V[HTML and theme] <--> B[app.js bindings] <--> VM[EditorViewModel]
+ B --> Builder[builder.js]
+ B --> Converter[converter.js]
+ B --> Debug[debugger.js]
+ B --> Rail[railroad.js] --> Mermaid[Bundled Mermaid for export]
  end
  subgraph src
  W[Tao and Wry] <--> D[Desktop]
@@ -35,12 +39,16 @@ flowchart TD
  T --> Sub[Substitution] --> Preview[Live output]
  T --> Ext[Extraction] --> Preview
  T --> Debug[Debugger] --> Trace[Simulated backtracking trace]
+ T --> Visual[Visualizer] --> Diagram[Interactive railroad diagram]
+ T --> Ref[Quick Reference window]
  T --> Lib[Expression Library] --> Recent[Recent and saved expressions]
  Recent --> Editor[Edit Expression Library]
  M --> File[File and Settings menus]
  M --> Edit[Edit menu] --> Find[Find and Replace]
  M --> Library[Library menu] --> Lib
  M --> Tools[Tools menu] --> Code[View Code and Timing Test]
+ Tools --> Convert[Regex Converter]
+ Tools --> Rail[Railroad Diagram export]
  M --> Help[Help menu] --> About[About and logs]
  M --> Error[Error Dialog]
 ```
@@ -52,7 +60,10 @@ flowchart LR
  Project --> Pattern[Pattern and flags]
  Project --> Sample
  Project --> Replacement
- Project --> Library
+ Project --> Extraction
+ Project --> GlobalMatches
+ LibraryFile --> SharedLibrary
+ Session --> Display --> PaneSizes
  Preferences --> Theme
  Session --> Project
  Session --> History
@@ -75,6 +86,12 @@ sequenceDiagram
  E-->>D: Finished event
  D-->>U: Matches or validation message
 ```
+
+The UI queues live edits while a request is in flight. The result ranges drive the results tree and the input highlight layer. The editor expands templates in JavaScript. The converter sends separate source and target requests and compares whole-match ranges and active template output. The debugger simulates backtracking locally. Its steps can differ from the worker’s execution.
+
+## Explore and export a pattern
+
+The Visualizer maps SVG elements to analyzer token offsets for two-way hover highlighting. The export dialog generates Mermaid source and uses the bundled renderer for image export. The quick reference uses a separate native window backed by `assets/Reference.html`. The desktop adapter reuses that window and propagates theme changes.
 
 ## Save a project
 

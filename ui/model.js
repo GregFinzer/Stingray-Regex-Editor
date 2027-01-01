@@ -28,7 +28,7 @@ class EditorViewModel{
   constructor(){
     this.recent=[];
     this.library=sortLibrary(libraryItems(defaultLibrary));
-    this.load(examples[0]);
+    this.load({...examples[0],language:"JavaScript",flags:"",replacement:"$& [$<Day>-$<Month>-$<Year>]"});
   }
   load(data){
     const project=check({extraction:"",...data},["pattern","sample","replacement","extraction"]);
