@@ -100,8 +100,8 @@ nav details details summary{display:flex;align-items:center;justify-content:spac
 nav details details summary::after{content:"▸"}
 nav details details[open] summary::after{content:"▾"}
 nav details details button{padding-left:30px}
-header{padding:4px 10px}
-header label{gap:5px}
+header{padding:4px 10px;min-width:0}
+header label{gap:5px;min-width:0}
 #toolbar,#tabs,.bar,#flags,#categories,#editFlags{display:flex;align-items:center;gap:4px}
 #toolbar{flex:1}
 #tabs{background:var(--status);padding:4px 10px;gap:2px}

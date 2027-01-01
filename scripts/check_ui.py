@@ -391,9 +391,13 @@ def test_templates(page):
     page.close()
 
 def test_edit_toolbar(page):
-    for width in [910,961,1051,1220]:
+    # Exercise wider font metrics even on systems with Segoe UI installed.
+    wider = page.add_style_tag(content="header label { letter-spacing: 1px }")
+    for width in [910,961,1001,1051,1220]:
         page.set_viewport_size({"width":width,"height":700})
+        assert page.evaluate("document.body.scrollWidth<=innerWidth"), width
         assert page.evaluate("byId('theme').getBoundingClientRect().right<=innerWidth")
+    wider.evaluate("style=>style.remove()")
     def click(name):
         page.click(f'#toolbar button[title="{name}"]')
     page.fill("#sample","original")
