@@ -232,21 +232,24 @@ function showMatches({rows,names},{action,start,project,automatic}){
   if(!automatic){vm.remember();refreshLists();}
   const container=byId("results");
   if(action==="Validate"){
-    const lines=project.sample.split("\n");let offset=0;
+    const lines=project.sample.split("\n"),matches=[];let offset=0;
     output.value=lines.map((line,i)=>{
       const label=(rows[i].length?"Valid":"Invalid")+" · "+(i+1)+"  "+line;
       const pos=offset;offset+=line.length+1;
+      // Validation runs each line separately. The editor uses document offsets.
+      for(const groups of rows[i])matches.push(groups.map(range=>range&&[pos+range[0],pos+range[1]]));
       button(container,label,()=>highlight(sample,pos,pos+line.length));
       return label;
     }).join("\n");
+    markMatches(matches);
     statusLine.textContent=rows.filter(r=>r.length).length+" of "+lines.length+" lines matched";
     return;
   }
   const matches=rows[0];
+  markMatches(matches);
   if(!names.length)names=inferNames(project.pattern);
   if(templateField){
     previewMatches={matches,names};
-    markMatches(matches);
     updatePreview();
   }else output.value=transform(action,project,matches,names);
   let count=0;
@@ -275,9 +278,26 @@ function markMatches(matches){
   if(!matches.length)return;
   const fragment=document.createDocumentFragment(),text=sample.value;
   let offset=0;
-  for(const [[start,end]] of [...matches].sort((a,b)=>a[0][0]-b[0][0])){
+  for(const groups of [...matches].sort((a,b)=>a[0][0]-b[0][0])){
+    const [start,end]=groups[0];
     fragment.append(text.slice(offset,start));
-    element("mark",fragment,text.slice(start,end));
+    const mark=element("mark",fragment);
+    // Captures in lookarounds can fall outside the full match. Keep the
+    // mirror text identical to the input even with nested or absent groups.
+    const captures=[];
+    groups.forEach((range,index)=>{
+      if(index&&range&&range[0]>=start&&range[1]<=end&&range[0]<range[1])
+        captures.push({start:range[0],end:range[1],index});
+    });
+    let cursor=start;
+    for(const capture of captures.sort((a,b)=>a.start-b.start||b.end-a.end)){
+      if(capture.start<cursor)continue;
+      mark.append(text.slice(cursor,capture.start));
+      element("span",mark,text.slice(capture.start,capture.end)).className="capture"+(capture.index%4);
+      cursor=capture.end;
+    }
+    mark.append(text.slice(cursor,end));
+    if(start===end||text[start]==="\n")mark.className="boundary";
     offset=end;
   }
   fragment.append(text.slice(offset)+"\n");
@@ -311,8 +331,6 @@ function updatePreview(){
   updatePosition();
 }
 function setupPreview(){
-  new ResizeObserver(alignMatches).observe(sample);
-  sample.onscroll=alignMatches;
   button(byId("templateTools"),"Copy template",()=>send("Copy",templateField.value),true).id="copyTemplate";
   const tools=byId("resultTools");
   tools.prepend(button(tools,"Find",()=>{focused=output;execute("Find and Replace");},true));
@@ -562,6 +580,7 @@ function applyDisplay(data){
   syntax.style.whiteSpace=display.wrap?"pre-wrap":"pre";
   byId("matchLayer").style.fontSize=sample.style.fontSize;
   byId("matchLayer").style.whiteSpace=syntax.style.whiteSpace;
+  alignMatches();
   alignSyntax();
 }
 function execute(action){
@@ -638,6 +657,8 @@ function receive(message){
   }catch(error){pending=null;invalid("pattern","Unable to complete operation. "+error.message);}
 }
 function initialize(){
+  new ResizeObserver(alignMatches).observe(sample);
+  sample.onscroll=alignMatches;
   initializeMenus();build();setupLibrary();setupPreview();
   byId("benchmark").onclick=timing;
   byId("iterations").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");

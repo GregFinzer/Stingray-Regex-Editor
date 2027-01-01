@@ -243,6 +243,37 @@ def test_builder(page):
     page.set_viewport_size({"width":1220,"height":820})
 
 
+def test_input_highlights(page):
+    finish(page)
+    marks=page.locator("#matchLayer mark")
+    assert marks.count()==4
+    assert marks.first.locator("span").all_text_contents()==["12","25","02"]
+    assert page.locator("#sample").evaluate("e=>getComputedStyle(e).backgroundColor")=="rgba(0, 0, 0, 0)"
+    page.fill("#pattern",r"ID-((\d+))")
+    assert marks.count()==0
+    page.fill("#sample","😀 ID-12 ID-13\nnone\n  ID-34")
+    finish(page)
+    finish(page)
+    assert marks.all_text_contents()==["ID-12","ID-13","ID-34"]
+    assert page.evaluate("matchLayer.textContent===sample.value+'\\n'")
+    run(page,"Validate")
+    assert marks.all_text_contents()==["ID-12","ID-34"]
+    assert page.evaluate("matchLayer.textContent===sample.value+'\\n'")
+    page.fill("#pattern",r"(?=ID-)")
+    finish(page)
+    assert page.locator("#matchLayer .boundary").count()==3
+    page.fill("#sample",("x"*120+"ID-77\n")*60)
+    run(page,"Run Match")
+    assert marks.count()==60
+    page.evaluate("execute('Word Wrap');execute('Larger Text');sample.scrollTo(300,500)")
+    page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))")
+    assert page.evaluate("matchLayer.scrollTop===sample.scrollTop && sample.scrollTop>0")
+    assert page.evaluate("matchLayer.scrollLeft===sample.scrollLeft && sample.scrollLeft>0")
+    page.fill("#pattern","(")
+    finish(page)
+    assert marks.count()==0
+    page.close()
+
 def test_templates(page):
     finish(page)
     assert page.locator("#tabs button").all_text_contents()[1:4]==["Design Mode","Substitution","Extraction"]
@@ -254,6 +285,7 @@ def test_templates(page):
     finish(page)
     finish(page)
     assert page.input_value("#output")=="Order 0042 pending\nOrder 0187 sent\nORD-42 invalid"
+    assert page.locator("#matchLayer mark").all_text_contents()==["ORD-0042","ORD-0187"]
     page.uncheck("#globalMatches")
     finish(page)
     assert page.input_value("#output")=="Order 0042 pending\nORD-0187 sent\nORD-42 invalid"
@@ -261,9 +293,11 @@ def test_templates(page):
     finish(page)
     page.fill("#extraction",r"$1\n")
     assert page.input_value("#output")=="0042\n"
+    assert page.locator("#matchLayer mark").all_text_contents()==["ORD-0042"]
     page.check("#globalMatches")
     finish(page)
     assert page.input_value("#output")=="0042\n0187\n"
+    assert page.locator("#matchLayer mark").count()==2
     page.fill("#extraction","$1,")
     assert page.input_value("#output")=="0042,0187,"
     page.click("#copyOutput")
@@ -273,6 +307,7 @@ def test_templates(page):
     assert project["extraction"]=="$1," and project["replacement"]=="Order $1"
     page.fill("#sample","no orders here")
     finish(page)
+    assert page.locator("#matchLayer mark").count()==0
     assert page.input_value("#output")==""
     page.click('#tabs button[title="Substitution"]')
     finish(page)
@@ -319,6 +354,7 @@ def test(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"))
+        test_input_highlights(open_view(browser))
         test_templates(open_view(browser))
         test(open_view(browser))
         browser.close()

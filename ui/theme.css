@@ -148,12 +148,17 @@ main.transform #columnSplit{display:block}
 .transform :is(#expression,#input,#substitution){border:0;background:transparent;padding-inline:6px}
 .transform h2{text-align:left;background:none;border:none;padding:4px 6px}
 .transform :is(#patternEditor,#sampleEditor,#templateRow,#preview){border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--field)}
-#sampleEditor{position:relative;flex:1;min-height:0}
+#sampleEditor{position:relative;flex:1;min-height:0;background:var(--field)}
 #sample,#matchLayer{position:absolute;inset:0;height:100%;padding:10px;font:15px/1.35 Consolas,Menlo,monospace;tab-size:8;font-variant-ligatures:none}
 #matchLayer{pointer-events:none;overflow:hidden;overflow-wrap:break-word;color:transparent}
-#matchLayer mark{background:rgba(64,153,247,.28);color:transparent}
-#matchLayer mark:nth-child(even){background:rgba(53,193,156,.28)}
-.transform #sample{background:transparent}
+#matchLayer mark{background:rgba(64,153,247,.28);color:transparent;border-radius:2px}
+#matchLayer mark:nth-child(even){background:rgba(64,153,247,.42)}
+#matchLayer .capture1{background:rgba(55,198,127,.38)}
+#matchLayer .capture2{background:rgba(255,177,53,.42)}
+#matchLayer .capture3{background:rgba(192,125,245,.38)}
+#matchLayer .capture0{background:rgba(245,112,154,.36)}
+#matchLayer .boundary::before{content:"";position:absolute;width:2px;height:1.2em;background:var(--focus)}
+#sample{background:transparent}
 #substitution h2,#templateRow,#resultTools,#templateTools{display:flex;align-items:center}
 #substitution h2{justify-content:space-between}
 #substitution label,#position{font-size:12px;font-weight:400}
