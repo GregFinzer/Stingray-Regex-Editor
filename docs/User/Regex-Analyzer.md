@@ -1,6 +1,6 @@
 # Regex Analyzer
 
-Inspect a token and select its source text. The tree is a syntax guide. The active engine checks validity when you run a test.
+Hover over a token or group to highlight its source. Select a token to edit it. The active engine checks validity as you type. Errors appear in red when their location is known.
 
 ## Regex Analyzer Fields
 

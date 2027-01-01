@@ -46,10 +46,10 @@ def buttons(parent,items):
 
 
 tools={
-'Run Match':'Press F5 to find all non-overlapping matches. Select a result to highlight its position in Sample Text.',
+'Run Match':'Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.',
 'Partial Match':'Select part of the pattern and press Ctrl+P to test only that fragment.',
 'Exclude Match':'Select part of the pattern and press Ctrl+U to test the rest without changing the editor.',
-'Replace':'Apply the replacement from Design Mode. The output pane shows a preview and leaves Sample Text unchanged.',
+'Replace':'Apply the replacement from Design Mode. The output pane shows a preview and leaves Input Text unchanged.',
 'Validate':'Test each line independently. A match anywhere on a line counts. Use anchors to require a complete line.',
 'Split':'Separate the sample at each match. Captured separators are included on separate lines.',
 'Design Mode':'Press Ctrl+D to build a pattern or edit the replacement.',
@@ -71,8 +71,8 @@ menus={
 'Validation Example':'Load the date rules and choose Validate to compare lines.',
 'Split Example':'Load delimited text and choose Split to inspect captured delimiters.',
 'Parse Nested HTML':'Load the .NET example for balanced nested tags.',
-'Read Input Data':'Replace Sample Text with a UTF-8 file of up to 10,485,760 characters.',
-'Save Input Data':'Save Sample Text to a UTF-8 text file.',
+'Read Input Data':'Replace Input Text with a UTF-8 file of up to 10,485,760 characters.',
+'Save Input Data':'Save Input Text to a UTF-8 text file.',
 'Exit':'Save the session and theme, then close the window. Ctrl+Q also exits.'},
 'Edit':{'Undo':'Undo the last supported edit in the focused editor.','Redo':'Restore an undone edit.',
 'Cut':'Move selected text to the clipboard.','Copy':'Copy the selection without removing it.',
@@ -109,18 +109,18 @@ def workspace(page):
     (ROOT/'Themes.md').write_text(text)
     Path('docs/Images/Dark-Mode.png').write_bytes((IMAGES/'Dark.png').read_bytes())
     page.select_option('#theme','Blue')
-    tabs={'Test Mode':'Return to Sample Text and Search Results.','Design Mode':tools['Design Mode'],
+    tabs={'Test Mode':'Return to Input Text and Match Results.','Design Mode':tools['Design Mode'],
           'Expression Library':menus['Library']['Expression Library'],**dict(list(tools.items())[:6])}
-    guide(page,'Main Page','Test a regular expression against sample text. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.',[
+    guide(page,'Main Page','Matches update as you type or paste in Regular Expression or Input Text. Hover over a pattern token for an explanation. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.',[
       ('Language','#language','Required. Defaults to .NET (C#). Changing language changes the parser and available flags. See [Languages](Languages.md).'),
       ('Theme','#theme','Required. Choose Blue, Dark or Silver. The setting is saved on exit.'),
       ('Regular Expression','#pattern','Required to run a test. Enter up to 65,536 characters without language delimiters.'),
-      ('Sample Text','#sample','Optional. Enter up to 10,485,760 characters. An empty sample can still match an anchor.'),
+      ('Input Text','#sample','Optional. Enter up to 10,485,760 characters. An empty sample can still match an anchor.'),
       *flags(page,'flags')],buttons('#tabs',tabs)+[
       ('Match','#results summary','Expand the result to see captured groups and highlight the matched text.')])
     guide(page,'Toolbar','Use these shortcuts from any workspace. Hover over an icon to see its command.',[],
         buttons('#toolbar',{k:(menus['File']|menus['Library']|tools|menus['Help'])[k] for k in page.locator('#toolbar button').evaluate_all('bs=>bs.map(b=>b.title)')}))
-    guide(page,'Regex Analyzer','Inspect a token and select its source text. The tree is a syntax guide. The active engine checks validity when you run a test.',[
+    guide(page,'Regex Analyzer','Hover over a token or group to highlight its source. Select a token to edit it. The active engine checks validity as you type. Errors appear in red when their location is known.',[
       ('Show Whitespace','#spaces','Optional. Include whitespace in the tree.')],
       buttons('#analysisBar',{'Collapse':'Close all groups.','Expand':'Show the contents of all groups.',
       'Edit':'Change the selected token. Right-clicking it also opens Edit Token.','Delete':'Remove the selected token from the pattern.'}))

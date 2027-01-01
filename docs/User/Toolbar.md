@@ -24,7 +24,7 @@ Write JSON to the current project file. Choose a location on the first save.
 
 ### Run Match
 
-Press F5 to find all non-overlapping matches. Select a result to highlight its position in Sample Text.
+Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.
 
 ![Run Match](Images/Toolbar-Run-Match.png)
 
@@ -42,7 +42,7 @@ Select part of the pattern and press Ctrl+U to test the rest without changing th
 
 ### Replace
 
-Apply the replacement from Design Mode. The output pane shows a preview and leaves Sample Text unchanged.
+Apply the replacement from Design Mode. The output pane shows a preview and leaves Input Text unchanged.
 
 ![Replace](Images/Toolbar-Replace.png)
 

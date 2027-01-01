@@ -1,6 +1,6 @@
 # Main Page
 
-Test a regular expression against sample text. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.
+Matches update as you type or paste in Regular Expression or Input Text. Hover over a pattern token for an explanation. The default project finds four dates. Expand a match to see groups and select a group to highlight it. Offsets count UTF-16 units and exclude the end position.
 
 ## Main Page Fields
 
@@ -22,11 +22,11 @@ Required to run a test. Enter up to 65,536 characters without language delimiter
 
 ![Regular Expression](Images/Main-Page-Regular-Expression.png)
 
-### Sample Text
+### Input Text
 
 Optional. Enter up to 10,485,760 characters. An empty sample can still match an anchor.
 
-![Sample Text](Images/Main-Page-Sample-Text.png)
+![Input Text](Images/Main-Page-Input-Text.png)
 
 ### Compiled
 
@@ -86,7 +86,7 @@ Optional. Use invariant culture.
 
 ### Test Mode
 
-Return to Sample Text and Search Results.
+Return to Input Text and Match Results.
 
 ![Test Mode](Images/Main-Page-Test-Mode.png)
 
@@ -104,7 +104,7 @@ Show saved patterns and recent expressions.
 
 ### Run Match
 
-Press F5 to find all non-overlapping matches. Select a result to highlight its position in Sample Text.
+Press F5 to find all non-overlapping matches. Select a result to highlight its position in Input Text.
 
 ![Run Match](Images/Main-Page-Run-Match.png)
 
@@ -122,7 +122,7 @@ Select part of the pattern and press Ctrl+U to test the rest without changing th
 
 ### Replace
 
-Apply the replacement from Design Mode. The output pane shows a preview and leaves Sample Text unchanged.
+Apply the replacement from Design Mode. The output pane shows a preview and leaves Input Text unchanged.
 
 ![Replace](Images/Main-Page-Replace.png)
 

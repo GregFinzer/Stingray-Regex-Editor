@@ -17,13 +17,17 @@
 <div id="tabs"></div>
 <main id="workspace" class="test">
  <section id="expression"><h2>Regular Expression</h2>
+ <div id="patternEditor">
+ <div id="syntax" aria-hidden="true"></div>
  <textarea id="pattern" maxlength="65536" aria-label="Regular Expression" placeholder="Enter a regular expression"></textarea>
+ </div>
+ <div id="tokenTip" role="tooltip" hidden></div>
  <div id="flags"></div></section>
  <section id="analysis"><h2>Regex Analyzer</h2>
  <div class="bar" id="analysisBar"><label><input type="checkbox" id="spaces">Show Whitespace</label></div>
  <div class="scroll" id="tree"></div></section>
- <section id="input"><h2>Sample Text</h2><textarea id="sample" aria-label="Sample Text" maxlength="10485760"></textarea></section>
- <section id="search"><h2>Search Results</h2><div id="results" class="scroll"></div><textarea readonly id="output" aria-label="Output"></textarea></section>
+ <section id="input"><h2>Input Text</h2><textarea id="sample" aria-label="Input Text" maxlength="10485760"></textarea></section>
+ <section id="search"><h2>Match Results</h2><div id="results" class="scroll"></div><textarea readonly id="output" aria-label="Output"></textarea></section>
  <div id="columnSplit" class="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Left pane width"></div>
  <div id="rowSplit" class="splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Top pane height"></div>
  <section id="substitution"><h2>Replacement String</h2><textarea id="replacement" maxlength="65536" aria-label="Replacement String"></textarea></section>

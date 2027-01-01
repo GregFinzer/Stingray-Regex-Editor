@@ -60,13 +60,13 @@ Load the .NET example for balanced nested tags.
 
 ### Read Input Data
 
-Replace Sample Text with a UTF-8 file of up to 10,485,760 characters.
+Replace Input Text with a UTF-8 file of up to 10,485,760 characters.
 
 ![Read Input Data](Images/File-Menu-Read-Input-Data.png)
 
 ### Save Input Data
 
-Save Sample Text to a UTF-8 text file.
+Save Input Text to a UTF-8 text file.
 
 ![Save Input Data](Images/File-Menu-Save-Input-Data.png)
 
