@@ -93,9 +93,9 @@ function convertRegex(source,language){
       if(!basic)return q;
       if(q==="+")return "\\{1,\\}";
       if(q==="?")return "\\{0,1\\}";
-      return q.replace(/[{}]/g,"\\$&");
+      return q.replace(/[\\{}]/g,"\\$&");
     }
-    if(t.kind==="literal"&&fromBasic)return s.replace(/[(){}+?|]/g,"\\$&");
+    if(t.kind==="literal"&&fromBasic)return s.replace(/[\\(){}+?|]/g,"\\$&");
     if(basic&&s==="|")fail("POSIX BRE has no portable alternation.");
     if(basic&&/^\\[(){}+?|]$/.test(s))return s[1];
     if(t.kind==="set"||t.kind==="member"){

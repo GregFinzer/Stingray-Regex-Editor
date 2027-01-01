@@ -397,7 +397,7 @@ function setupBuilder(){
     code("oct","ASCII Octal \\101","101",/[^0-7]/g);
     code("x","ASCII Hex \\x41","41",/[^0-9a-f]/gi);
     code("u","Unicode \\u0041","0041",/[^0-9a-f]/gi);
-    code("c","Control Char \\cA","A",/[^A-_a-z]/g);
+    code("c","Control Char \\cA","A",/[^A-Za-z]/g);
     const meta=element("select",type.add(box,"meta","Metacharacter"));
     meta.setAttribute("aria-label","Metacharacter");
     const labels=["Period","Dollar Sign","Caret","Left Curly Bracket","Right Curly Bracket",
