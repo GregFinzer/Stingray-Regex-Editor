@@ -49,3 +49,6 @@ grep -q 'Evaluate JavaScript' "$logs"/*.log
 grep -q 'Main window closed' "$logs"/*.log
 wait "$pid"
 trap - EXIT
+
+# Run the native window test alone so it owns the GTK event loop.
+"$3" --ignored --exact tests::quick_reference_lifecycle --test-threads=1

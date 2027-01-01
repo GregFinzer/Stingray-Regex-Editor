@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([binary], env=env, check=True)
     subprocess.run(["python3","scripts/check-engines.py",app],env=env,check=True)
     subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 1440x1000x24",
-                    "dbus-run-session", "--", "bash", "scripts/smoke.sh", tmp, app],
+                    "dbus-run-session", "--", "bash", "scripts/smoke.sh", tmp, app, binary],
                    env=env, check=True, timeout=65)
     subprocess.run([tools / "llvm-profdata", "merge", "-sparse", *root.glob("*.profraw"),
                     "-o", profile], check=True)

@@ -7,6 +7,8 @@ mod failure;
 #[cfg(target_os = "linux")]
 mod linux_identity;
 mod storage;
+#[cfg(all(test, any(windows, target_os = "linux")))]
+mod tests;
 use desktop::{Desktop, Message, Outcome};
 use diagnostics::{Diagnostics, ReportContext};
 use failure::Failure;

@@ -455,15 +455,20 @@ fn save_content(path: &std::path::Path, kind: &str, text: &str) -> io::Result<()
 }
 
 fn file_dialog(kind: &str) -> rfd::FileDialog {
+    let (filter, ext, name) = file_defaults(kind);
+    rfd::FileDialog::new()
+        .add_filter(filter, &[ext])
+        .set_file_name(format!("{name}.{ext}"))
+}
+
+fn file_defaults(kind: &str) -> (&str, &str, &str) {
     if let Some(ext) = match kind {
         "Markdown" => Some("md"),
         "PNG" => Some("png"),
         "PDF" => Some("pdf"),
         _ => None,
     } {
-        return rfd::FileDialog::new()
-            .add_filter(kind, &[ext])
-            .set_file_name(format!("Railroad Diagram.{ext}"));
+        return (kind, ext, "Railroad Diagram");
     }
     let ext = if matches!(kind, "CSV" | "TSV" | "XML") {
         kind
@@ -472,9 +477,7 @@ fn file_dialog(kind: &str) -> rfd::FileDialog {
     } else {
         "json"
     };
-    rfd::FileDialog::new()
-        .add_filter(ext, &[ext])
-        .set_file_name(format!("{kind}.{ext}"))
+    (ext, ext, kind)
 }
 
 #[cfg(test)]

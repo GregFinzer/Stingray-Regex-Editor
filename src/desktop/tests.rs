@@ -111,6 +111,11 @@ fn clipboard_reports_and_targets() {
         app.handle(Open(target));
     }
     app.platform.fail = true;
+    app.handle(Paste);
+    assert_eq!(
+        app.platform.messages.last().unwrap()["status"],
+        "No clipboard text available."
+    );
     app.platform.report = Some(dir.path().into());
     app.handle(SaveReport("".into()));
     app.handle(Copy("".into()));
@@ -140,9 +145,30 @@ fn evaluation_and_error_handling() {
     assert!(!app.busy);
     app.handle(Message::TestErrorDialog);
     assert!(app.platform.messages.last().unwrap()["report"].is_string());
-    for kind in ["CSV", "Sample", "Project"] {
+}
+
+#[test]
+fn file_dialog_defaults_match_export_formats() {
+    for (kind, ext) in [("Markdown", "md"), ("PNG", "png"), ("PDF", "pdf")] {
+        assert_eq!(file_defaults(kind), (kind, ext, "Railroad Diagram"));
+    }
+    for (kind, ext) in [("CSV", "CSV"), ("Sample", "txt"), ("Project", "json")] {
+        assert_eq!(file_defaults(kind), (ext, ext, kind));
         let _dialog = file_dialog(kind);
     }
+}
+
+#[test]
+fn unavailable_storage_reports_library_save_failure() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = desktop(dir.path());
+    app.settings_path = None;
+    app.handle(Message::StoreLibrary("[]".into()));
+    assert_eq!(
+        app.platform.messages.last().unwrap()["operation"],
+        "Saving library"
+    );
+    assert_eq!(app.handle(Message::Dismiss), Outcome::Continue);
 }
 
 #[test]
@@ -190,6 +216,11 @@ fn save_reuses_only_an_accepted_project_path() {
     app.handle(Message::Save("Project As".into(), "first".into()));
     app.handle(Message::NewProject);
     assert!(app.project_path.is_none());
+    app.platform.report = None;
+    app.save("Project", "cancelled");
+    let path = dir.path().join("report.md");
+    assert_eq!(fs::read_to_string(&path).unwrap(), "first");
+    app.platform.report = Some(path);
     app.read("Project");
     assert!(app.project_path.is_none());
     app.handle(Message::AcceptProject);
