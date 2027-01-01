@@ -124,6 +124,42 @@ def test_live(page):
     page.evaluate("execute('Sample Project')")
     finish(page)
 
+def test_visualizer(page):
+    assert page.is_visible('#tabs [title="Test Mode"] svg')
+    page.click('#tabs [title="Debugger"] + [title="Visualizer"]')
+    assert page.locator("main > section:visible").evaluate_all("els=>els.map(e=>e.id)")==["expression","visualPanel"]
+    assert not page.is_visible("#flags")
+    page.fill("#pattern",r"(?<pet>cat|dog)+[A-Z]?ab{2,4}")
+    page.evaluate("pattern.setSelectionRange(1,3)")
+    for label,source in [("(?<pet>","(?<pet>cat|dog)"),("dog","dog"),("+","+"),
+                         ("[A-Z]","[A-Z]"),("a","a"),("b","b"),("{2,4}","{2,4}")]:
+        page.locator("#diagram").get_by_text(label,exact=True).hover()
+        assert page.evaluate("String([...CSS.highlights.get('rail')][0])")==source
+        assert page.evaluate("[pattern.selectionStart,pattern.selectionEnd]")==[1,3]
+    page.hover("#pattern")
+    assert not page.evaluate("CSS.highlights.has('rail')")
+    def hover_source(text,occurrence=0):
+        box=page.locator("#syntax").get_by_text(text,exact=True).nth(occurrence).bounding_box()
+        page.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+        return page.locator("#diagram .hot").evaluate_all(
+            "els=>els.map(e=>pattern.value.slice(e.dataset.start,e.dataset.end))")
+    for text,source in [("dog","dog"),(")", "(?<pet>cat|dog)"),("|","|"),("+","+"),
+                        ("Z","[A-Z]"),("a","a"),("b","b"),("{2,4}","{2,4}")]:
+        assert hover_source(text)==[source],text
+        assert page.evaluate("[pattern.selectionStart,pattern.selectionEnd]")==[1,3]
+    page.fill("#pattern",r"\d-\d")
+    assert hover_source(r"\d",1)==[r"\d"]
+    assert page.locator("#diagram .hot").get_attribute("data-start")=="3"
+    page.hover("#pattern")
+    assert not page.locator("#diagram .hot").count()
+    page.fill("#pattern","(")
+    assert not page.is_visible("#diagram svg")
+    page.fill("#pattern","abc")
+    assert page.is_visible("#diagram svg")
+    page.click('#tabs [title="Test Mode"]')
+    assert page.input_value("#pattern")=="abc" and page.is_visible("#tree button")
+    page.close()
+
 def test_railroad(page):
     button = page.locator('#toolbar button[title="Railroad Diagram"]')
     page.fill("#pattern","")
@@ -433,6 +469,7 @@ def test_debugger(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"))
+        test_visualizer(open_view(browser))
         test_debugger(open_view(browser))
         test_converter(open_view(browser))
         test_input_highlights(open_view(browser))

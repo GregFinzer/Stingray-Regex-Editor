@@ -5,7 +5,7 @@ const vm=new EditorViewModel();
 const pattern=byId("pattern"), sample=byId("sample"), output=byId("output");
 const statusLine=byId("status");
 const actions=["Run Match","Partial Match","Exclude Match","Replace","Validate","Split"];
-const modes={"Test Mode":"test","Design Mode":"design",Substitution:"substitution",Extraction:"extraction",Debugger:"debugger","Expression Library":"library"};
+const modes={"Test Mode":"test","Design Mode":"design",Substitution:"substitution",Extraction:"extraction",Debugger:"debugger",Visualizer:"visualizer","Expression Library":"library"};
 const projects=["Sample Project","Tutorial","Validation Example","Split Example","Parse Nested HTML"];
 const menus={
  File:["New Project","Open Project","Save Project","Save Project As",...projects,"Read Input Data","Save Input Data","Exit"],
@@ -16,6 +16,8 @@ const menus={
  Help:["About","Help","View Log Files"]
 };
 const icons={
+ "Test Mode":"M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 14h10",
+ Visualizer:"M2 12h5m10 0h5M7 9h10v6H7zM4 12Q4 4 9 4h6q5 0 5 8",
  "Regex Converter":"M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4",
  "Railroad Diagram":"M2 12h20M5 12q2 0 2-4t3-4h4q3 0 3 4t2 4M5 12q2 0 2 4t3 4h4q3 0 3-4t2-4",
  "New Project":"M5 2h9l5 5v15H5z M14 2v6h5 M9 15h6m-3-3v6",
@@ -71,7 +73,8 @@ function initializeMenus(){
   }
   for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Railroad Diagram","Timing Test","Reference","Help"])
     button(byId("toolbar"),name,execute,true);
-  for(const name of [...Object.keys(modes),...actions])button(byId("tabs"),name,execute);
+  for(const name of Object.keys(modes))button(byId("tabs"),name,execute).className="modeTab";
+  for(const name of actions)button(byId("tabs"),name,execute);
   document.addEventListener("click",e=>{
     const b=e.target.closest("button,summary");
     if(b)log(b.closest(".scroll")?"Select result or token":b.title||b.id||b.textContent);
@@ -100,12 +103,20 @@ function mode(name,refresh=true){
   const previous=templateField;
   templateField=name==="substitution"?byId("replacement"):name==="extraction"?byId("extraction"):null;
   const workspace=byId("workspace");
+  const wasVisualizer=workspace.classList.contains("visualizer");
   workspace.className=name;
   debuggerView.reset();
   workspace.classList.toggle("transform",!!templateField);
   (name==="design"?byId("workspace"):byId("expression")).append(byId("flags"));
-  const i=Object.values(modes).indexOf(name);
-  [...byId("tabs").children].forEach((b,j)=>b.classList.toggle("active",i===j));
+  for(const b of byId("tabs").querySelectorAll(".modeTab")){
+    const selected=modes[b.title]===name;
+    b.classList.toggle("active",selected);
+    b.setAttribute("aria-pressed",selected);
+    if(selected)b.scrollIntoView({inline:"nearest",block:"nearest"});
+  }
+  clearRailHighlight();
+  if(name==="visualizer")focused=pattern;
+  if(name==="visualizer"||wasVisualizer)renderTree();
   if(name==="library")refreshLists();
   if(templateField){
     const title=name==="extraction"?"Extraction":"Substitution";
@@ -355,6 +366,7 @@ function inferNames(source){
 const syntax=byId("syntax"),tip=byId("tokenTip");
 let token=null,hovered=null,patternError="";
 function hideHover(){
+  hovered?.railNode?.classList.remove("hot");
   hovered?.classList.remove("hovered");
   hovered=null;tip.hidden=true;
 }
@@ -362,6 +374,10 @@ function showRegion(t){
   hideHover();
   hovered=t.region;
   hovered.classList.add("hovered");
+  if(hovered.railNode){
+    hovered.railNode.classList.add("hot");
+    hovered.railNode.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
 }
 function alignSyntax(){
   hideHover();
@@ -400,9 +416,11 @@ function renderTree(){
   const source=pattern.value;
   const tokens=analyze(source,true,byId("language").value,checked("flags"));
   markErrors(tokens,patternError,source);
+  const railNodes=byId("workspace").classList.contains("visualizer")?drawVisualizer(tokens):null;
+  const syntaxTokens=railNodes?railSyntaxTokens(tokens,railNodes):tokens;
   const layer=document.createDocumentFragment();
   let container=layer,depth=0;
-  for(const [index,t] of tokens.entries()){
+  for(const [index,t] of syntaxTokens.entries()){
     t.index=index;
     if(t.until&&!t.error&&depth<64){
       container=element("span",container);container.until=t.until;depth++;
@@ -410,10 +428,12 @@ function renderTree(){
     const span=paint(container,t);
     span.token=t;
     t.region=!t.error&&(t.until||t.from!==undefined)&&container!==layer?container:span;
+    if(railNodes&&!t.ignored&&t.kind!=="comment")t.region.railNode=railNodes[t.start];
     if(container.until===t.end){container=container.parentNode;depth--;}
   }
   if(source.endsWith("\n"))layer.append("\n");
   syntax.replaceChildren(layer);alignSyntax();
+  if(railNodes)return;
   let current=root,count=0;
   const errors=tokens.filter(t=>t.error);
   const spaces=byId("spaces").checked;

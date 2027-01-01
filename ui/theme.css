@@ -109,7 +109,7 @@ button svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:var(--h
 #tabs button[title="Run Match"]{margin-left:auto;background:var(--generate);border-color:var(--primary);font-weight:bold}
 #tabs button[title="Run Match"] svg{stroke:#138853;fill:#1fa663}
 @media(max-width:1260px){#tabs button{padding-inline:3px;font-size:12px}}
-@media(max-width:1120px){#tabs button svg{display:none}}
+
 main{min-height:0;margin:5px;display:grid;gap:5px;grid-template-columns:49% minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}
 main.test{position:relative;grid-template-columns:var(--columnSplit,49%) minmax(0,1fr);grid-template-rows:var(--rowSplit,42%) minmax(0,1fr)}
 main:not(.test) .splitter{display:none}
@@ -309,7 +309,14 @@ dialog ul{color:var(--error)}
 #railImage.actual{max-width:none;max-height:none}
 
 #tabs{overflow-x:auto}
-@media(max-width:1200px){#tabs button svg{display:none}}
+#tabs{padding-block:0;box-shadow:inset 0 -1px var(--border)}
+#tabs .modeTab{align-self:end;height:35px;border:1px solid var(--edge);border-radius:8px 8px 0 0;background:var(--button)}
+#tabs .modeTab.active{background:var(--window);color:var(--heading);border-color:var(--border);
+  border-bottom-color:var(--window);box-shadow:inset 0 3px var(--lock);font-weight:600;height:39px}
+@media(max-width:1420px){#tabs button:not(.modeTab) svg{display:none}}
+@media(max-width:1260px){#tabs .modeTab svg{width:16px;margin-right:3px}}
+@media(max-width:1160px){#tabs button:not(.modeTab){font-size:0;padding:5px}#tabs button:not(.modeTab) svg{display:block;margin:0}}
+@media(max-width:920px){body{grid-template-rows:30px 48px auto minmax(0,1fr) auto}#tabs{padding-top:2px}}
 main:not(.debugger) #debugPanel,.debugger #analysis{display:none}
 main.debugger{grid-template-columns:42% minmax(0,1fr)}
 main.debugger #input{display:flex;grid-area:2/1}
@@ -337,3 +344,20 @@ main.debugger #input{display:flex;grid-area:2/1}
 #debugPanel [data-kind=Fail] strong{color:var(--error)}
 #debugPanel [data-kind=Backtrack] strong{color:var(--heading)}
 #debugPanel small{padding:6px 10px;font-size:12px}
+
+main:not(.visualizer) #visualPanel,.visualizer :is(#analysis,#flags,#offerConversion){display:none}
+main.visualizer{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(90px,20%,180px) minmax(0,1fr)}
+#diagram{flex:1;overflow:auto;display:flex;background:var(--field);color:var(--heading)}
+#diagram>*{margin:auto;flex:none}
+#diagram svg{font:14px monospace;fill:var(--ink)}
+#diagram path{fill:none;stroke:var(--lock);stroke-width:2}
+#diagram rect{fill:var(--status);stroke:var(--border);stroke-width:1.5}
+#diagram .literal{fill:var(--panel)}
+#diagram .frame{fill:transparent;stroke-dasharray:5 3}
+#diagram .caption{font:bold 12px "Segoe UI",sans-serif;fill:var(--heading)}
+#diagram .repeat{fill:var(--field);stroke:var(--primary)}
+#diagram [data-start]{cursor:crosshair}
+#diagram .hot>rect{fill:var(--hover);stroke:var(--focus);stroke-width:2}
+#diagram .hot>path{stroke:var(--focus);stroke-width:3}
+#syntax::highlight(rail){background:#ffda66;color:#142f50}
+#syntax .railMark{position:absolute;background:#ffbe2180;pointer-events:none}

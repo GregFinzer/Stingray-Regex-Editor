@@ -1,11 +1,12 @@
 // Build a sequence of alternatives, keeping a quantified group as one unit.
-function railTree({pattern,language,flags}){
+function railTree({pattern,language,flags},tokens=analyze(pattern,true,language,flags)){
   const root={branches:[[]]},stack=[root];
   let until=0;
-  for(const t of analyze(pattern,true,language,flags)){
+  for(const t of tokens){
     if(t.start<until||t.ignored||t.kind==="comment")continue;
     const group=stack.at(-1),sequence=group.branches.at(-1);
     if(t.description==="Alternative"){
+      (group.forks??=[]).push(t);
       group.branches.push([]);
     }else if(t.close&&stack.length>1){
       stack.pop();
@@ -15,18 +16,19 @@ function railTree({pattern,language,flags}){
       if(atom.literal&&[...atom.text].length>1){
         const text=[...atom.text].pop();
         atom.text=atom.text.slice(0,-text.length);
-        sequence.push({text});
+        atom.end-=text.length;
+        sequence.push({text,start:atom.end,end:atom.end+text.length,literal:true});
       }
       sequence.at(-1).repeat=t;
     }else if(t.until&&(t.kind==="set"||/^\(\?<?[!=]/.test(t.text))){
       // Assertions are zero-width tests, not paths that consume their contents.
-      sequence.push({text:pattern.slice(t.start,t.until)});
+      sequence.push({text:pattern.slice(t.start,t.until),start:t.start,end:t.until,kind:t.kind});
       until=t.until;
     }else if(t.open&&t.until){
-      const child={branches:[[]],prefix:t.text};
+      const child={branches:[[]],prefix:t.text,start:t.start,end:t.until};
       sequence.push(child);
       stack.push(child);
-    }else sequence.push({text:t.text,literal:t.kind==="literal"});
+    }else sequence.push({text:t.text,start:t.start,end:t.end,kind:t.kind,literal:t.kind==="literal"});
   }
   return root;
 }
@@ -36,6 +38,14 @@ function railLabel(text){
   if(/^ +$/.test(text))return "␣".repeat(text.length);
   return text.replace(/\n/g,"\\n").replace(/\r/g,"\\r").replace(/\t/g,"\\t")
     .replace(/["#&<>\x60%]/gu,c=>"#"+c.codePointAt(0)+";");
+}
+
+function railBounds(repeat){
+  const q=repeat.text.replaceAll("\\","");
+  const bounds=q.match(/^\{(\d+)(?:,(\d*))?\}/);
+  const min=bounds?Number(bounds[1]):q[0]==="+"?1:0;
+  const max=bounds?Number(bounds[2]===""?Infinity:bounds[2]??min):q[0]==="?"?1:Infinity;
+  return {min,max};
 }
 
 function railMermaid(request){
@@ -69,10 +79,7 @@ function railMermaid(request){
           edge(item,end);
         }
         if(atom.repeat){
-          const q=atom.repeat.text.replaceAll("\\","");
-          const bounds=q.match(/^\{(\d+)(?:,(\d*))?\}/);
-          const min=bounds?Number(bounds[1]):q[0]==="+"?1:0;
-          const max=bounds?Number(bounds[2]===""?Infinity:bounds[2]??min):q[0]==="?"?1:Infinity;
+          const {min,max}=railBounds(atom.repeat);
           if(!min)edge(begin,end,"skip");
           if(max>1)edge(end,begin,atom.repeat.description);
         }
@@ -165,4 +172,165 @@ function railPDF(data,width,height){
   pdf+="xref\n0 6\n0000000000 65535 f \n";
   for(const offset of offsets)pdf+=String(offset).padStart(10,"0")+" 00000 n \n";
   return btoa(pdf+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+}
+
+function clearRailHighlight(){
+  byId("diagram").querySelectorAll(".hot").forEach(node=>node.classList.remove("hot"));
+  CSS.highlights?.delete("rail");
+  syntax.querySelectorAll(".railMark").forEach(mark=>mark.remove());
+}
+
+// Match analyzer offsets in the syntax layer without changing textarea selection.
+function highlightRail(node){
+  clearRailHighlight();
+  if(!node)return;
+  node.classList.add("hot");
+  const start=Number(node.dataset.start),end=Number(node.dataset.end);
+  const walker=document.createTreeWalker(syntax,NodeFilter.SHOW_TEXT);
+  const range=new Range();
+  let offset=0;
+  for(let text=walker.nextNode();text;text=walker.nextNode()){
+    const next=offset+text.length;
+    if(start>=offset&&start<next)range.setStart(text,start-offset);
+    if(end<=next){
+      range.setEnd(text,end-offset);
+      break;
+    }
+    offset=next;
+  }
+  if(CSS.highlights)CSS.highlights.set("rail",new Highlight(range));
+  const box=range.getBoundingClientRect(),view=pattern.getBoundingClientRect();
+  if(!CSS.highlights){
+    for(const rect of range.getClientRects()){
+      const mark=element("span",syntax);
+      mark.className="railMark";
+      Object.assign(mark.style,{left:rect.left-view.left+syntax.scrollLeft+"px",
+        top:rect.top-view.top+syntax.scrollTop+"px",width:rect.width+"px",height:rect.height+"px"});
+    }
+  }
+  if(box.top<view.top||box.bottom>view.bottom)pattern.scrollTop+=box.top-view.top-10;
+  if(box.left<view.left||box.right>view.right)pattern.scrollLeft+=box.left-view.left-10;
+}
+
+function drawVisualizer(tokens){
+  const panel=byId("diagram");
+  const nodes=new Array(pattern.value.length);
+  clearRailHighlight();
+  panel.replaceChildren();
+  const problem=tokens.find(t=>t.error||t.issue);
+  if(problem)element("span",panel,problem.error||problem.issue);
+  if(problem||!tokens.length)return nodes;
+  const tree=railTree({pattern:pattern.value},tokens);
+  const measure=document.createElement("canvas").getContext("2d");
+  measure.font="14px monospace";
+  function svg(parent,tag,attrs={},text){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+    if(text!==undefined)el.textContent=text;
+    parent.append(el);
+    return el;
+  }
+  function region(parent,{start,end}){
+    const node=svg(parent,"g",{"data-start":start,"data-end":end});
+    // Inner atoms overwrite their parent group at the same source offsets.
+    nodes.fill(node,start,end);
+    return node;
+  }
+  const track=(parent,d)=>svg(parent,"path",{d});
+  const label=(parent,x,y,text,style="")=>svg(parent,"text",{x,y:y+5,"text-anchor":"middle",class:style},text);
+  const rect=(parent,x,y,width,height,style)=>svg(parent,"rect",{x,y,width,height,rx:7,class:style});
+
+  // Each box has ports halfway up its left and right edges.
+  function sequence(items,depth){
+    const boxes=items.map(item=>atom(item,depth));
+    const w=boxes.reduce((sum,b)=>sum+b.w+18,18);
+    const h=boxes.reduce((height,b)=>Math.max(height,b.h),32);
+    return {w,h,draw(parent,x,y){
+      track(parent,`M${x} ${y}h18`);
+      x+=18;
+      for(const box of boxes){
+        box.draw(parent,x,y);
+        x+=box.w;
+        track(parent,`M${x} ${y}h18`);
+        x+=18;
+      }
+    }};
+  }
+  function branches(group,depth){
+    const rows=group.branches.map(items=>sequence(items,depth));
+    if(rows.length===1)return rows[0];
+    const w=rows.reduce((width,row)=>Math.max(width,row.w),0)+48;
+    const h=rows.reduce((height,row)=>height+row.h+14,-14);
+    return {w,h,draw(parent,x,y){
+      let top=y-h/2;
+      const forks=group.forks.map(t=>region(parent,t));
+      rows.forEach((row,i)=>{
+        const cy=top+row.h/2,dx=(w-row.w)/2;
+        const fork=forks[Math.max(0,i-1)];
+        track(fork,`M${x} ${y} C${x+18} ${y} ${x+6} ${cy} ${x+24} ${cy} H${x+dx}
+          M${x+w} ${y} C${x+w-18} ${y} ${x+w-6} ${cy} ${x+w-24} ${cy} H${x+w-dx}`);
+        row.draw(parent,x+dx,cy);
+        top+=row.h+14;
+      });
+    }};
+  }
+  function atom(item,depth){
+    const nested=item.branches&&depth<48;
+    const raw=item.branches?pattern.value.slice(item.start,item.end):item.text;
+    const text=nested?(item.prefix==="("?"Capture":item.prefix==="(?:"?"Group":item.prefix):
+      raw.replaceAll(" ","␣").replaceAll("\n","\\n").replaceAll("\t","\\t");
+    const inner=nested?branches(item,depth+1):null;
+    const w=Math.max(inner?.w||0,Math.ceil(measure.measureText(text).width)+24);
+    const h=inner?inner.h+48:34;
+    const box={w,h,draw(parent,x,y){
+      const g=region(parent,item);
+      rect(g,x,y-h/2,w,h,inner?"frame":item.literal?"literal":item.kind);
+      if(inner){
+        label(g,x+w/2,y-h/2+11,text,"caption");
+        const gap=(w-inner.w)/2;
+        track(g,`M${x} ${y}h${gap} M${x+w} ${y}h-${gap}`);
+        inner.draw(g,x+gap,y);
+      }else label(g,x+w/2,y,text);
+    }};
+    if(!item.repeat)return box;
+    const q=item.repeat,{min,max}=railBounds(q);
+    const width=Math.max(w+48,Math.ceil(measure.measureText(q.text).width)+84);
+    return {w:width,h:h+64,draw(parent,x,y){
+      const g=region(parent,q),right=x+width,mid=x+width/2,gap=(width-w)/2;
+      svg(g,"title",{},q.description);
+      if(max)track(g,`M${x} ${y}h${gap} M${right} ${y}h-${gap}`);
+      function loop(dy){
+        track(g,`M${x} ${y}q12 0 12 ${dy/2}t12 ${dy/2}H${right-24}q12 0 12 ${-dy/2}t12 ${-dy/2}`);
+      }
+      const rise=h/2+17;
+      if(!min)loop(-rise);
+      if(max>1){
+        loop(rise);
+        track(g,`M${x+31} ${y+rise-4}l-6 4 6 4`);
+      }
+      const cy=y+(max>1?rise:-rise),badge=measure.measureText(q.text).width+12;
+      rect(g,mid-badge/2,cy-11,badge,22,"repeat");
+      label(g,mid,cy,q.text);
+      box.draw(parent,x+gap,y);
+    }};
+  }
+  const layout=branches(tree,0),width=layout.w+80,height=layout.h+48,y=height/2;
+  const drawing=svg(panel,"svg",{width,height,role:"img","aria-label":"Railroad diagram"});
+  layout.draw(drawing,40,y);
+  track(drawing,`M22 ${y}h18 M${width-40} ${y}h18`);
+  for(const cx of [22,width-22])svg(drawing,"circle",{cx,cy:y,r:5});
+  drawing.onmouseover=e=>highlightRail(e.target.closest("[data-start]"));
+  drawing.onmouseleave=clearRailHighlight;
+  return nodes;
+}
+
+// Give a quantified final character its own hover target in the syntax layer.
+function railSyntaxTokens(tokens,nodes){
+  return tokens.flatMap(t=>{
+    const split=Number(nodes[t.start]?.dataset.end);
+    if(t.kind!=="literal"||!(split<t.end))return t;
+    const offset=split-t.start;
+    return [{...t,end:split,text:t.text.slice(0,offset)},
+            {...t,start:split,text:t.text.slice(offset)}];
+  });
 }
