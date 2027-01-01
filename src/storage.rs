@@ -78,10 +78,10 @@ impl Preferences {
 ///
 /// # Errors
 /// Returns the underlying I/O error if writing or replacing the file fails.
-pub(crate) fn write_file(path: &Path, text: &str) -> io::Result<()> {
+pub(crate) fn write_file(path: &Path, data: &[u8]) -> io::Result<()> {
     use std::io::Write;
     let mut temp = NamedTempFile::new_in(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
-    temp.write_all(text.as_bytes())?;
+    temp.write_all(data)?;
     temp.as_file().sync_all()?;
     temp.persist(path)?;
     Ok(())

@@ -1,12 +1,18 @@
 # Expression Library
 
-Organize project patterns and reuse up to 30 recent expressions.
+The editor saves changes automatically in `library.json` beside `settings.json`. All projects share this library. Expand Recent Expressions to reuse up to 30 recent patterns.
 
 ## Expression Library Fields
 
+### Filter
+
+Type part of a name or description. The first matching entry opens automatically. Clear the filter to see all entries.
+
+![Filter](Images/Expression-Library-Filter.png)
+
 ### Library
 
-Select a saved pattern to edit or load. Double-click to use it.
+Names stay in alphabetical order. Select a name to preview its pattern and examples on the right. Double-click to use it.
 
 ![Library](Images/Expression-Library-Library.png)
 
@@ -41,18 +47,6 @@ Change the selected entry.
 Remove the selected entry.
 
 ![Delete](Images/Expression-Library-Delete.png)
-
-### Up
-
-Move the entry up one position.
-
-![Up](Images/Expression-Library-Up.png)
-
-### Down
-
-Move the entry down one position.
-
-![Down](Images/Expression-Library-Down.png)
 
 ### Recent Select
 

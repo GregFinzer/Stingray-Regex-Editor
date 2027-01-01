@@ -7,6 +7,7 @@ use crate::{
 };
 #[cfg(not(target_os = "linux"))]
 use arboard::Clipboard;
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fs, io, path::PathBuf, thread};
@@ -20,6 +21,7 @@ use wry::WebView;
 #[serde(tag = "action", content = "data")]
 pub(crate) enum Message {
     Ready,
+    Reference,
     NewProject,
     AcceptProject,
     Theme(AppTheme),
@@ -28,7 +30,9 @@ pub(crate) enum Message {
     Read(String),
     Save(String, String),
     Session(String),
+    StoreLibrary(String),
     Copy(String),
+    Paste,
     TestErrorDialog,
     Open(Target),
     SaveReport(String),
@@ -49,10 +53,45 @@ pub(crate) enum Target {
     Latest,
 }
 
+pub(crate) fn set_theme(window: &Window, name: AppTheme) {
+    let theme = if name == AppTheme::Dark {
+        WindowTheme::Dark
+    } else {
+        WindowTheme::Light
+    };
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::prelude::*;
+        use tao::platform::unix::WindowExtUnix;
+
+        let context = window.gtk_window().style_context();
+        if theme == WindowTheme::Dark {
+            context.add_class("stingray-dark");
+        } else {
+            context.remove_class("stingray-dark");
+        }
+    }
+    window.set_theme(Some(theme));
+}
+
+#[derive(Debug, PartialEq)]
+pub(crate) enum Outcome {
+    Continue,
+    Exit,
+    Reference(AppTheme),
+    ThemeChanged(AppTheme),
+}
+
+impl Outcome {
+    fn exit_if(close: bool) -> Self {
+        if close { Self::Exit } else { Self::Continue }
+    }
+}
+
 pub(crate) trait Platform {
     fn send(&mut self, data: Value) -> bool;
-    fn set_theme(&mut self, theme: WindowTheme);
     fn copy(&mut self, text: &str) -> bool;
+    fn clipboard_text(&mut self) -> Option<String>;
     fn report_path(&self) -> Option<PathBuf>;
     fn choose_path(&self, kind: &str, save: bool) -> Option<PathBuf> {
         if save {
@@ -80,22 +119,6 @@ impl Platform for Native {
             .is_ok()
     }
 
-    fn set_theme(&mut self, theme: WindowTheme) {
-        #[cfg(target_os = "linux")]
-        {
-            use gtk::prelude::*;
-            use tao::platform::unix::WindowExtUnix;
-
-            let context = self.window.gtk_window().style_context();
-            if theme == WindowTheme::Dark {
-                context.add_class("stingray-dark");
-            } else {
-                context.remove_class("stingray-dark");
-            }
-        }
-        self.window.set_theme(Some(theme));
-    }
-
     fn copy(&mut self, text: &str) -> bool {
         #[cfg(target_os = "linux")]
         {
@@ -114,6 +137,22 @@ impl Platform for Native {
             self.clipboard
                 .as_mut()
                 .is_some_and(|clipboard| clipboard.set_text(text).is_ok())
+        }
+    }
+
+    fn clipboard_text(&mut self) -> Option<String> {
+        #[cfg(target_os = "linux")]
+        {
+            gtk::Clipboard::default(&gtk::gdk::Display::default()?)?
+                .wait_for_text()
+                .map(|text| text.to_string())
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            if self.clipboard.is_none() {
+                self.clipboard = Clipboard::new().ok();
+            }
+            self.clipboard.as_mut()?.get_text().ok()
         }
     }
 
@@ -169,7 +208,7 @@ impl<P: Platform> Desktop<P> {
         }
     }
 
-    fn failure(&mut self, operation: &'static str, error: Failure) {
+    pub fn failure(&mut self, operation: &'static str, error: Failure) {
         let report = self
             .log
             .report(operation, &error, ReportContext::Desktop(&self.preferences));
@@ -194,7 +233,19 @@ impl<P: Platform> Desktop<P> {
             .path()
             .ok()
             .and_then(|path| fs::read_to_string(path.with_file_name("session.json")).ok());
-        self.send(json!({"session":session}));
+        let library = self
+            .path()
+            .and_then(|path| fs::read_to_string(path.with_file_name("library.json")));
+        match library {
+            Ok(data) => self.send(json!({"session":session,"library":data})),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                self.send(json!({"session":session,"library":null}));
+            }
+            Err(e) => {
+                self.send(json!({"session":session}));
+                self.failure("Loading library", Failure::new(e.kind().to_string()));
+            }
+        }
         self.send(json!({"preferences":self.preferences,"version":env!("CARGO_PKG_VERSION")}));
         if let Some(error) = error {
             self.send(json!({"status":"Could not load saved settings. Using defaults."}));
@@ -211,12 +262,23 @@ impl<P: Platform> Desktop<P> {
         false
     }
 
+    fn store_library(&mut self, data: &str) {
+        let save = || -> io::Result<()> {
+            let path = self.path()?.with_file_name("library.json");
+            fs::create_dir_all(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
+            storage::write_file(&path, data.as_bytes())
+        };
+        if let Err(error) = save() {
+            self.failure("Saving library", Failure::new(error.kind().to_string()));
+        }
+    }
+
     fn save_session(&mut self, session: String) -> bool {
         self.log.record("Saving preferences");
         let save = || -> io::Result<()> {
             let path = self.path()?;
             self.preferences.save(path)?;
-            storage::write_file(&path.with_file_name("session.json"), &session)
+            storage::write_file(&path.with_file_name("session.json"), session.as_bytes())
         };
         if let Err(error) = save() {
             self.closing = true;
@@ -227,20 +289,22 @@ impl<P: Platform> Desktop<P> {
         true
     }
 
-    pub fn handle(&mut self, message: Message) -> bool {
+    pub fn handle(&mut self, message: Message) -> Outcome {
         use Message::*;
         let update_theme = matches!(message, Ready | Theme(_));
         match message {
             Ready => self.ready(),
+            Reference => return Outcome::Reference(self.preferences.theme),
             NewProject => self.project_path = None,
             AcceptProject => self.project_path = self.candidate.take(),
-            Exit => return self.close(),
-            Dismiss => return self.closing,
+            Exit => return Outcome::exit_if(self.close()),
+            Dismiss => return Outcome::exit_if(self.closing),
             Theme(theme) => {
                 self.log.record("Theme changed");
                 self.preferences.theme = theme;
             }
-            Session(data) => return self.save_session(data),
+            StoreLibrary(data) => self.store_library(&data),
+            Session(data) => return Outcome::exit_if(self.save_session(data)),
             Log(label) => self.log.record(
                 &label
                     .chars()
@@ -253,6 +317,10 @@ impl<P: Platform> Desktop<P> {
             Read(kind) => self.read(&kind),
             Save(kind, text) => self.save(&kind, &text),
             Copy(text) => self.copy(&text, false),
+            Paste => match self.platform.clipboard_text() {
+                Some(text) => self.send(json!({"paste": text})),
+                None => self.send(json!({"status": "No clipboard text available."})),
+            },
             CopyReport(text) => self.copy(&text, true),
             SaveReport(report) => self.save_report(&report),
             TestErrorDialog => {
@@ -264,14 +332,10 @@ impl<P: Platform> Desktop<P> {
             Open(target) => self.open(target),
         }
         if update_theme {
-            let theme = if self.preferences.theme == AppTheme::Dark {
-                WindowTheme::Dark
-            } else {
-                WindowTheme::Light
-            };
-            self.platform.set_theme(theme);
+            Outcome::ThemeChanged(self.preferences.theme)
+        } else {
+            Outcome::Continue
         }
-        false
     }
 
     fn run(&mut self, request: Request) {
@@ -318,7 +382,7 @@ impl<P: Platform> Desktop<P> {
         let Some(path) = current.or_else(|| self.platform.choose_path(kind, true)) else {
             return;
         };
-        if let Err(e) = storage::write_file(&path, text) {
+        if let Err(e) = save_content(&path, kind, text) {
             self.failure("Saving file", Failure::new(e.kind().to_string()));
             return;
         }
@@ -379,7 +443,33 @@ fn test_error() -> Failure {
     catch_failure("This is a test", || panic!("This is a test")).unwrap_err()
 }
 
+fn save_content(path: &std::path::Path, kind: &str, text: &str) -> io::Result<()> {
+    if matches!(kind, "PNG" | "PDF") {
+        let data = STANDARD
+            .decode(text)
+            .map_err(|_| io::ErrorKind::InvalidData)?;
+        storage::write_file(path, &data)
+    } else {
+        storage::write_file(path, text.as_bytes())
+    }
+}
+
 fn file_dialog(kind: &str) -> rfd::FileDialog {
+    let (filter, ext, name) = file_defaults(kind);
+    rfd::FileDialog::new()
+        .add_filter(filter, &[ext])
+        .set_file_name(format!("{name}.{ext}"))
+}
+
+fn file_defaults(kind: &str) -> (&str, &str, &str) {
+    if let Some(ext) = match kind {
+        "Markdown" => Some("md"),
+        "PNG" => Some("png"),
+        "PDF" => Some("pdf"),
+        _ => None,
+    } {
+        return (kind, ext, "Railroad Diagram");
+    }
     let ext = if matches!(kind, "CSV" | "TSV" | "XML") {
         kind
     } else if matches!(kind, "Sample" | "Results" | "Code") {
@@ -387,9 +477,7 @@ fn file_dialog(kind: &str) -> rfd::FileDialog {
     } else {
         "json"
     };
-    rfd::FileDialog::new()
-        .add_filter(ext, &[ext])
-        .set_file_name(format!("{kind}.{ext}"))
+    (ext, ext, kind)
 }
 
 #[cfg(test)]

@@ -45,7 +45,10 @@ for i in {1..40}; do
  sleep .1
 done
 test -f "$1/config/StingrayRegexEditor/session.json"
-grep -q 'Evaluate DotNet' "$logs"/*.log
+grep -q 'Evaluate JavaScript' "$logs"/*.log
 grep -q 'Main window closed' "$logs"/*.log
 wait "$pid"
 trap - EXIT
+
+# Run the native window test alone so it owns the GTK event loop.
+"$3" --ignored --exact tests::quick_reference_lifecycle --test-threads=1

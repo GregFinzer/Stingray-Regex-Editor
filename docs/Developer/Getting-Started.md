@@ -47,7 +47,13 @@ cargo test --workspace --locked
 cargo run --locked
 ```
 
-On Linux run `python3 scripts/coverage.py` for Rust line coverage across unit tests, engine processes and a native session. Install Playwright in a Python virtual environment and set CHROME to the Chrome executable for `python3 scripts/check_ui.py`. The browser tests use simulated window messages and the debug evaluator. Run `python3 scripts/user_guide.py` with Google Chrome installed to regenerate screenshots.
+On Linux run `python3 scripts/coverage.py` for Rust line coverage across unit tests, engine processes and a native session. Install Playwright in a Python virtual environment and set CHROME to the Chrome executable for `python3 scripts/check_ui.py`. The browser tests use simulated window messages and the debug evaluator. Run `node scripts/check_converter.js` for converter checks.
+
+### Regenerate the user guide
+
+Build the debug executable first. From the repository root, run `python3 scripts/user_guide.py` with Playwright and Chrome. Set `CHROME` to the browser executable and `EVAL_EXE` to override the default debug binary. Ensure Python is on PATH for the conversion example. On Windows use UTF-8 mode (`PYTHONUTF8=1`).
+
+The generator rewrites the control guides, theme images and tutorial screenshots. Edit generated descriptions in `scripts/user_guide.py`. Edit the two tutorials, Languages and the quick reference text directly in `docs/User`. Review the generated images and build the site before publishing.
 
 ## Packaging
 

@@ -19,6 +19,15 @@ The POSIX modes use standard grammars. GNU extensions can differ. A legacy or PO
 
 ## Replacement and output
 
-The editor uses a shared replacement syntax. Use `$&` for the whole match, `$1` or `\1` for the first group, `$` followed by a name in braces for a named group, and `$$` for a dollar sign. Use `\n` for a line break. Split includes captured delimiters. Check the output before copying a pattern into application code. Native language replacement and split APIs can differ.
+[Substitution](Substitution.md) preserves the text outside matches. [Extraction](Extraction.md) concatenates just the expanded templates. Use `\n` for a line break and `\t` for a tab. **Global (g)** controls whether both tabs process every match or only the first.
 
-The tree shows the first 1,000 matches. Output supports up to 10,000 matches or validation lines per request. The analyzer shows up to 1,500 tokens. Evaluation stops after five seconds. .NET also limits individual matches to one second. Reduce the sample or simplify the pattern if you reach these limits.
+| Stingray preview | Whole match | First group | Named group |
+| --- | --- | --- | --- |
+| Python | `\g<0>` | `\g<1>` | `\g<id>` |
+| JavaScript | `$&` | `$1` | Use the group number |
+| .NET, Golang, Rust, PCRE2 | `$&` | `$1` | `${id}` |
+| Java, PCRE Legacy, POSIX ERE and BRE | `$&` | `$1` | Use the group number |
+
+These are editor templates. The native replacement API in an application can differ. Python leaves dollar references literal. The JavaScript, Java and legacy PCRE adapters supply numbered ranges without group names. See the [Language Difference Tutorial](Language-Difference-Tutorial.md) for a worked conversion.
+
+The tree shows the first 1,000 matches. Output supports up to 10,000 matches per request. The analyzer shows up to 1,500 tokens. Evaluation stops after five seconds. .NET also limits individual matches to one second. Reduce the sample or simplify the pattern if you reach these limits.

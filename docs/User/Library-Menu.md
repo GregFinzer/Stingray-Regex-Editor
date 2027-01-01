@@ -12,7 +12,7 @@ Show saved patterns and recent expressions.
 
 ### Add Expression
 
-Save the current pattern under a description.
+Name the current pattern and add a description and examples.
 
 ![Add Expression](Images/Library-Menu-Add-Expression.png)
 
@@ -42,6 +42,6 @@ Save the list as JSON.
 
 ### Restore Library
 
-Replace the list with the sample library. Export your custom entries first.
+Replace the list with the 500 built-in expressions. Export your custom entries first.
 
 ![Restore Library](Images/Library-Menu-Restore-Library.png)

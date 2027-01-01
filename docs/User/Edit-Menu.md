@@ -30,7 +30,7 @@ Copy the selection without removing it.
 
 ### Paste
 
-Insert clipboard text. Use the keyboard shortcut if the system WebView blocks menu paste.
+Insert clipboard text at the cursor or replace the selection.
 
 ![Paste](Images/Edit-Menu-Paste.png)
 

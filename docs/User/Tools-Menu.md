@@ -4,53 +4,23 @@ Choose **Tools** on the menu bar. Press Escape to close the menu.
 
 ## Tools Menu Actions
 
-### Run Match
+### Regex Converter
 
-Press F5 to find all non-overlapping matches. Select a result to highlight its position in Sample Text.
+Open the [Regex Converter](Regex-Converter.md) with Alt+Shift+C to translate the current pattern, flags and templates. Select the target language, review warnings and compare matches before choosing Load into editor.
 
-![Run Match](Images/Tools-Menu-Run-Match.png)
-
-### Partial Match
-
-Select part of the pattern and press Ctrl+P to test only that fragment.
-
-![Partial Match](Images/Tools-Menu-Partial-Match.png)
-
-### Exclude Match
-
-Select part of the pattern and press Ctrl+U to test the rest without changing the editor.
-
-![Exclude Match](Images/Tools-Menu-Exclude-Match.png)
-
-### Replace
-
-Apply the replacement from Design Mode. The output pane shows a preview and leaves Sample Text unchanged.
-
-![Replace](Images/Tools-Menu-Replace.png)
-
-### Validate
-
-Test each line independently. A match anywhere on a line counts. Use anchors to require a complete line.
-
-![Validate](Images/Tools-Menu-Validate.png)
-
-### Split
-
-Separate the sample at each match. Captured separators are included on separate lines.
-
-![Split](Images/Tools-Menu-Split.png)
-
-### Design Mode
-
-Press Ctrl+D to build a pattern or edit the replacement.
-
-![Design Mode](Images/Tools-Menu-Design-Mode.png)
+![Regex Converter](Images/Tools-Menu-Regex-Converter.png)
 
 ### View Code
 
 Show a starter snippet for the selected language.
 
 ![View Code](Images/Tools-Menu-View-Code.png)
+
+### Railroad Diagram
+
+Open the [Railroad Diagram](Railroad-Diagram.md) to export Markdown, PNG or PDF.
+
+![Railroad Diagram](Images/Tools-Menu-Railroad-Diagram.png)
 
 ### Copy Results
 

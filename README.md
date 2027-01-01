@@ -4,7 +4,7 @@
 
 <img src="docs/Images/Logo.png" width="108" align="left" alt="Blue stingray carrying a red R">
 
-Build and test regular expressions in ten languages. Inspect captures, compare replacement and split results, and keep patterns and sample text together in local JSON projects.
+Build and test regular expressions in ten languages. Inspect highlighted captures, trace failed matches and compare engines. Preview substitutions and extractions, then save the pattern, input and templates in a local JSON project.
 
 <br clear="left">
 
@@ -14,7 +14,12 @@ Build and test regular expressions in ten languages. Inspect captures, compare r
 
 ## Top Features
 
-- [Match, replace, split and validate lines](docs/User/Main-Page.md)
+- [Test expressions with live highlighting and resizable panes](docs/User/Main-Page.md)
+- [Preview substitutions](docs/User/Substitution.md) and [extract captures](docs/User/Extraction.md)
+- [Replay failed matches](docs/User/Debugger.md)
+- [Explore a pattern visually](docs/User/Visualizer.md) and [export railroad diagrams](docs/User/Railroad-Diagram.md)
+- [Convert expressions and compare results](docs/User/Regex-Converter.md)
+- [Look up syntax and assertions](docs/User/Regular-Expression-Quick-Reference.md)
 - [Choose from ten regex languages](docs/User/Languages.md)
 - [Inspect and edit pattern tokens](docs/User/Regex-Analyzer.md)
 - [Build expressions and substitutions](docs/User/Design-Mode.md)
@@ -23,6 +28,11 @@ Build and test regular expressions in ten languages. Inspect captures, compare r
 - [Compare evaluation times](docs/User/Timing-Test.md)
 - [Generate starter code](docs/User/View-Code.md)
 - [Choose Blue, Dark or Silver](docs/User/Themes.md)
+
+## Tutorials
+
+- [Regular Expression Tutorial](docs/User/Regular-Expression-Tutorial.md)
+- [Language Difference Tutorial](docs/User/Language-Difference-Tutorial.md)
 
 **[Full Documentation](https://gregfinzer.github.io/Stingray-Regex-Editor/)**
 
@@ -92,7 +102,9 @@ Choose **Help → View Log Files**. Each regex-YYYYMMDD.log records operations i
 
 ## Settings Files
 
-On exit the editor saves the theme in settings.json. The neighboring session.json contains the project, including sample text, recent expressions and display settings in plain text. Avoid sensitive samples on shared machines.
+The editor saves the shared Expression Library in `library.json` beside `settings.json` whenever you change it. On first use, it imports a customized library from the previous session. Opening a project or example leaves the shared library unchanged.
+
+On exit the editor saves the theme in settings.json. The neighboring session.json contains the project, including input text, both templates, recent expressions and display settings such as pane sizes in plain text. Avoid sensitive samples on shared machines.
 
 ~~~json
 {"theme":"Blue"}
@@ -110,5 +122,6 @@ On exit the editor saves the theme in settings.json. The neighboring session.jso
 - [Environment Setup](docs/Developer/Environment-Setup.md)
 - [Getting Started](docs/Developer/Getting-Started.md)
 - [GitHub Actions Workflows](docs/Developer/GitHub-Actions-Workflows.md)
+- [Manual Packaging](docs/Developer/Manual-Packaging.md)
 - [License](https://github.com/GregFinzer/Stingray-Regex-Editor/blob/main/LICENSE)
 - **[Full Documentation](https://gregfinzer.github.io/Stingray-Regex-Editor/)**

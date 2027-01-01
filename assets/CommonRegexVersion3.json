@@ -1,0 +1,4502 @@
+[
+  {
+    "name": "Email Address",
+    "description": "Checks a common email address with a dotted domain.",
+    "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+    "exampleMatches": "a@example.com\ndev+tag@sub.example.org",
+    "exampleNonMatches": "a@example\na b@example.net",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP or HTTPS URL",
+    "description": "Finds an HTTP or HTTPS URL with a dotted host.",
+    "pattern": "https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)",
+    "exampleMatches": "https://example.org/a\nhttp://www.example.com?q=1",
+    "exampleNonMatches": "ftp://example.com\nhttps://localhost",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Phone Number",
+    "description": "Allows a US phone number with optional +1 and common separators.",
+    "pattern": "^(\\+1)?[-.\\s]?\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}$",
+    "exampleMatches": "6145550123\n(614) 555-0132",
+    "exampleNonMatches": "5550123\n61455501234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Credit Card Number",
+    "description": "Checks selected Visa, Mastercard and Amex prefixes and lengths only.",
+    "pattern": "^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})$",
+    "exampleMatches": "4111111111111111\n378282246310005",
+    "exampleNonMatches": "6111111111111111\n411111111111",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Strong Password",
+    "description": "Requires 8 or more characters with uppercase, lowercase, a digit and a symbol from @$!%*?&.",
+    "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",
+    "exampleMatches": "MyP@ssw0rd!\nBlue7$ky",
+    "exampleNonMatches": "password123\nSHORT1!",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Date",
+    "description": "Checks YYYY-MM-DD with month 01\u201312 and day 01\u201331, without calendar validation.",
+    "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "exampleMatches": "2024-02-29\n1999-12-31",
+    "exampleNonMatches": "2024-13-01\n2025-01-32",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Address",
+    "description": "Checks four decimal octets from 0 to 255, allowing leading zeros.",
+    "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$",
+    "exampleMatches": "192.168.1.1\n0.0.0.0",
+    "exampleNonMatches": "256.0.0.1\n127.0.1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Hex Color",
+    "description": "Checks three or six hexadecimal digits with an optional hash.",
+    "pattern": "^#?([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$",
+    "exampleMatches": "#abc\n00ffAA",
+    "exampleNonMatches": "#abcd\n#12345G",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UUID or GUID",
+    "description": "Checks a hyphenated UUID with version 1\u20135 and standard variant bits.",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+    "exampleMatches": "550e8400-e29b-41d4-a716-446655440000\n123e4567-e89b-12d3-a456-426614174000",
+    "exampleNonMatches": "550e8400-e29b-01d4-a716-446655440000\n550e8400-e29b-41d4-4716-446655440000",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "User Name",
+    "description": "Allows 3\u201316 ASCII letters, digits or underscores.",
+    "pattern": "^[a-zA-Z0-9_]{3,16}$",
+    "exampleMatches": "dev_7\nAlice123",
+    "exampleNonMatches": "ab\ndev-user",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Domain Name",
+    "description": "Checks dotted host labels with a final alphabetic label of at least two letters.",
+    "pattern": "^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$",
+    "exampleMatches": "example.org\na-b.example.com",
+    "exampleNonMatches": "-test.org\nlocalhost",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "File Extension",
+    "description": "Captures a final alphanumeric extension after a dot.",
+    "pattern": "\\.([a-zA-Z0-9]+)$",
+    "exampleMatches": "notes.txt\nfile.tar.gz",
+    "exampleNonMatches": "README\nfile.",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON String Pair",
+    "description": "Finds a simple quoted key and string value without handling escaped quotes.",
+    "pattern": "\"([^\"]+)\"\\s*:\\s*\"([^\"]*)\"",
+    "exampleMatches": "\"name\":\"Sam\"\n\"id\": \"7\"",
+    "exampleNonMatches": "\"id\":7\nname:\"Sam\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "MIME Content Type",
+    "description": "Checks a lowercase media type and subtype with optional parameters.",
+    "pattern": "^([a-z]+)\\/([a-z0-9.+-]+)(?:;\\s*(.+))?$",
+    "exampleMatches": "text/plain\napplication/json; charset=utf-8",
+    "exampleNonMatches": "text\ntext/",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Tag Pair",
+    "description": "Finds a simple paired lowercase HTML element on one line.",
+    "pattern": "<([a-z][a-z0-9]*)\\b[^>]*>(.*?)<\\/\\1>",
+    "exampleMatches": "<p>Hi</p>\n<b id=\"x\">A</b>",
+    "exampleNonMatches": "<p>Hi</b>\n<br/>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US ZIP Code",
+    "description": "Checks a five-digit ZIP code with an optional four-digit suffix.",
+    "pattern": "^\\d{5}(?:-\\d{4})?$",
+    "exampleMatches": "43228\n12345-6789",
+    "exampleNonMatches": "1234\n12345-678",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "International Phone Number",
+    "description": "Checks a plus sign and 2\u201315 digits starting with a nonzero country code digit.",
+    "pattern": "^\\+[1-9]\\d{1,14}$",
+    "exampleMatches": "+14155550123\n+442079460123",
+    "exampleNonMatches": "+01234\n123456",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Phone Extension",
+    "description": "Finds a trailing extension after x, ext or ext. with up to six digits.",
+    "pattern": "(?:[xX]|[Ee][Xx][Tt]\\.?)\\s*(\\d{1,6})$",
+    "exampleMatches": "555-0100 x23\next. 104",
+    "exampleNonMatches": "ext abc\nx1234567",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Canadian Postal Code",
+    "description": "Checks uppercase Canadian postal codes with an optional space.",
+    "pattern": "^[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPRSTVWXYZ] ?\\d[ABCEGHJ-NPRSTVWXYZ]\\d$",
+    "exampleMatches": "K1A 0B1\nM5V3L9",
+    "exampleNonMatches": "D1A 0B1\nK1A ABC",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UK Postcode",
+    "description": "Checks common uppercase UK outward and inward postcode formats.",
+    "pattern": "^(?:GIR ?0AA|[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[ABD-HJLNP-UW-Z]{2})$",
+    "exampleMatches": "SW1A 1AA\nM1 1AE",
+    "exampleNonMatches": "ABC1 1AA\nM1 123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Dutch Postal Code",
+    "description": "Checks a Dutch four-digit postcode followed by two uppercase letters.",
+    "pattern": "^[1-9]\\d{3} ?[A-Z]{2}$",
+    "exampleMatches": "1012 AB\n2511AA",
+    "exampleNonMatches": "0123 AB\n1234 A",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Japanese Postal Code",
+    "description": "Checks a Japanese postal code with a required hyphen.",
+    "pattern": "^\\d{3}-\\d{4}$",
+    "exampleMatches": "100-0001\n530-1234",
+    "exampleNonMatches": "1000001\n12-3456",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US State Code",
+    "description": "Accepts the uppercase abbreviations of the 50 US states and DC.",
+    "pattern": "^(?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)$",
+    "exampleMatches": "OH\nCA",
+    "exampleNonMatches": "XX\nOhio",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Social Security Number",
+    "description": "Checks hyphenated SSN syntax and excludes reserved groups.",
+    "pattern": "^(?!000|666|9\\d\\d)\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}$",
+    "exampleMatches": "123-45-6789\n234-56-7890",
+    "exampleNonMatches": "000-12-1234\n123-00-4567",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Employer ID",
+    "description": "Checks the two-digit and seven-digit groups of an EIN.",
+    "pattern": "^\\d{2}-\\d{7}$",
+    "exampleMatches": "12-3456789\n98-7654321",
+    "exampleNonMatches": "123-456789\n12-345678",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "International Bank Account Number (IBAN)",
+    "description": "Checks the general IBAN structure with 15\u201334 characters, without a checksum.",
+    "pattern": "^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$",
+    "exampleMatches": "GB82WEST12345698765432\nDE89370400440532013000",
+    "exampleNonMatches": "GBXXWEST12345698765432\nDE1234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SWIFT Code (BIC)",
+    "description": "Checks an eight- or eleven-character bank identifier code.",
+    "pattern": "^[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?$",
+    "exampleMatches": "DEUTDEFF\nBOFAUS3NXXX",
+    "exampleNonMatches": "DEUTDEF\n1234US3N",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Vehicle Identification Number (VIN)",
+    "description": "Checks 17 uppercase VIN characters excluding I, O and Q.",
+    "pattern": "^[A-HJ-NPR-Z0-9]{17}$",
+    "exampleMatches": "1HGCM82633A004352\nJH4KA8260MC000000",
+    "exampleNonMatches": "1HGCM82633A00435I\n1HGCM82633A00435",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Book Identifier (ISBN)",
+    "description": "Checks compact ISBN-10 or ISBN-13 structure without a checksum.",
+    "pattern": "^(?:\\d{9}[\\dX]|97[89]\\d{10})$",
+    "exampleMatches": "0306406152\n9780306406157",
+    "exampleNonMatches": "123456789\n1234567890123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Serial Publication Identifier (ISSN)",
+    "description": "Checks two ISSN groups with a possible final X.",
+    "pattern": "^\\d{4}-\\d{3}[\\dX]$",
+    "exampleMatches": "0378-5955\n2434-561X",
+    "exampleNonMatches": "03785955\n1234-56X7",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Digital Object Identifier (DOI)",
+    "description": "Checks a DOI prefix and a nonempty suffix without whitespace.",
+    "pattern": "^10\\.\\d{4,9}/\\S+$",
+    "exampleMatches": "10.1000/xyz\n10.12345/a.b",
+    "exampleNonMatches": "10.123/x\n10.1000/",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ORCID iD",
+    "description": "Checks grouped ORCID syntax with a digit or X at the end.",
+    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$",
+    "exampleMatches": "0000-0002-1825-0097\n0000-0002-1694-233X",
+    "exampleNonMatches": "0000000218250097\n0000-0002-1825-009A",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unsigned Integer",
+    "description": "Accepts one or more decimal digits including leading zeros.",
+    "pattern": "^\\d+$",
+    "exampleMatches": "0\n007",
+    "exampleNonMatches": "3.0\n-1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Signed Integer",
+    "description": "Allows a whole number with an optional sign.",
+    "pattern": "^[+-]?\\d+$",
+    "exampleMatches": "42\n-17",
+    "exampleNonMatches": "2.1\n1e3",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Positive Integer",
+    "description": "Requires a whole number above zero without leading zeros.",
+    "pattern": "^[1-9]\\d*$",
+    "exampleMatches": "1\n902",
+    "exampleNonMatches": "0\n03",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Even Integer",
+    "description": "Checks the last digit for even parity.",
+    "pattern": "^[+-]?\\d*[02468]$",
+    "exampleMatches": "42\n0",
+    "exampleNonMatches": "13\n2.0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Decimal Number",
+    "description": "Accepts signed or unsigned decimal fractions with a required point.",
+    "pattern": "^[+-]?\\d*\\.\\d+$",
+    "exampleMatches": "0.25\n.5",
+    "exampleNonMatches": "2\n1.",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Scientific Notation",
+    "description": "Requires a numeric mantissa and a signed or unsigned decimal exponent.",
+    "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)[Ee][+-]?\\d+$",
+    "exampleMatches": "6.02e23\n1E-9",
+    "exampleNonMatches": "1e\ne10",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Number",
+    "description": "Checks JSON numeric syntax including its leading-zero rule.",
+    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+    "exampleMatches": "0.2\n12e+3",
+    "exampleNonMatches": "01\n.3",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Grouped Number",
+    "description": "Requires comma-separated thousands with an optional decimal fraction.",
+    "pattern": "^[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?$",
+    "exampleMatches": "1,000\n12,345,678.90",
+    "exampleNonMatches": "1234\n12,34",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Dollar Amount",
+    "description": "Checks a dollar sign and whole dollars with optional cents and grouping.",
+    "pattern": "^\\$(?:\\d+|[1-9]\\d{0,2}(?:,\\d{3})+)(?:\\.\\d{2})?$",
+    "exampleMatches": "$3.50\n$1,200",
+    "exampleNonMatches": "$3.5\n12.00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Euro Amount",
+    "description": "Checks a decimal comma, two cents digits and a trailing euro sign.",
+    "pattern": "^\\d+,\\d{2} ?\u20ac$",
+    "exampleMatches": "12,50 \u20ac\n0,99\u20ac",
+    "exampleNonMatches": "12.50 \u20ac\n12,5\u20ac",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Percentage Value",
+    "description": "Checks a percentage between 0 and 100 inclusive.",
+    "pattern": "^(?:100(?:\\.0+)?|(?:0|[1-9]\\d?)(?:\\.\\d+)?)%$",
+    "exampleMatches": "100%\n0.25%",
+    "exampleNonMatches": "100.1%\n12",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Numeric Fraction",
+    "description": "Checks an integer fraction with a positive denominator.",
+    "pattern": "^-?\\d+/[1-9]\\d*$",
+    "exampleMatches": "1/2\n12/7",
+    "exampleNonMatches": "3/0\n1.5/2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Numeric Ratio",
+    "description": "Checks two positive integers separated by a colon.",
+    "pattern": "^[1-9]\\d*:[1-9]\\d*$",
+    "exampleMatches": "16:9\n4:3",
+    "exampleNonMatches": "0:2\n4/3",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Roman Numeral",
+    "description": "Checks canonical uppercase Roman numerals from 1 to 3999.",
+    "pattern": "^(?=.)M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$",
+    "exampleMatches": "XIV\nMCMXCIX",
+    "exampleNonMatches": "IIII\nIC",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Binary Literal",
+    "description": "Checks a binary integer with a base prefix.",
+    "pattern": "^0[bB][01]+$",
+    "exampleMatches": "0b101\n0B0",
+    "exampleNonMatches": "0b12\n101",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Octal Literal",
+    "description": "Checks a prefixed octal integer.",
+    "pattern": "^0[oO][0-7]+$",
+    "exampleMatches": "0o755\n0O17",
+    "exampleNonMatches": "0o8\n0777",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Hex Literal",
+    "description": "Checks a prefixed hexadecimal integer.",
+    "pattern": "^0[xX][\\da-fA-F]+$",
+    "exampleMatches": "0xFF\n0X1b",
+    "exampleNonMatches": "0xFG\nFF",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Ordinal Number",
+    "description": "Checks a positive English ordinal with the correct lowercase suffix.",
+    "pattern": "^(?=[1-9])(?:\\d*1[123]th|\\d*(?<!1)(?:1st|2nd|3rd|[04-9]th))$",
+    "exampleMatches": "21st\n112th",
+    "exampleNonMatches": "11st\n23th",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Latitude in Decimal Degrees",
+    "description": "Checks decimal degrees from -90 to 90.",
+    "pattern": "^[+-]?(?:90(?:\\.0+)?|[0-8]?\\d(?:\\.\\d+)?)$",
+    "exampleMatches": "39.96\n90.0",
+    "exampleNonMatches": "90.1\n100",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Longitude in Decimal Degrees",
+    "description": "Checks decimal degrees from -180 to 180.",
+    "pattern": "^[+-]?(?:180(?:\\.0+)?|(?:1[0-7]\\d|\\d{1,2})(?:\\.\\d+)?)$",
+    "exampleMatches": "120.45\n180",
+    "exampleNonMatches": "180.01\n200",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Degrees Minutes Seconds",
+    "description": "Checks a DMS coordinate format with minutes and seconds below 60.",
+    "pattern": "^\\d{1,3}\u00b0[0-5]\\d'[0-5]\\d(?:\\.\\d+)?\" ?[NSEW]$",
+    "exampleMatches": "39\u00b057'42\"N\n83\u00b000'01.5\" W",
+    "exampleNonMatches": "39\u00b060'42\"N\n39\u00b057'42\"X",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "File Size",
+    "description": "Checks a nonnegative size in bytes or common decimal and binary units.",
+    "pattern": "^\\d+(?:\\.\\d+)? ?(?:[KMGTPE]i?)?B$",
+    "exampleMatches": "12 MiB\n3.5GB",
+    "exampleNonMatches": "1 Gb\n64",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Screen Resolution",
+    "description": "Checks a positive width and height separated by x or \u00d7.",
+    "pattern": "^[1-9]\\d* ?[x\u00d7] ?[1-9]\\d*$",
+    "exampleMatches": "1920x1080\n800 \u00d7 600",
+    "exampleNonMatches": "0x600\n640:480",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Temperature in Celsius or Fahrenheit",
+    "description": "Checks decimal temperatures with a degree sign and C or F.",
+    "pattern": "^-?\\d+(?:\\.\\d+)? ?\u00b0[CF]$",
+    "exampleMatches": "72\u00b0F\n21.5 \u00b0C",
+    "exampleNonMatches": "32F\n12\u00b0K",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Date",
+    "description": "Checks M/D/YYYY month and day ranges independently.",
+    "pattern": "^(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\\d|3[01])/\\d{4}$",
+    "exampleMatches": "1/31/2026\n12/05/2000",
+    "exampleNonMatches": "13/1/2020\n1/0/2020",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "European Date",
+    "description": "Checks DD.MM.YYYY with separate month and day ranges.",
+    "pattern": "^(?:0[1-9]|[12]\\d|3[01])\\.(?:0[1-9]|1[0-2])\\.\\d{4}$",
+    "exampleMatches": "31.12.2026\n01.01.2001",
+    "exampleNonMatches": "31.13.2026\n1.1.2001",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Year and Month",
+    "description": "Checks a year and a zero-padded month.",
+    "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$",
+    "exampleMatches": "2026-12\n2000-01",
+    "exampleNonMatches": "2020-00\n2020-1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Week",
+    "description": "Checks a year and week 01\u201353 with optional weekday 1\u20137.",
+    "pattern": "^\\d{4}-W(?:0[1-9]|[1-4]\\d|5[0-3])(?:-[1-7])?$",
+    "exampleMatches": "2025-W01\n2026-W52-4",
+    "exampleNonMatches": "2026-W00\n2026-W02-8",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Ordinal Date",
+    "description": "Checks a year and day number 001\u2013366 without leap-year validation.",
+    "pattern": "^\\d{4}-(?:00[1-9]|0[1-9]\\d|[12]\\d\\d|3[0-5]\\d|36[0-6])$",
+    "exampleMatches": "2024-366\n2026-001",
+    "exampleNonMatches": "2025-000\n2025-367",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Calendar Quarter",
+    "description": "Checks a calendar quarter followed by a year.",
+    "pattern": "^Q[1-4] \\d{4}$",
+    "exampleMatches": "Q1 2026\nQ4 1999",
+    "exampleNonMatches": "Q5 2024\nQ2-24",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Leap Year",
+    "description": "Checks four-digit Gregorian leap years excluding year zero.",
+    "pattern": "^(?!0000)(?:\\d{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)$",
+    "exampleMatches": "2000\n2024",
+    "exampleNonMatches": "1900\n2023",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "24-Hour Time",
+    "description": "Checks zero-padded 24-hour time with optional seconds.",
+    "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?$",
+    "exampleMatches": "00:00\n23:59:59",
+    "exampleNonMatches": "24:00\n09:60",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "12-Hour Time",
+    "description": "Checks 12-hour time with AM or PM in either case.",
+    "pattern": "^(?:0?[1-9]|1[0-2]):[0-5]\\d ?[AaPp][Mm]$",
+    "exampleMatches": "9:30 am\n12:00PM",
+    "exampleNonMatches": "00:10 AM\n9:30",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UTC Offset",
+    "description": "Checks Z or a signed hour and minute offset up to 14 hours.",
+    "pattern": "^(?:Z|[+-](?:(?:0\\d|1[0-3]):[0-5]\\d|14:00))$",
+    "exampleMatches": "Z\n+05:30",
+    "exampleNonMatches": "+14:30\n05:00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Timestamp",
+    "description": "Checks a date and time with seconds, optional fraction and required zone. Calendar validity is separate.",
+    "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+    "exampleMatches": "2026-01-01T00:00:00Z\n2024-06-15T13:45:22.5-04:00",
+    "exampleNonMatches": "2024-06-15T24:00:00Z\n2024-06-15T12:00:00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Duration",
+    "description": "Checks ISO day and time durations using D, H, M and S units.",
+    "pattern": "^P(?=\\d|T\\d)(?:\\d+D)?(?:T(?=\\d)(?:\\d+H)?(?:\\d+M)?(?:\\d+(?:\\.\\d+)?S)?)?$",
+    "exampleMatches": "P3D\nPT1H30M",
+    "exampleNonMatches": "PT\nP1H",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Elapsed Time",
+    "description": "Checks elapsed hours, minutes and seconds, allowing more than 24 hours.",
+    "pattern": "^\\d+:[0-5]\\d:[0-5]\\d$",
+    "exampleMatches": "125:30:00\n1:02:03",
+    "exampleNonMatches": "1:60:00\n12:30",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unix Timestamp",
+    "description": "Checks modern Unix timestamp widths in seconds or milliseconds.",
+    "pattern": "^[1-9]\\d{9}(?:\\d{3})?$",
+    "exampleMatches": "1700000000\n1700000000000",
+    "exampleNonMatches": "170000000\n17000000000",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Time Zone Name",
+    "description": "Checks slash-separated time zone names such as Area/City.",
+    "pattern": "^[A-Za-z_]+(?:/[A-Za-z_][A-Za-z_0-9+-]*)+$",
+    "exampleMatches": "America/New_York\nEtc/GMT+5",
+    "exampleNonMatches": "UTC\nEurope/",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Card Expiration Date",
+    "description": "Checks MM/YY with month 01\u201312 without checking expiration.",
+    "pattern": "^(?:0[1-9]|1[0-2])/\\d{2}$",
+    "exampleMatches": "01/28\n12/30",
+    "exampleNonMatches": "13/28\n1/28",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv6 Address",
+    "description": "Checks eight hexadecimal groups or a single double-colon compression, excluding dotted tails.",
+    "pattern": "^(?:(?:[\\da-fA-F]{1,4}:){7}[\\da-fA-F]{1,4}|(?!(?:[^:]*:){9})(?:[\\da-fA-F]{1,4}(?::[\\da-fA-F]{1,4})*)?::(?:[\\da-fA-F]{1,4}(?::[\\da-fA-F]{1,4})*)?)$",
+    "exampleMatches": "2001:db8::1\n::1",
+    "exampleNonMatches": "2001::1::2\nabcd:1234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 CIDR Block",
+    "description": "Checks an IPv4 address and prefix length 0\u201332.",
+    "pattern": "^(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)/(?:[12]?\\d|3[0-2])$",
+    "exampleMatches": "10.0.0.0/8\n192.168.0.0/24",
+    "exampleNonMatches": "10.0.0.0/33\n300.0.0.0/8",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Private IPv4 Address",
+    "description": "Checks addresses in the three RFC 1918 private ranges.",
+    "pattern": "^(?=10\\.|172\\.(?:1[6-9]|2\\d|3[01])\\.|192\\.168\\.)(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$",
+    "exampleMatches": "10.5.6.7\n172.31.0.1",
+    "exampleNonMatches": "172.32.0.1\n192.169.1.1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "MAC Address",
+    "description": "Checks six hex pairs with a consistent colon or hyphen separator.",
+    "pattern": "^[\\da-fA-F]{2}([:-])(?:[\\da-fA-F]{2}\\1){4}[\\da-fA-F]{2}$",
+    "exampleMatches": "00:11:22:aa:bb:cc\nAA-BB-CC-DD-EE-FF",
+    "exampleNonMatches": "00:11-22:33:44:55\nAA:BB:CC",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Network Port",
+    "description": "Checks decimal port numbers 1\u201365535 without leading zeros.",
+    "pattern": "^(?:[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$",
+    "exampleMatches": "443\n65535",
+    "exampleNonMatches": "65536\n0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Host and Port",
+    "description": "Checks a simple hostname followed by a one- to five-digit port field.",
+    "pattern": "^[A-Za-z0-9.-]+:\\d{1,5}$",
+    "exampleMatches": "localhost:8080\ndb.example.org:5432",
+    "exampleNonMatches": "host:\nhost:http",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Scheme",
+    "description": "Captures a leading URI scheme before the colon.",
+    "pattern": "^([A-Za-z][A-Za-z0-9+.-]*):",
+    "exampleMatches": "mailto:a@example.org\ngit+ssh://host",
+    "exampleNonMatches": "2http://test\n//host",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Slug",
+    "description": "Checks lowercase words or digits joined by single hyphens.",
+    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+    "exampleMatches": "hello-world\npost-42",
+    "exampleNonMatches": "hello--world\nMy-Post",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Query Parameter",
+    "description": "Finds a query key and value after a question mark or ampersand.",
+    "pattern": "[?&]([^?&#=\\s]+)=([^&#\\s]*)",
+    "exampleMatches": "/page?id=7\na=1&sort=asc",
+    "exampleNonMatches": "?=7\n?flag",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Fragment",
+    "description": "Captures a nonempty trailing fragment after a hash.",
+    "pattern": "#([^#\\s]+)$",
+    "exampleMatches": "/docs#top\npage.html#part-2",
+    "exampleNonMatches": "/docs#\npage",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Percent-Encoded Byte",
+    "description": "Finds a percent sign followed by two hexadecimal digits.",
+    "pattern": "%[0-9A-Fa-f]{2}",
+    "exampleMatches": "a%20b\n%2F",
+    "exampleNonMatches": "%GG\n%2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Mailto Link",
+    "description": "Checks a simple mailto URI with one recipient and optional query.",
+    "pattern": "^mailto:[^@\\s?]+@[^@\\s?]+\\.[^@\\s?]+(?:\\?\\S*)?$",
+    "exampleMatches": "mailto:a@example.org\nmailto:b@test.io?subject=Hi",
+    "exampleNonMatches": "mailto:b\na@example.org",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "WebSocket URL",
+    "description": "Checks a ws or wss URL with an optional port and path.",
+    "pattern": "^wss?://[A-Za-z0-9.-]+(?::\\d+)?(?:/[^\\s#]*)?$",
+    "exampleMatches": "ws://localhost:8080\nwss://example.org/chat",
+    "exampleNonMatches": "https://example.org\nws:///chat",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "FTP URL",
+    "description": "Checks an FTP or FTPS URL with a simple host and optional path.",
+    "pattern": "^ftps?://[A-Za-z0-9.-]+(?::\\d+)?(?:/\\S*)?$",
+    "exampleMatches": "ftp://example.com/file\nftps://host:990",
+    "exampleNonMatches": "ftp:///file\nhttp://host",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Data URI",
+    "description": "Checks a base64 data URI with an explicit media type and a nonempty payload.",
+    "pattern": "^data:[\\w.+-]+/[\\w.+-]+;base64,[A-Za-z0-9+/]+={0,2}$",
+    "exampleMatches": "data:text/plain;base64,SGk=\ndata:image/png;base64,AAAA",
+    "exampleNonMatches": "data:,Hi\ndata:text/plain;base64,",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Git SSH Remote",
+    "description": "Checks an scp-style Git remote ending in .git.",
+    "pattern": "^[\\w.-]+@[\\w.-]+:[\\w./-]+\\.git$",
+    "exampleMatches": "git@github.com:org/repo.git\nuser@host:app.git",
+    "exampleNonMatches": "git@host/repo.git\nhttps://host/app.git",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Request Line",
+    "description": "Checks common HTTP methods, a target and an HTTP 1.x version.",
+    "pattern": "^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE) \\S+ HTTP/1\\.[01]$",
+    "exampleMatches": "GET / HTTP/1.1\nPOST /v1 HTTP/1.0",
+    "exampleNonMatches": "GET /\nGET / HTTP/3",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Status Code",
+    "description": "Checks three-digit HTTP status classes 1xx through 5xx.",
+    "pattern": "^[1-5]\\d{2}$",
+    "exampleMatches": "200\n404",
+    "exampleNonMatches": "600\n99",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Header",
+    "description": "Splits a common HTTP header line into a name and value.",
+    "pattern": "^([A-Za-z0-9-]+):[ \\t]*([^\\r\\n]*)$",
+    "exampleMatches": "Accept: text/html\nX-Id: 42",
+    "exampleNonMatches": "Bad Name: x\nHost example.org",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Entity Tag",
+    "description": "Checks a quoted HTTP entity tag with optional weak prefix.",
+    "pattern": "^(?:W/)?\"[!#-\\x7e]*\"$",
+    "exampleMatches": "\"abc123\"\nW/\"v1\"",
+    "exampleNonMatches": "abc123\nW/abc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Byte Range",
+    "description": "Checks a single HTTP byte range including open-ended and suffix forms.",
+    "pattern": "^bytes=(?:\\d+-\\d*|-\\d+)$",
+    "exampleMatches": "bytes=0-499\nbytes=-500",
+    "exampleNonMatches": "bytes=-\nitems=0-2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cookie Pair",
+    "description": "Checks a simple cookie name and unquoted value without spaces or semicolons.",
+    "pattern": "^[A-Za-z0-9_.-]+=[^;\\s]*$",
+    "exampleMatches": "theme=dark\nid=123",
+    "exampleNonMatches": "user name=a\nx=a;b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Base64 Encoding",
+    "description": "Checks nonempty standard Base64 groups and padding placement.",
+    "pattern": "^(?=.)(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+    "exampleMatches": "SGVsbG8=\nTQ==",
+    "exampleNonMatches": "TQ=\na_b-",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Compact JWT",
+    "description": "Checks three nonempty Base64URL-style segments without verifying token contents.",
+    "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+){2}$",
+    "exampleMatches": "eyJhbGciOiJIUzI1NiJ9.e30.YWJj\nYWJj.ZGVm.Z2hp",
+    "exampleNonMatches": "abc.def\nabc..xyz",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Language Tag",
+    "description": "Checks a common language tag with optional script and region.",
+    "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\\d{3}))?$",
+    "exampleMatches": "en-US\nzh-Hant-TW",
+    "exampleNonMatches": "en_US\nenglish",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "DNS Wildcard",
+    "description": "Checks a wildcard prefix followed by a dotted ASCII domain.",
+    "pattern": "^\\*\\.(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$",
+    "exampleMatches": "*.example.org\n*.app.example.net",
+    "exampleNonMatches": "example.org\n*example.org",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Display Name",
+    "description": "Splits a display name from a simple angle-bracketed email address.",
+    "pattern": "^([^<>]+?)\\s+<([^<>\\s@]+@[^<>\\s@]+)>$",
+    "exampleMatches": "Sam Lee <sam@example.org>\nTeam <team@test.io>",
+    "exampleNonMatches": "<a@test.io>\nSam <sam>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Plus Tag",
+    "description": "Captures the subaddress after a plus sign in an email local part.",
+    "pattern": "^[^+@\\s]+\\+([^@\\s]+)@[^@\\s]+\\.[^@\\s]+$",
+    "exampleMatches": "a+news@example.org\ndev+qa@test.io",
+    "exampleNonMatches": "dev@test.io\ndev+@test.io",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Social Handle",
+    "description": "Checks an at sign followed by 1\u201315 ASCII word characters.",
+    "pattern": "^@\\w{1,15}$",
+    "exampleMatches": "@dev_1\n@Sam",
+    "exampleNonMatches": "@a-b\nuser",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Social Media Hashtag",
+    "description": "Finds an ASCII hashtag containing at least one letter.",
+    "pattern": "(?:^|[^\\w])#(?=\\w*[A-Za-z])\\w+",
+    "exampleMatches": "Go #Team42\n#hello_world",
+    "exampleNonMatches": "#123\na#word",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "YouTube Video ID",
+    "description": "Captures an eleven-character video ID from common YouTube links.",
+    "pattern": "(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|shorts/))([\\w-]{11})(?![\\w-])",
+    "exampleMatches": "https://youtu.be/abcdefghijk\nyoutube.com/watch?v=ABC12345_-x",
+    "exampleNonMatches": "youtu.be/abc\nyoutube.com/watch?v=123456789012",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "GitHub Repository",
+    "description": "Checks a GitHub HTTPS repository URL with owner and repository segments.",
+    "pattern": "^https://github\\.com/[\\w-]+/[\\w.-]+/?$",
+    "exampleMatches": "https://github.com/org/repo\nhttps://github.com/dev/app.git",
+    "exampleNonMatches": "https://github.com/org\nhttps://gitlab.com/org/repo",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ASCII Letters",
+    "description": "Accepts only unaccented English letters.",
+    "pattern": "^[A-Za-z]+$",
+    "exampleMatches": "Hello\nABC",
+    "exampleNonMatches": "abc1\ncaf\u00e9",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Alphanumeric Text",
+    "description": "Allows ASCII letters and digits without punctuation.",
+    "pattern": "^[A-Za-z0-9]+$",
+    "exampleMatches": "A1\nabc123",
+    "exampleNonMatches": "a_b\na-b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Lowercase Word",
+    "description": "Checks a word made entirely of lowercase ASCII letters.",
+    "pattern": "^[a-z]+$",
+    "exampleMatches": "hello\nworld",
+    "exampleNonMatches": "Hello\na1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Uppercase Word",
+    "description": "Checks a word made entirely of uppercase ASCII letters.",
+    "pattern": "^[A-Z]+$",
+    "exampleMatches": "NASA\nHTTP",
+    "exampleNonMatches": "Http\nABC2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Capitalized Word",
+    "description": "Checks an initial capital followed by lowercase letters.",
+    "pattern": "^[A-Z][a-z]+$",
+    "exampleMatches": "Paris\nApril",
+    "exampleNonMatches": "PARIS\napril",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Personal Name",
+    "description": "Checks simple ASCII name parts separated by spaces, apostrophes or hyphens.",
+    "pattern": "^[A-Za-z]+(?:[ '-][A-Za-z]+)*$",
+    "exampleMatches": "Anne-Marie Smith\nO'Neil",
+    "exampleNonMatches": "John2\nA--B",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Name Initials",
+    "description": "Checks two or more uppercase initials with periods.",
+    "pattern": "^(?:[A-Z]\\. ?)+[A-Z]\\.$",
+    "exampleMatches": "J.R.R.\nA. B.",
+    "exampleNonMatches": "AB\nJ.",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Camel Case",
+    "description": "Checks a lowercase start with at least one internal uppercase letter.",
+    "pattern": "^[a-z][a-z0-9]*(?:[A-Z][A-Za-z0-9]*)+$",
+    "exampleMatches": "firstName\ngetUserId",
+    "exampleNonMatches": "FirstName\nfirst_name",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Pascal Case",
+    "description": "Checks an uppercase start and alphanumeric components.",
+    "pattern": "^[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)*$",
+    "exampleMatches": "FirstName\nOrder2",
+    "exampleNonMatches": "firstName\nFirst_Name",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Snake Case",
+    "description": "Requires two or more lowercase identifier parts joined by underscores.",
+    "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$",
+    "exampleMatches": "user_id\napi_v2_key",
+    "exampleNonMatches": "User_Id\nuser__id",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Constant Name",
+    "description": "Checks an uppercase identifier with optional digit and underscore groups.",
+    "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$",
+    "exampleMatches": "MAX_SIZE\nAPI_V2",
+    "exampleNonMatches": "max_size\nMAX__SIZE",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Repeated Word",
+    "description": "Finds adjacent repeated ASCII words with identical case.",
+    "pattern": "\\b(\\w+)\\s+\\1\\b",
+    "exampleMatches": "the the cat\nGo Go",
+    "exampleNonMatches": "The the\ngo gone",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Repeated Character",
+    "description": "Finds a run of three or more copies of one character.",
+    "pattern": "(.)\\1{2,}",
+    "exampleMatches": "bookkeeper!!!\ncoool",
+    "exampleNonMatches": "cool\nabab",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Duplicate Character",
+    "description": "Finds an ASCII word character that occurs again anywhere on the line.",
+    "pattern": "(\\w).*\\1",
+    "exampleMatches": "paper\nbanana",
+    "exampleNonMatches": "desk\n1234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Repeated Block",
+    "description": "Checks whether the whole line consists of repeated copies of a shorter block.",
+    "pattern": "^(.+?)\\1+$",
+    "exampleMatches": "abcabc\n121212",
+    "exampleNonMatches": "abcab\nhello",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Consecutive Spaces",
+    "description": "Finds runs of two or more ordinary spaces.",
+    "pattern": " {2,}",
+    "exampleMatches": "a  b\none   two",
+    "exampleNonMatches": "a b\nab",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Leading Whitespace",
+    "description": "Finds whitespace at the start of a string.",
+    "pattern": "^\\s+",
+    "exampleMatches": "  hello\n world",
+    "exampleNonMatches": "hello \na b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Trailing Whitespace",
+    "description": "Finds whitespace at the end of a string.",
+    "pattern": "\\s+$",
+    "exampleMatches": "hello  \nworld ",
+    "exampleNonMatches": " hello\na b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Nonblank Text",
+    "description": "Requires at least one non-whitespace character.",
+    "pattern": "\\S",
+    "exampleMatches": "hello\n  a  ",
+    "exampleNonMatches": " \n   ",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Non-ASCII Character",
+    "description": "Finds a character outside the ASCII range.",
+    "pattern": "[^\\x00-\\x7F]",
+    "exampleMatches": "caf\u00e9\n\u6771\u4eac",
+    "exampleNonMatches": "cafe\nABC123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Printable ASCII",
+    "description": "Checks for printable ASCII including ordinary spaces.",
+    "pattern": "^[\\x20-\\x7E]+$",
+    "exampleMatches": "Hello!\nItem #2",
+    "exampleNonMatches": "na\u00efve\n\u4f60\u597d",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CJK Ideograph",
+    "description": "Finds a character in the basic CJK unified ideographs block.",
+    "pattern": "[\\u4E00-\\u9FFF]",
+    "exampleMatches": "\u6771\u4eac\n\u4e2d\u6587",
+    "exampleNonMatches": "hello\n\u304b\u306a",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cyrillic Character",
+    "description": "Finds a character in the main Cyrillic Unicode block.",
+    "pattern": "[\\u0400-\\u04FF]",
+    "exampleMatches": "\u041f\u0440\u0438\u0432\u0435\u0442\n\u041a\u0438\u0457\u0432",
+    "exampleNonMatches": "Hello\n\u6771\u4eac",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Arabic Character",
+    "description": "Finds a character in the Arabic Unicode block.",
+    "pattern": "[\\u0600-\\u06FF]",
+    "exampleMatches": "\u0633\u0644\u0627\u0645\n\u0645\u0631\u062d\u0628\u0627",
+    "exampleNonMatches": "Hello\n\u65e5\u672c",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Supplementary Character",
+    "description": "Finds a UTF-16 surrogate pair representing a supplementary code point.",
+    "pattern": "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]",
+    "exampleMatches": "Hello \ud83d\ude00\n\ud834\udd1e",
+    "exampleNonMatches": "caf\u00e9\n\u4e2d",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Combining Mark",
+    "description": "Finds a mark in the combining diacritical marks block.",
+    "pattern": "[\\u0300-\\u036F]",
+    "exampleMatches": "e\u0301\nn\u0303",
+    "exampleNonMatches": "\u00e9\nabc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Whole Word",
+    "description": "Finds the standalone lowercase word cat using JavaScript word boundaries.",
+    "pattern": "\\bcat\\b",
+    "exampleMatches": "a cat sleeps\ncat!",
+    "exampleNonMatches": "catalog\nscat",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Word with a Digit",
+    "description": "Finds a word token containing both an ASCII letter and a digit.",
+    "pattern": "\\b(?=\\w*[A-Za-z])(?=\\w*\\d)\\w+\\b",
+    "exampleMatches": "test v2\nA1",
+    "exampleNonMatches": "123\nabc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Hyphenated Word",
+    "description": "Finds alphabetic word parts joined by one or more single hyphens.",
+    "pattern": "\\b[A-Za-z]+(?:-[A-Za-z]+)+\\b",
+    "exampleMatches": "well-known\nstate-of-the-art",
+    "exampleNonMatches": "abc123\none--two",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Five-Letter Palindrome",
+    "description": "Checks a five-letter ASCII palindrome with exact case.",
+    "pattern": "^([a-zA-Z])([a-zA-Z])[a-zA-Z]\\2\\1$",
+    "exampleMatches": "level\nradar",
+    "exampleNonMatches": "hello\nabba",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Sentence Ending",
+    "description": "Finds terminal sentence punctuation with optional closing quotes and spaces.",
+    "pattern": "[.!?]+[\"')\\]]*\\s*$",
+    "exampleMatches": "Ready?\nHe said \"Yes.\"",
+    "exampleNonMatches": "No ending\nWait,",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Parenthesized Text",
+    "description": "Captures the contents of a nonnested pair of parentheses.",
+    "pattern": "\\(([^()]*)\\)",
+    "exampleMatches": "call(arg)\n(test)",
+    "exampleNonMatches": "call(arg\ntest)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Square Bracket Text",
+    "description": "Captures text inside a simple pair of square brackets.",
+    "pattern": "\\[([^\\[\\]]*)\\]",
+    "exampleMatches": "[info]\nlist[2]",
+    "exampleNonMatches": "[open\nnone",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Double-Quoted String",
+    "description": "Checks a double-quoted string allowing backslash escapes.",
+    "pattern": "^\"(?:[^\"\\\\\\r\\n]|\\\\.)*\"$",
+    "exampleMatches": "\"hello\"\n\"a\\\"b\"",
+    "exampleNonMatches": "\"open\n'hello'",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Single-Quoted String",
+    "description": "Checks a single-quoted string allowing backslash escapes.",
+    "pattern": "^'(?:[^'\\\\\\r\\n]|\\\\.)*'$",
+    "exampleMatches": "'hello'\n'it\\'s'",
+    "exampleNonMatches": "'open\n\"hello\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Entity",
+    "description": "Finds a named, decimal or hexadecimal HTML character reference.",
+    "pattern": "&(?:[A-Za-z][A-Za-z0-9]+|#\\d+|#[xX][\\da-fA-F]+);",
+    "exampleMatches": "A &amp; B\n&#x41;",
+    "exampleNonMatches": "&amp\n&#ZZ;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Comment",
+    "description": "Finds a complete HTML comment across line breaks.",
+    "pattern": "<!--[\\s\\S]*?-->",
+    "exampleMatches": "<!-- note -->\na<!--x-->b",
+    "exampleNonMatches": "<!-- open\n<note>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Attribute",
+    "description": "Captures an attribute name and its quoted value.",
+    "pattern": "([A-Za-z_:][\\w:.-]*)\\s*=\\s*([\"'])(.*?)\\2",
+    "exampleMatches": "href=\"page\"\nid='item'",
+    "exampleNonMatches": "disabled\nid=42",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Document Type",
+    "description": "Checks an HTML5 doctype declaration in any letter case.",
+    "pattern": "^<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]\\s+[Hh][Tt][Mm][Ll]\\s*>$",
+    "exampleMatches": "<!DOCTYPE html>\n<!doctype HTML>",
+    "exampleNonMatches": "<html>\n<!DOCTYPE xml>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "XML Declaration",
+    "description": "Finds an XML declaration starting with a quoted version number.",
+    "pattern": "^<\\?xml\\s+version=([\"'])1\\.[01]\\1[^?]*\\?>",
+    "exampleMatches": "<?xml version=\"1.0\"?>\n<?xml version='1.1' encoding='UTF-8'?>",
+    "exampleNonMatches": "<xml>\n<?xml?>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Heading",
+    "description": "Checks an ATX heading with one to six hash marks and text.",
+    "pattern": "^ {0,3}#{1,6}[ \\t]+\\S.*$",
+    "exampleMatches": "# Title\n### Details",
+    "exampleNonMatches": "####### Too deep\n#Title",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Link",
+    "description": "Finds a simple inline Markdown link excluding images.",
+    "pattern": "(?<!!)\\[([^\\]\\r\\n]+)\\]\\(([^()\\s]+)\\)",
+    "exampleMatches": "[Docs](/docs)\n[Site](https://example.com)",
+    "exampleNonMatches": "![Icon](a.png)\n[Docs]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Image",
+    "description": "Finds Markdown image syntax with a simple destination.",
+    "pattern": "!\\[([^\\]]*)\\]\\(([^()\\s]+)\\)",
+    "exampleMatches": "![Logo](logo.png)\n![](/img.jpg)",
+    "exampleNonMatches": "[Logo](logo.png)\n![Logo]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Task",
+    "description": "Checks a Markdown task list item with a checkbox.",
+    "pattern": "^\\s*[-*+] \\[[ xX]\\] \\S.*$",
+    "exampleMatches": "- [ ] Review\n- [x] Done",
+    "exampleNonMatches": "- [] Task\n- Item",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Quote",
+    "description": "Checks a Markdown blockquote line with one or more markers.",
+    "pattern": "^ {0,3}>+ ?.*$",
+    "exampleMatches": "> Hello\n>> Nested",
+    "exampleNonMatches": "Hello >\nquote",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Bold",
+    "description": "Finds text between double asterisks without internal asterisks.",
+    "pattern": "\\*\\*([^*\\r\\n]+)\\*\\*",
+    "exampleMatches": "**bold**\na **word** here",
+    "exampleNonMatches": "*word*\n**open",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Code Span",
+    "description": "Finds a simple inline code span enclosed in single backticks.",
+    "pattern": "\\x60([^\\x60\\r\\n]+)\\x60",
+    "exampleMatches": "`code`\nUse `x` here",
+    "exampleNonMatches": "`open\nplain",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Class Selector",
+    "description": "Checks a simple ASCII class selector beginning with a dot.",
+    "pattern": "^\\.-?[A-Za-z_][\\w-]*$",
+    "exampleMatches": ".card\n.btn-primary",
+    "exampleNonMatches": "#card\n.2col",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Custom Property",
+    "description": "Checks a common CSS custom property name with two leading hyphens.",
+    "pattern": "^--[A-Za-z_][\\w-]*$",
+    "exampleMatches": "--brand-color\n--gap2",
+    "exampleNonMatches": "-gap\ncolor",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Length",
+    "description": "Checks a signed CSS dimension with common length units or unitless zero.",
+    "pattern": "^(?:0|[+-]?(?:\\d*\\.)?\\d+(?:px|rem|em|vh|vw|cm|mm|pt|ch|vmin|vmax))$",
+    "exampleMatches": "12px\n1.5rem",
+    "exampleNonMatches": "12\n3sec",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS RGB Color",
+    "description": "Checks a comma-separated rgb function with three integers from 0 to 255.",
+    "pattern": "^rgb\\(\\s*(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*){2}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*\\)$",
+    "exampleMatches": "rgb(255, 0, 0)\nrgb(0,128,64)",
+    "exampleNonMatches": "rgb(256,0,0)\nrgb(1,2)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Declaration",
+    "description": "Splits a simple lowercase CSS property and value with an optional semicolon.",
+    "pattern": "^([a-z][a-z-]*)\\s*:\\s*([^;{}]+);?$",
+    "exampleMatches": "color: red;\nfont-size: 12px",
+    "exampleNonMatches": "color=red\nbody {}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS URL",
+    "description": "Finds a CSS url function containing a simple quoted or unquoted path.",
+    "pattern": "url\\(\\s*([\"']?)([^'\"\\s()]+)\\1\\s*\\)",
+    "exampleMatches": "url(icon.png)\nurl(\"a.svg\")",
+    "exampleNonMatches": "url()\nsrc(a.svg)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Windows Drive Path",
+    "description": "Checks an absolute Windows drive path excluding common forbidden characters.",
+    "pattern": "^[A-Za-z]:\\\\(?:[^<>:\"/\\\\|?*\\x00-\\x1f]+\\\\)*[^<>:\"/\\\\|?*\\x00-\\x1f]*$",
+    "exampleMatches": "C:\\Temp\\log.txt\nD:\\",
+    "exampleNonMatches": "C:log.txt\nC:\\a?.txt",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UNC Path",
+    "description": "Checks a Windows network path with a server and share.",
+    "pattern": "^\\\\\\\\[\\w.-]+\\\\[^\\\\/:*?\"<>|]+(?:\\\\[^\\\\/:*?\"<>|]+)*\\\\?$",
+    "exampleMatches": "\\\\server\\share\n\\\\nas\\docs\\a.txt",
+    "exampleNonMatches": "\\\\server\nC:\\share",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unix Absolute Path",
+    "description": "Checks a slash-rooted path without empty interior components or null bytes.",
+    "pattern": "^/(?:[^/\\x00]+(?:/[^/\\x00]+)*/?)?$",
+    "exampleMatches": "/home/user/docs\n/",
+    "exampleNonMatches": "docs/file\n/tmp//file",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Relative Path",
+    "description": "Checks a slash-separated path starting with ./ or ../.",
+    "pattern": "^\\.{1,2}/[^/\\x00]+(?:/[^/\\x00]+)*/?$",
+    "exampleMatches": "./src/app.js\n../docs",
+    "exampleNonMatches": "/src\nfile.txt",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Hidden File (Dotfile)",
+    "description": "Checks a single hidden Unix filename excluding dot and double dot.",
+    "pattern": "^\\.(?!\\.$)[^/\\x00]+$",
+    "exampleMatches": ".gitignore\n.env.local",
+    "exampleNonMatches": "..\na.txt",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Image File",
+    "description": "Finds common lowercase raster or vector image extensions at the end of a name.",
+    "pattern": "\\.(?:jpe?g|png|gif|webp|svg|bmp|avif|ico)$",
+    "exampleMatches": "photo.jpg\nicon.svg",
+    "exampleNonMatches": "photo.txt\nimage.png.bak",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Archive File",
+    "description": "Finds common lowercase archive or compressed file suffixes.",
+    "pattern": "\\.(?:zip|7z|rar|tar(?:\\.(?:gz|bz2|xz))?|tgz|gz|xz|bz2)$",
+    "exampleMatches": "src.tar.gz\ndata.zip",
+    "exampleNonMatches": "note.txt\nzipfile",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Glob Wildcard",
+    "description": "Finds an asterisk or question mark in a filename glob.",
+    "pattern": "[*?]",
+    "exampleMatches": "*.txt\nfile?.csv",
+    "exampleNonMatches": "file.txt\nREADME",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Semantic Version",
+    "description": "Checks SemVer 2.0 syntax including prerelease and build identifiers.",
+    "pattern": "^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-(?:0|[1-9]\\d*|[0-9]*[A-Za-z-][A-Za-z0-9-]*)(?:\\.(?:0|[1-9]\\d*|[0-9]*[A-Za-z-][A-Za-z0-9-]*))*)?(?:\\+[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*)?$",
+    "exampleMatches": "1.0.0\n2.1.3-beta.1+build.5",
+    "exampleNonMatches": "01.0.0\n1.0.0-01",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Git Commit ID",
+    "description": "Checks a lowercase abbreviated or full SHA-1 Git object ID of 7\u201340 digits in hex.",
+    "pattern": "^[0-9a-f]{7,40}$",
+    "exampleMatches": "abc1234\n0123456789abcdef0123456789abcdef01234567",
+    "exampleNonMatches": "abc123\nghijklm",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Conventional Commit",
+    "description": "Checks a lowercase commit type, optional scope and breaking marker before the summary.",
+    "pattern": "^[a-z]+(?:\\([^)]+\\))?!?: \\S.*$",
+    "exampleMatches": "feat(ui): add menu\nfix!: update API",
+    "exampleNonMatches": "Fix bug\nfeat: ",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Issue Key",
+    "description": "Finds an uppercase project key followed by a positive ticket number.",
+    "pattern": "\\b[A-Z][A-Z0-9]+-[1-9]\\d*\\b",
+    "exampleMatches": "Fix APP-123\nQA-7",
+    "exampleNonMatches": "app-12\nABC-0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Pull Request Reference",
+    "description": "Finds a hash-prefixed positive issue or pull request number.",
+    "pattern": "(?:^|\\s)#([1-9]\\d*)\\b",
+    "exampleMatches": "Fixes #42\n#7",
+    "exampleNonMatches": "#0\n#123abc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Docker Image Tag",
+    "description": "Checks a Docker image tag of up to 128 ASCII characters.",
+    "pattern": "^[\\w][\\w.-]{0,127}$",
+    "exampleMatches": "latest\nv1.2-alpine",
+    "exampleNonMatches": ".latest\na/b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "npm Scoped Package",
+    "description": "Checks a common lowercase scoped npm package name.",
+    "pattern": "^@[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$",
+    "exampleMatches": "@org/app\n@my-team/ui.core",
+    "exampleNonMatches": "org/app\n@scope/",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Identifier",
+    "description": "Checks ASCII JavaScript identifier syntax without excluding reserved words.",
+    "pattern": "^[A-Za-z_$][\\w$]*$",
+    "exampleMatches": "$element\n_count2",
+    "exampleNonMatches": "2items\na-b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Function",
+    "description": "Captures a named JavaScript function declaration through the opening parenthesis.",
+    "pattern": "\\b(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)\\s*\\(",
+    "exampleMatches": "function sum(a,b) {}\nasync function load() {}",
+    "exampleNonMatches": "function () {}\nconst f = () => 1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Arrow Function",
+    "description": "Finds a simple JavaScript arrow function parameter list and arrow.",
+    "pattern": "(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*=>",
+    "exampleMatches": "x => x+1\n(a,b) => a+b",
+    "exampleNonMatches": "x -> x\nfunction f()",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Import Statement",
+    "description": "Finds a JavaScript import with a from clause and quoted module name.",
+    "pattern": "^\\s*import\\s+.+?\\s+from\\s+(['\"])([^'\"]+)\\1",
+    "exampleMatches": "import x from \"lib\"\nimport { a } from './a'",
+    "exampleNonMatches": "import 'lib'\nrequire(\"lib\")",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Line Comment",
+    "description": "Checks a line beginning with optional indentation and two slashes.",
+    "pattern": "^[ \\t]*//[^\\r\\n]*$",
+    "exampleMatches": "// note\n  //TODO",
+    "exampleNonMatches": "x // comment\n/* note */",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Block Comment",
+    "description": "Finds a slash-star block comment across lines.",
+    "pattern": "/\\*[\\s\\S]*?\\*/",
+    "exampleMatches": "/* note */\na/**/b",
+    "exampleNonMatches": "// note\n/* open",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "TODO Marker",
+    "description": "Finds an uppercase TODO, FIXME or HACK annotation with optional owner and colon.",
+    "pattern": "\\b(?:TODO|FIXME|HACK)(?:\\([^)]+\\))?:",
+    "exampleMatches": "// TODO: refactor\nFIXME(dev): check",
+    "exampleNonMatches": "TODOS: test\ntodo: fix",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Escape Sequence",
+    "description": "Finds a common JavaScript backslash escape or fixed-width hex escape.",
+    "pattern": "\\\\(?:[nrtbfv0'\"\\\\]|x[\\da-fA-F]{2}|u[\\da-fA-F]{4})",
+    "exampleMatches": "line\\nbreak\n\\u0041",
+    "exampleNonMatches": "\\q\n\\xG1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Template Placeholder",
+    "description": "Captures a simple dotted identifier between double braces.",
+    "pattern": "\\{\\{\\s*([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)\\s*\\}\\}",
+    "exampleMatches": "Hello {{ name }}\n{{user.id}}",
+    "exampleNonMatches": "{name}\n{{a-b}}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Environment Variable",
+    "description": "Finds a shell variable reference with optional braces.",
+    "pattern": "\\$(?:[A-Za-z_]\\w*|\\{[A-Za-z_]\\w*\\})",
+    "exampleMatches": "$HOME/bin\n${PATH}",
+    "exampleNonMatches": "$9\n${bad-name}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Environment Assignment",
+    "description": "Splits an optional export prefix, shell variable name and assigned value.",
+    "pattern": "^(?:export[ \\t]+)?([A-Za-z_]\\w*)=(.*)$",
+    "exampleMatches": "PORT=8080\nexport MODE=dev",
+    "exampleNonMatches": "2MODE=x\nA = 1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Command-Line Option",
+    "description": "Checks a long command-line option with an optional equals value.",
+    "pattern": "^--[a-zA-Z][\\w-]*(?:=\\S+)?$",
+    "exampleMatches": "--verbose\n--output=file.txt",
+    "exampleNonMatches": "-v\n--=out",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Parameter",
+    "description": "Finds a named SQL parameter with one leading at sign.",
+    "pattern": "(?<![@\\w])@[A-Za-z_]\\w*",
+    "exampleMatches": "WHERE id=@id\nSELECT @Name",
+    "exampleNonMatches": "@@VERSION\n@1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL String Literal",
+    "description": "Checks a single-quoted SQL string with doubled internal quotes.",
+    "pattern": "^'(?:[^']|'')*'$",
+    "exampleMatches": "'O''Brien'\n'hello'",
+    "exampleNonMatches": "'O'Brien'\n\"hello\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL SELECT Statement",
+    "description": "Finds a simple uppercase SELECT list and FROM table name on one line.",
+    "pattern": "\\bSELECT\\s+(.+?)\\s+FROM\\s+([\\w.]+)\\b",
+    "exampleMatches": "SELECT id FROM users\nSELECT * FROM dbo.Orders",
+    "exampleNonMatches": "DELETE FROM users\nSELECT 1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON String",
+    "description": "Checks a JSON string with permitted escapes and no raw control characters.",
+    "pattern": "^\"(?:[^\"\\\\\\x00-\\x1f]|\\\\(?:[\"\\\\/bfnrt]|u[\\da-fA-F]{4}))*\"$",
+    "exampleMatches": "\"a\\nb\"\n\"\\u0041\"",
+    "exampleNonMatches": "\"\\q\"\n'abc'",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Literal",
+    "description": "Checks the three lowercase JSON keyword literals.",
+    "pattern": "^(?:true|false|null)$",
+    "exampleMatches": "true\nnull",
+    "exampleNonMatches": "True\nundefined",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Pointer",
+    "description": "Checks a nonempty slash-prefixed JSON Pointer with valid tilde escapes.",
+    "pattern": "^(?:/(?:[^/\\x7e]|\\x7e[01])*)+$",
+    "exampleMatches": "/users/0\n/a~1b",
+    "exampleNonMatches": "users/0\n/a~2b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSV Quoted Field",
+    "description": "Checks a double-quoted CSV field with doubled interior quotes.",
+    "pattern": "^\"(?:[^\"]|\"\")*\"$",
+    "exampleMatches": "\"a,b\"\n\"say \"\"Hi\"\"\"",
+    "exampleNonMatches": "a,b\n\"a\"b\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "INI Section",
+    "description": "Captures a nonempty INI section heading on its own line.",
+    "pattern": "^\\[([^\\[\\]\\r\\n]+)\\]$",
+    "exampleMatches": "[database]\n[User Settings]",
+    "exampleNonMatches": "[]\nkey=value",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "YAML Key",
+    "description": "Captures a simple unquoted YAML mapping key before a colon and space or end of line.",
+    "pattern": "^[ \\t]*([A-Za-z_][\\w.-]*):(?:[ \\t]|$)",
+    "exampleMatches": "name: Sam\n  database:",
+    "exampleNonMatches": "name=Sam\nname:Sam",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Log Level",
+    "description": "Finds a common uppercase log severity as a whole token.",
+    "pattern": "\\b(?:TRACE|DEBUG|INFO|WARN|WARNING|ERROR|FATAL|CRITICAL)\\b",
+    "exampleMatches": "[INFO] Ready\nERROR failed",
+    "exampleNonMatches": "INFORMATION\nerror",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Stack Frame",
+    "description": "Captures a V8 stack frame location with line and column numbers.",
+    "pattern": "^\\s*at\\s+(?:.*?\\()?([^()\\s]+):(\\d+):(\\d+)\\)?$",
+    "exampleMatches": "at main (app.js:12:7)\nat /src/a.js:1:9",
+    "exampleNonMatches": "at main\napp.js:12",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cron Expression",
+    "description": "Checks five simple cron fields using numbers, stars or star steps without range checks.",
+    "pattern": "^(?:\\d+|\\*(?:/\\d+)?)(?:[ \\t]+(?:\\d+|\\*(?:/\\d+)?)){4}$",
+    "exampleMatches": "0 9 * * 1\n*/5 * * * *",
+    "exampleNonMatches": "0 9 * *\ndaily",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unix Permissions",
+    "description": "Checks a common ten-character file type and Unix permission display.",
+    "pattern": "^[dlcbps-](?:[r-][w-][xsS-]){2}[r-][w-][xtT-]$",
+    "exampleMatches": "drwxr-xr-x\n-rw-r--r--",
+    "exampleNonMatches": "rwxrwxrwx\ndabcdefghi",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Definition",
+    "description": "Captures a simple Python function name after def or async def.",
+    "pattern": "^[ \\t]*(?:async\\s+)?def\\s+([A-Za-z_]\\w*)\\s*\\(",
+    "exampleMatches": "def add(a,b):\nasync def run():",
+    "exampleNonMatches": "def 2bad():\nclass Item:",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": ".NET Namespace",
+    "description": "Captures a dotted C# namespace name before a brace, semicolon or line end.",
+    "pattern": "^\\s*namespace\\s+([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)\\s*(?:[;{]|$)",
+    "exampleMatches": "namespace App.Core;\nnamespace Demo {",
+    "exampleNonMatches": "using App.Core;\nnamespace 1Demo;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Rust Function",
+    "description": "Captures a simple Rust function name with optional pub and async modifiers.",
+    "pattern": "^\\s*(?:pub\\s+)?(?:async\\s+)?fn\\s+([A-Za-z_]\\w*)\\s*\\(",
+    "exampleMatches": "fn main() {\npub async fn load() {}",
+    "exampleNonMatches": "fn 123()\nfunction main()",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Mainland French Postal Code",
+    "description": "Checks five digits beginning with a mainland department number from 01 to 95.",
+    "pattern": "^(?:(?:0[1-9]|[1-8]\\d|9[0-5])\\d{3})$",
+    "exampleMatches": "75008\n01000",
+    "exampleNonMatches": "00000\n97100",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Brazilian Postal Code",
+    "description": "Checks a CEP with a hyphen after five digits.",
+    "pattern": "^(?:\\d{5}-\\d{3})$",
+    "exampleMatches": "01001-000\n20040-020",
+    "exampleNonMatches": "01001000\n12345-6789",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Polish Postal Code",
+    "description": "Checks a two-digit district and three-digit delivery code.",
+    "pattern": "^(?:\\d{2}-\\d{3})$",
+    "exampleMatches": "00-001\n31-123",
+    "exampleNonMatches": "00001\n123-45",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Portuguese Postal Code",
+    "description": "Checks a four-digit routing number and three-digit suffix.",
+    "pattern": "^(?:[1-9]\\d{3}-\\d{3})$",
+    "exampleMatches": "1000-001\n4000-123",
+    "exampleNonMatches": "0000-111\n12345-123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Irish Eircode",
+    "description": "Checks an uppercase routing key and four allowed location characters.",
+    "pattern": "^(?:(?:D6W|[AC-FHKNPRTV-Y]\\d{2}) ?[0-9AC-FHKNPRTV-Y]{4})$",
+    "exampleMatches": "D02 X285\nD6W1234",
+    "exampleNonMatches": "B01 2345\nD02 IIII",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Indian PIN Code",
+    "description": "Checks six digits with a nonzero first digit.",
+    "pattern": "^(?:[1-9]\\d{5})$",
+    "exampleMatches": "110001\n400001",
+    "exampleNonMatches": "012345\n56001",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Swedish Postal Code",
+    "description": "Checks five digits in two groups separated by a space.",
+    "pattern": "^(?:[1-9]\\d{2} \\d{2})$",
+    "exampleMatches": "114 55\n211 20",
+    "exampleNonMatches": "11455\n01 234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Argentine Postal Code",
+    "description": "Checks an eight-character uppercase CPA with province and block letters.",
+    "pattern": "^(?:[A-HJ-NP-Z]\\d{4}[A-Z]{3})$",
+    "exampleMatches": "C1000ABC\nB1900XYZ",
+    "exampleNonMatches": "I1000ABC\n1000ABC",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US PO Box",
+    "description": "Finds a post office box label followed by a number.",
+    "pattern": "\\b[Pp]\\.? ?[Oo]\\.? +[Bb][Oo][Xx] +\\d+\\b",
+    "exampleMatches": "PO Box 123\nP.O. BOX 7",
+    "exampleNonMatches": "Box 123\nPO Box B",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Street Number",
+    "description": "Finds a leading house number with optional letter or range before a street name.",
+    "pattern": "^\\d+(?:[A-Za-z]|-\\d+)?\\s+(?=[A-Za-z])",
+    "exampleMatches": "12B Main St\n10-14 Oak Rd",
+    "exampleNonMatches": "Main St\n12",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Apartment or Suite",
+    "description": "Finds a common unit designator and unit identifier.",
+    "pattern": "\\b(?:Apt|Suite|Unit|Ste)\\.? +#?[\\w-]+",
+    "exampleMatches": "Apt. 2B\nSuite #100",
+    "exampleNonMatches": "Building 3\nApt.",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Military Address",
+    "description": "Checks a military post office, region and ZIP code.",
+    "pattern": "^(?:(?:APO|FPO|DPO) (?:AA|AE|AP) \\d{5}(?:-\\d{4})?)$",
+    "exampleMatches": "APO AE 09012\nFPO AP 96601",
+    "exampleNonMatches": "APO OH 43228\nFPO AE",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UK Mobile Number",
+    "description": "Checks a domestic 07 number or its +44 equivalent with an optional group space.",
+    "pattern": "^(?:(?:07|\\+447)\\d{3} ?\\d{6})$",
+    "exampleMatches": "07700 900123\n+447700900456",
+    "exampleNonMatches": "02079460000\n07700900",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "French Phone Number",
+    "description": "Checks ten domestic digits grouped into pairs with consistent separators.",
+    "pattern": "^(?:0[1-9]([ .-]?)\\d{2}(?:\\1\\d{2}){3})$",
+    "exampleMatches": "01 23 45 67 89\n0612345678",
+    "exampleNonMatches": "01 23-45 67 89\n0012345678",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Australian Mobile Number",
+    "description": "Checks an Australian mobile number in local or international format.",
+    "pattern": "^(?:(?:04|\\+61 ?4)\\d{2} ?\\d{3} ?\\d{3})$",
+    "exampleMatches": "0412 345 678\n+61 412 345 678",
+    "exampleNonMatches": "0312345678\n0412345",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "North American Toll-Free Number",
+    "description": "Checks an 8xx toll-free prefix and seven subscriber digits.",
+    "pattern": "^(?:(?:800|833|844|855|866|877|888)[ -]?\\d{3}[ -]?\\d{4})$",
+    "exampleMatches": "800-555-0123\n8885550199",
+    "exampleNonMatches": "8015550123\n8001234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Telephone Link",
+    "description": "Checks a tel URI with an optional numeric extension.",
+    "pattern": "^(?:tel:\\+?[0-9][0-9.-]*(?:;ext=\\d+)?)$",
+    "exampleMatches": "tel:+14155550123\ntel:555-0123;ext=5",
+    "exampleNonMatches": "sms:123\ntel:abc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Brazilian CPF",
+    "description": "Checks a punctuated individual tax ID without verifying check digits.",
+    "pattern": "^(?:\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2})$",
+    "exampleMatches": "123.456.789-00\n111.222.333-44",
+    "exampleNonMatches": "12345678900\n12.345.678-90",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Brazilian CNPJ",
+    "description": "Checks a punctuated numeric business tax ID without checksum validation.",
+    "pattern": "^(?:\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2})$",
+    "exampleMatches": "12.345.678/0001-90\n98.765.432/0002-11",
+    "exampleNonMatches": "12345678000190\n12.345.678-90",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Indian PAN",
+    "description": "Checks five uppercase letters, four digits and a final letter.",
+    "pattern": "^(?:[A-Z]{5}\\d{4}[A-Z])$",
+    "exampleMatches": "ABCDE1234F\nXYZPA0001Q",
+    "exampleNonMatches": "ABCDE12345\nABCD1234F",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UK National Insurance Number",
+    "description": "Checks two permitted prefix letters, six digits and a suffix A\u2013D.",
+    "pattern": "^(?:(?!(?:BG|GB|KN|NK|NT|TN|ZZ))[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z](?: ?\\d{2}){3} ?[A-D])$",
+    "exampleMatches": "AB 12 34 56 C\nJS123456A",
+    "exampleNonMatches": "BG123456A\nAB123456E",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Spanish National ID",
+    "description": "Checks eight digits and an uppercase DNI check letter by format only.",
+    "pattern": "^(?:\\d{8}[TRWAGMYFPDXBNJZSQVHLCKE])$",
+    "exampleMatches": "12345678Z\n00000000T",
+    "exampleNonMatches": "12345678I\n1234567Z",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Canadian Social Insurance Number",
+    "description": "Checks nine digits in three consistently separated groups.",
+    "pattern": "^(?:\\d{3}([ -])\\d{3}\\1\\d{3})$",
+    "exampleMatches": "123 456 789\n123-456-789",
+    "exampleNonMatches": "123 456-789\n123456789",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Australian Business Number",
+    "description": "Checks an ABN in its spaced display format.",
+    "pattern": "^(?:\\d{2}(?: \\d{3}){3})$",
+    "exampleMatches": "12 345 678 901\n53 004 085 616",
+    "exampleNonMatches": "12345678901\n12 345 678",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "US Routing Number",
+    "description": "Checks nine digits beginning with a common ABA routing prefix, without a checksum.",
+    "pattern": "^(?:(?:0\\d|1[0-2]|2[1-9]|3[0-2]|[68]0)\\d{7})$",
+    "exampleMatches": "021000021\n121000248",
+    "exampleNonMatches": "991234567\n02100002",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UK Bank Sort Code",
+    "description": "Checks three hyphenated pairs of digits.",
+    "pattern": "^(?:\\d{2}-\\d{2}-\\d{2})$",
+    "exampleMatches": "12-34-56\n00-11-22",
+    "exampleNonMatches": "123456\n1-23-45",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Indian Bank IFSC",
+    "description": "Checks four bank letters, a zero and six branch characters.",
+    "pattern": "^(?:[A-Z]{4}0[A-Z0-9]{6})$",
+    "exampleMatches": "SBIN0001234\nHDFC0ABC123",
+    "exampleNonMatches": "HDFC1ABC123\nABC0123456",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "International Securities ID",
+    "description": "Checks an ISIN country prefix, nine alphanumerics and a check digit by shape.",
+    "pattern": "^(?:[A-Z]{2}[A-Z0-9]{9}\\d)$",
+    "exampleMatches": "US0378331005\nGB0002634946",
+    "exampleNonMatches": "US037833100X\n0378331005",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Legal Entity Identifier",
+    "description": "Checks a 20-character LEI with reserved zeros and two final digits.",
+    "pattern": "^(?:[A-Z0-9]{4}00[A-Z0-9]{12}\\d{2})$",
+    "exampleMatches": "5493001KJTIIGC8Y1R12\nABCD0012345678901234",
+    "exampleNonMatches": "ABCD1112345678901234\nABCD00123456789012XY",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Stock Exchange Symbol",
+    "description": "Checks an uppercase exchange prefix and ticker separated by a colon.",
+    "pattern": "^(?:[A-Z]{2,8}:[A-Z][A-Z0-9.-]{0,9})$",
+    "exampleMatches": "NASDAQ:MSFT\nNYSE:BRK.B",
+    "exampleNonMatches": "MSFT\nNYSE:123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Currency Pair",
+    "description": "Checks two uppercase three-letter currency codes separated by a slash.",
+    "pattern": "^(?:[A-Z]{3}/[A-Z]{3})$",
+    "exampleMatches": "EUR/USD\nGBP/JPY",
+    "exampleNonMatches": "EURUSD\nUS/EUR",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Currency Amount with Code",
+    "description": "Checks a three-letter currency code and a decimal amount.",
+    "pattern": "^(?:[A-Z]{3} \\d+(?:\\.\\d{1,4})?)$",
+    "exampleMatches": "USD 123.45\nJPY 500",
+    "exampleNonMatches": "US 5\n10 USD",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Accounting Loss",
+    "description": "Checks an amount in parentheses with optional dollar sign and cents.",
+    "pattern": "^(?:\\(\\$?\\d+(?:\\.\\d{2})?\\))$",
+    "exampleMatches": "(125.00)\n($50)",
+    "exampleNonMatches": "125.00\n(2.5)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Basis Points",
+    "description": "Checks a signed or unsigned numeric change in basis points.",
+    "pattern": "^(?:[+-]?\\d+(?:\\.\\d+)? ?bps)$",
+    "exampleMatches": "25 bps\n1.5bps",
+    "exampleNonMatches": "25%\nbps",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Permille Value",
+    "description": "Checks a decimal number followed by the per mille sign.",
+    "pattern": "^(?:[+-]?\\d+(?:\\.\\d+)?\u2030)$",
+    "exampleMatches": "5\u2030\n0.5\u2030",
+    "exampleNonMatches": "5%\n\u2030",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Mixed Fraction",
+    "description": "Checks a whole number followed by a fraction with nonzero denominator.",
+    "pattern": "^(?:\\d+ \\d+/[1-9]\\d*)$",
+    "exampleMatches": "2 1/2\n10 3/8",
+    "exampleNonMatches": "1/2\n2 1/0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "European Grouped Number",
+    "description": "Checks period-separated thousands with an optional decimal comma.",
+    "pattern": "^(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?)$",
+    "exampleMatches": "1.234,56\n12.345.678",
+    "exampleNonMatches": "1,234.56\n12.34",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Indian Grouped Number",
+    "description": "Checks a final three-digit group preceded by two-digit groups.",
+    "pattern": "^(?:[1-9]\\d?(?:,\\d{2})+,\\d{3}(?:\\.\\d+)?)$",
+    "exampleMatches": "1,23,456\n12,34,567.89",
+    "exampleNonMatches": "123,456\n1,234,567",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Number Range",
+    "description": "Checks a pair of unsigned integers separated by a hyphen or en dash.",
+    "pattern": "^(?:\\d+ *[-\u2013] *\\d+)$",
+    "exampleMatches": "10-20\n1 \u2013 5",
+    "exampleNonMatches": "1..5\n10-",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Plus or Minus Tolerance",
+    "description": "Checks a value with a numeric tolerance after \u00b1.",
+    "pattern": "^(?:-?\\d+(?:\\.\\d+)? *\u00b1 *\\d+(?:\\.\\d+)?)$",
+    "exampleMatches": "10 \u00b1 2\n3.5\u00b10.1",
+    "exampleNonMatches": "10+2\n10\u00b1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Complex Number",
+    "description": "Checks real and imaginary components with an explicit coefficient.",
+    "pattern": "^(?:[+-]?\\d+(?:\\.\\d+)? *[+-] *\\d+(?:\\.\\d+)?i)$",
+    "exampleMatches": "3+4i\n1.5 - 2i",
+    "exampleNonMatches": "3+i\n4i",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Decimal Comma",
+    "description": "Checks a decimal fraction using a comma as the decimal separator.",
+    "pattern": "^(?:[+-]?\\d+,\\d+)$",
+    "exampleMatches": "12,50\n0,1",
+    "exampleNonMatches": "1.5\n3,",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Binary Byte",
+    "description": "Checks exactly eight binary digits.",
+    "pattern": "^(?:[01]{8})$",
+    "exampleMatches": "00000000\n10101010",
+    "exampleNonMatches": "1000000\n11111112",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Hex Byte Sequence",
+    "description": "Checks two or more hexadecimal bytes separated by spaces.",
+    "pattern": "^(?:[\\da-fA-F]{2}(?: [\\da-fA-F]{2})+)$",
+    "exampleMatches": "FF 0A\nde ad be ef",
+    "exampleNonMatches": "FF0A\nGG 00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Integer with Digit Separators",
+    "description": "Checks decimal digits grouped by single underscores.",
+    "pattern": "^(?:\\d+(?:_\\d+)+)$",
+    "exampleMatches": "1_000\n12_34_56",
+    "exampleNonMatches": "1__2\n123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "BigInt Literal",
+    "description": "Checks a decimal JavaScript BigInt without leading zeros.",
+    "pattern": "^(?:(?:0|[1-9]\\d*)n)$",
+    "exampleMatches": "0n\n12345n",
+    "exampleNonMatches": "01n\n42",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Engineering Prefix",
+    "description": "Checks a numeric value with an SI multiplier from pico to tera.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)?[pnu\u00b5mkMGT])$",
+    "exampleMatches": "2.2k\n10M",
+    "exampleNonMatches": "2.2\n10MB",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Metric Length",
+    "description": "Checks a decimal length with a metric unit.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:mm|cm|dm|m|km|\u00b5m|nm))$",
+    "exampleMatches": "1.75 m\n25cm",
+    "exampleNonMatches": "2ft\ncm",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Feet and Inches",
+    "description": "Checks feet followed by zero to eleven inches.",
+    "pattern": "^(?:\\d+['\u2032] ?(?:1[01]|\\d)[\"\u2033])$",
+    "exampleMatches": "5' 11\"\n6\u20320\u2033",
+    "exampleNonMatches": "5'12\"\n6ft",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Weight with Unit",
+    "description": "Checks a numeric mass in common metric or imperial units.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:mg|g|kg|oz|lbs?|t))$",
+    "exampleMatches": "2.5 kg\n12oz",
+    "exampleNonMatches": "2m\nkg",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Liquid Volume",
+    "description": "Checks a quantity in liters, milliliters, gallons or fluid ounces.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:mL|ml|L|l|gal|fl oz))$",
+    "exampleMatches": "500 mL\n1.5L",
+    "exampleNonMatches": "5kg\nL",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Speed with Unit",
+    "description": "Checks a speed in road, nautical or metric units.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:km/h|mph|m/s|kn))$",
+    "exampleMatches": "55 mph\n3.2m/s",
+    "exampleNonMatches": "55 mi\nkm/h",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Frequency with Unit",
+    "description": "Checks a frequency in hertz with an optional SI prefix.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:[kMGT])?Hz)$",
+    "exampleMatches": "60 Hz\n2.4GHz",
+    "exampleNonMatches": "50H\nGHz",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Power Rating",
+    "description": "Checks a watt rating with an optional SI prefix.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?[mkMG]?W)$",
+    "exampleMatches": "500 W\n1.5kW",
+    "exampleNonMatches": "5V\n100Wh",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Energy Capacity",
+    "description": "Checks a watt-hour quantity with optional multiplier.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?[mkMG]?Wh)$",
+    "exampleMatches": "64Wh\n2.5 kWh",
+    "exampleNonMatches": "2W\nWh",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Battery Charge",
+    "description": "Checks an ampere-hour or milliampere-hour rating.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?m?Ah)$",
+    "exampleMatches": "5000mAh\n7.5 Ah",
+    "exampleNonMatches": "12A\n500mA",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Data Transfer Rate",
+    "description": "Checks a bit or byte rate with a common speed suffix.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:[kKMGT]i?)?[bB](?:ps|/s))$",
+    "exampleMatches": "100 Mbps\n1.5 GiB/s",
+    "exampleNonMatches": "100 MB\nMbps",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Angle in Degrees",
+    "description": "Checks a signed decimal angle with a degree sign.",
+    "pattern": "^(?:[+-]?\\d+(?:\\.\\d+)?\u00b0)$",
+    "exampleMatches": "45\u00b0\n360.5\u00b0",
+    "exampleNonMatches": "20\u00b0C\n90",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Three Dimensions",
+    "description": "Checks three positive integer measurements separated by x or \u00d7.",
+    "pattern": "^(?:[1-9]\\d*(?: *[x\u00d7] *[1-9]\\d*){2})$",
+    "exampleMatches": "10x20x30\n2 \u00d7 4 \u00d7 8",
+    "exampleNonMatches": "10x20\n0x2x3",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Coordinate Pair",
+    "description": "Checks two signed decimal coordinates inside parentheses.",
+    "pattern": "^(?:\\(\\s*[+-]?\\d+(?:\\.\\d+)?\\s*,\\s*[+-]?\\d+(?:\\.\\d+)?\\s*\\))$",
+    "exampleMatches": "(1,2)\n(39.96, -83.0)",
+    "exampleNonMatches": "1,2\n(1,2,3)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Compact Calendar Date",
+    "description": "Checks YYYYMMDD with separate month and day ranges.",
+    "pattern": "^(?:[0-9]{4}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01]))$",
+    "exampleMatches": "20261231\n20000229",
+    "exampleNonMatches": "20261301\n20260100",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Day First Slash Date",
+    "description": "Checks DD/MM/YYYY with independent field ranges.",
+    "pattern": "^(?:(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/[0-9]{4})$",
+    "exampleMatches": "31/12/2025\n01/02/2024",
+    "exampleNonMatches": "12/31/2025\n1/1/2024",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Month and Day",
+    "description": "Checks an ISO recurring date without a year.",
+    "pattern": "^(?:--(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01]))$",
+    "exampleMatches": "--02-29\n--12-31",
+    "exampleNonMatches": "--13-02\n12-25",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "English Month Date",
+    "description": "Checks a short English month, day and four-digit year.",
+    "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?:[1-9]|[12]\\d|3[01]), [0-9]{4})$",
+    "exampleMatches": "Mar 7, 2024\nDec 31, 2026",
+    "exampleNonMatches": "Foo 1, 2024\nJan 0, 2025",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Day and Month Name",
+    "description": "Checks a zero-padded day followed by abbreviated month and year.",
+    "pattern": "^(?:(?:0[1-9]|[12][0-9]|3[01])-(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-[0-9]{4})$",
+    "exampleMatches": "01-Jan-2025\n31-Dec-1999",
+    "exampleNonMatches": "00-Jan-2024\n01-XYZ-2024",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Calendar Year Range",
+    "description": "Checks two four-digit years with a dash, regardless of order.",
+    "pattern": "^(?:[0-9]{4}[-\u2013][0-9]{4})$",
+    "exampleMatches": "2024-2025\n1990\u20131999",
+    "exampleNonMatches": "2024-25\n2024",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Fiscal Year",
+    "description": "Checks an FY prefix and two or four digits.",
+    "pattern": "^(?:FY ?(?:\\d{2}|[0-9]{4}))$",
+    "exampleMatches": "FY25\nFY 2026",
+    "exampleNonMatches": "FY1\n2026",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Decade Label",
+    "description": "Checks a four-digit year ending in zero followed by s.",
+    "pattern": "^(?:\\d{3}0s)$",
+    "exampleMatches": "1980s\n2020s",
+    "exampleNonMatches": "1985s\n90s",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "English Weekday",
+    "description": "Checks a full English day name in title case.",
+    "pattern": "^(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)$",
+    "exampleMatches": "Wednesday\nSunday",
+    "exampleNonMatches": "Thurs\nSomeday",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "English Month",
+    "description": "Checks a full English month in title case.",
+    "pattern": "^(?:January|February|March|April|May|June|July|August|September|October|November|December)$",
+    "exampleMatches": "January\nJune",
+    "exampleNonMatches": "Jan\nMonday",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Weekday Range",
+    "description": "Checks two abbreviated weekday names separated by a dash.",
+    "pattern": "^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) *- *(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))$",
+    "exampleMatches": "Mon-Fri\nTue - Sat",
+    "exampleNonMatches": "Monday-Friday\nFoo-Bar",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Compact Military Time",
+    "description": "Checks a four-digit 24-hour time without a colon.",
+    "pattern": "^(?:(?:[01]\\d|2[0-3])[0-5]\\d)$",
+    "exampleMatches": "2359\n0000",
+    "exampleNonMatches": "2400\n1260",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Clock Time Range",
+    "description": "Checks two 24-hour times separated by a dash.",
+    "pattern": "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9] *[-\u2013] *(?:[01][0-9]|2[0-3]):[0-5][0-9])$",
+    "exampleMatches": "09:00-17:30\n23:00 \u2013 04:00",
+    "exampleNonMatches": "25:00-12:00\n9-5",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Time with Milliseconds",
+    "description": "Checks a 24-hour time with seconds and three fractional digits.",
+    "pattern": "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d\\.\\d{3})$",
+    "exampleMatches": "12:01:02.123\n00:00:00.000",
+    "exampleNonMatches": "12:30:00.1\n24:00:00.000",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Local Date and Time",
+    "description": "Checks a local HTML date-time value with optional seconds and no zone.",
+    "pattern": "^(?:[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5]\\d(?:\\.\\d{1,3})?)?)$",
+    "exampleMatches": "2025-01-01T09:30\n2024-02-29T22:01:03",
+    "exampleNonMatches": "2025-01-01T09:30Z\n2025-01-01 09:30",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Timestamp",
+    "description": "Checks space-separated date and time with optional fractional seconds.",
+    "pattern": "^(?:[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01]) (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d(?:\\.\\d{1,7})?)$",
+    "exampleMatches": "2025-12-31 23:59:59\n2024-01-01 01:02:03.456",
+    "exampleNonMatches": "2024-13-01 00:00:00\n2024-01-01T00:00:00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Date",
+    "description": "Checks an English IMF-style date with a GMT suffix by field format.",
+    "pattern": "^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?:0[1-9]|[12][0-9]|3[01]) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d GMT)$",
+    "exampleMatches": "Sun, 06 Nov 1994 08:49:37 GMT\nThu, 01 Jan 1970 00:00:00 GMT",
+    "exampleNonMatches": "01 Jan 1970\nSun, 06 Nov 1994 08:49:37 PST",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Message Date",
+    "description": "Checks a common email header date with a signed numeric offset.",
+    "pattern": "^(?:(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), )?(?:0[1-9]|[12][0-9]|3[01]) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d [+-]\\d{4})$",
+    "exampleMatches": "01 Jan 2025 12:00:00 +0000\nFri, 10 May 2024 09:00:00 -0400",
+    "exampleNonMatches": "01 Jan 2025 12:00:00 GMT\n01 Jan 2025",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Apache Log Timestamp",
+    "description": "Checks a bracketed access log date with numeric offset.",
+    "pattern": "^(?:\\[(?:0[1-9]|[12][0-9]|3[01])/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/[0-9]{4}:(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d [+-]\\d{4}\\])$",
+    "exampleMatches": "[10/Oct/2000:13:55:36 -0700]\n[01/Jan/2025:00:00:00 +0000]",
+    "exampleNonMatches": "10/Oct/2000\n[01/Jan/2025]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Syslog Timestamp",
+    "description": "Finds a classic month, space-padded day and time at line start.",
+    "pattern": "^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?: [1-9]|(?:0[1-9]|[12][0-9]|3[01])) (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d\\b",
+    "exampleMatches": "Jan  2 03:04:05 host\nDec 31 23:59:59",
+    "exampleNonMatches": "Jan 1 01:02:03\nJan 32 00:00:00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Date Interval",
+    "description": "Checks two slash-separated ISO calendar dates by shape.",
+    "pattern": "^(?:[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])/[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01]))$",
+    "exampleMatches": "2024-01-01/2024-02-01\n2026-12-31/2027-01-01",
+    "exampleNonMatches": "2025-01-01/20\n2025-01-01",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Week Duration",
+    "description": "Checks a duration expressed solely in weeks.",
+    "pattern": "^(?:P\\d+(?:\\.\\d+)?W)$",
+    "exampleMatches": "P2W\nP0.5W",
+    "exampleNonMatches": "P2D\n2W",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ISO Calendar Duration",
+    "description": "Checks a duration containing years or months and optional days.",
+    "pattern": "^(?:P(?:\\d+Y(?:\\d+M)?|\\d+M)(?:\\d+D)?)$",
+    "exampleMatches": "P1Y2M\nP6M3D",
+    "exampleNonMatches": "PT6M\nP2D",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Short Duration",
+    "description": "Checks a number with a compact time unit from nanoseconds to weeks.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)? ?(?:ns|us|\u00b5s|ms|s|min|h|d|wk))$",
+    "exampleMatches": "250ms\n1.5 h",
+    "exampleNonMatches": "ms\n2kg",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Hours and Minutes",
+    "description": "Checks a duration written in hours and minutes below sixty.",
+    "pattern": "^(?:\\d+h ?[0-5]?\\dm)$",
+    "exampleMatches": "2h 30m\n1h5m",
+    "exampleNonMatches": "1h60m\n45m",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SRT Subtitle Cue",
+    "description": "Checks two subtitle times with comma milliseconds and an arrow.",
+    "pattern": "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d,\\d{3} --> (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d,\\d{3})$",
+    "exampleMatches": "00:00:01,000 --> 00:00:03,500\n01:01:00,000 --> 01:02:00,000",
+    "exampleNonMatches": "00:01 --> 00:02\n00:00:01.000 --> 00:00:02.000",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Video Frame Timecode",
+    "description": "Checks hours, minutes, seconds and a frame number below 30.",
+    "pattern": "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5]\\d[:;][0-2]\\d)$",
+    "exampleMatches": "01:23:45:12\n00:00:59;29",
+    "exampleNonMatches": "01:23:45:30\n12:00:00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Calendar Event Start",
+    "description": "Checks an iCalendar DTSTART field with a compact date and time.",
+    "pattern": "^(?:DTSTART(?:;TZID=[\\w/+-]+)?:[0-9]{4}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])T(?:[01]\\d|2[0-3])(?:[0-5]\\d){2}Z?)$",
+    "exampleMatches": "DTSTART:20250101T090000Z\nDTSTART;TZID=Europe/Paris:20250201T140000",
+    "exampleNonMatches": "DTSTART:20251301\nDTEND:20250101T090000Z",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Recurring Event Frequency",
+    "description": "Finds a calendar recurrence frequency field.",
+    "pattern": "(?:^|[:;])FREQ=(?:SECONDLY|MINUTELY|HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY)(?=;|$)",
+    "exampleMatches": "RRULE:FREQ=DAILY;COUNT=5\nFREQ=MONTHLY",
+    "exampleNonMatches": "FREQ=OFTEN\nFREQUENCY=DAILY",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "UTC Zone Label",
+    "description": "Checks a GMT or UTC label with a signed hour offset up to 14 hours.",
+    "pattern": "^(?:(?:GMT|UTC)[+-](?:(?:0?\\d|1[0-3])(?::[0-5]\\d)?|14(?::00)?))$",
+    "exampleMatches": "UTC+5:30\nGMT-04",
+    "exampleNonMatches": "UTC+15\n+01:00",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Endpoint",
+    "description": "Checks a dotted IPv4 address and a one- to five-digit port field.",
+    "pattern": "^(?:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d):\\d{1,5})$",
+    "exampleMatches": "127.0.0.1:80\n10.1.2.3:443",
+    "exampleNonMatches": "300.0.0.1:80\nlocalhost:80",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Loopback",
+    "description": "Checks an IPv4 address in the 127/8 block.",
+    "pattern": "^(?:127(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})$",
+    "exampleMatches": "127.0.0.1\n127.1.2.3",
+    "exampleNonMatches": "128.0.0.1\n127.0.0.256",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Link Local",
+    "description": "Checks an address in the 169.254/16 block.",
+    "pattern": "^(?:169\\.254\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d))$",
+    "exampleMatches": "169.254.0.1\n169.254.255.254",
+    "exampleNonMatches": "169.253.0.1\n169.254.0.500",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Multicast",
+    "description": "Checks a dotted address in the multicast range 224\u2013239.",
+    "pattern": "^(?:(?:22[4-9]|23\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})$",
+    "exampleMatches": "224.0.0.1\n239.255.255.250",
+    "exampleNonMatches": "223.0.0.1\n240.0.0.0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Subnet Mask",
+    "description": "Checks a contiguous dotted decimal netmask including /0 and /32.",
+    "pattern": "^(?:(?:255\\.){3}(?:255|254|252|248|240|224|192|128|0)|(?:255\\.){2}(?:254|252|248|240|224|192|128|0)\\.0|255\\.(?:254|252|248|240|224|192|128|0)\\.0\\.0|(?:254|252|248|240|224|192|128|0)\\.0\\.0\\.0)$",
+    "exampleMatches": "255.255.255.0\n255.248.0.0",
+    "exampleNonMatches": "255.0.255.0\n255.255.127.0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4 Reverse DNS",
+    "description": "Checks a four-octet reverse lookup name with optional final dot.",
+    "pattern": "^(?:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){4}in-addr\\.arpa\\.?)$",
+    "exampleMatches": "1.0.0.127.in-addr.arpa\n8.8.8.8.in-addr.arpa.",
+    "exampleNonMatches": "256.0.0.1.in-addr.arpa\n1.2.in-addr.arpa",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv4-Mapped IPv6",
+    "description": "Checks an IPv4 address with the IPv6 mapped-address prefix.",
+    "pattern": "^(?:::[Ff]{4}:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d))$",
+    "exampleMatches": "::ffff:192.0.2.1\n::FFFF:127.0.0.1",
+    "exampleNonMatches": "::192.0.2.1\n::ffff:256.0.0.0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "IPv6 Network Prefix",
+    "description": "Checks a colon-containing IPv6 prefix by shape with a length of 0\u2013128.",
+    "pattern": "^(?:(?=[\\da-fA-F]*:)[\\da-fA-F:]{2,39}/(?:\\d|[1-9]\\d|1[01]\\d|12[0-8]))$",
+    "exampleMatches": "2001:db8::/32\n::/0",
+    "exampleNonMatches": "::/129\n192.0.2.0/24",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Bracketed IPv6 Endpoint",
+    "description": "Checks a bracketed colon-containing IPv6 form and numeric port by shape.",
+    "pattern": "^(?:\\[(?=[\\da-fA-F]*:)[\\da-fA-F:]{2,39}\\]:\\d{1,5})$",
+    "exampleMatches": "[::1]:80\n[2001:db8::1]:443",
+    "exampleNonMatches": "::1:80\n[host]:90",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cisco MAC Address",
+    "description": "Checks three groups of four hex digits separated by dots.",
+    "pattern": "^(?:[a-fA-F0-9]{4}(?:\\.[a-fA-F0-9]{4}){2})$",
+    "exampleMatches": "0011.2233.4455\nabcd.EF01.2345",
+    "exampleNonMatches": "00:11:22:33:44:55\n1234.5678",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "EUI-64 Address",
+    "description": "Checks eight hexadecimal bytes separated by colons.",
+    "pattern": "^(?:[a-fA-F0-9]{2}(?::[a-fA-F0-9]{2}){7})$",
+    "exampleMatches": "00:11:22:FF:FE:33:44:55\naa:bb:cc:dd:ee:ff:00:11",
+    "exampleNonMatches": "00:11:22:33:44:55\n00:11:22:33:44:55:66:GG",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "DNS Label",
+    "description": "Checks one ASCII host label up to 63 characters with no edge hyphens.",
+    "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)$",
+    "exampleMatches": "server-01\na",
+    "exampleNonMatches": "-host\nhost.",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Punycode Label",
+    "description": "Checks a lowercase xn-- label by syntax without decoding it.",
+    "pattern": "^(?:xn--[a-z0-9-]{0,58}[a-z0-9])$",
+    "exampleMatches": "xn--bcher-kva\nxn--caf-dma",
+    "exampleNonMatches": "xn--\nexample",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "DNS Service Name",
+    "description": "Checks a service and transport prefix followed by a domain.",
+    "pattern": "^(?:_[a-z0-9-]+\\._(?:tcp|udp|sctp)\\.(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}\\.?)$",
+    "exampleMatches": "_sip._tcp.example.org\n_dns._udp.test.net.",
+    "exampleNonMatches": "sip.example.org\n_sip._bad.test.net",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "DNS Record Type",
+    "description": "Checks a common uppercase DNS resource record type.",
+    "pattern": "^(?:A|AAAA|CNAME|MX|TXT|NS|PTR|SOA|SRV|CAA|DS|DNSKEY|NAPTR|TLSA|HTTPS|SVCB)$",
+    "exampleMatches": "AAAA\nCNAME",
+    "exampleNonMatches": "IPv4\nHTTP",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "DNS Mail Exchange Record",
+    "description": "Checks an MX record with priority and a fully qualified mail host.",
+    "pattern": "^(?:MX\\s+\\d{1,5}\\s+(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}\\.)$",
+    "exampleMatches": "MX 10 mail.example.org.\nMX 0 mx.test.io.",
+    "exampleNonMatches": "MX mail.example.org.\nA 10 mail.test.io.",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Autonomous System Number",
+    "description": "Checks an AS prefix and one to ten digits by format.",
+    "pattern": "^(?:AS[1-9]\\d{0,9})$",
+    "exampleMatches": "AS64496\nAS65536",
+    "exampleNonMatches": "AS0\n64500",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "VLAN Identifier",
+    "description": "Checks a decimal VLAN ID from 1 to 4094.",
+    "pattern": "^(?:[1-9]\\d{0,2}|[1-3]\\d{3}|40[0-8]\\d|409[0-4])$",
+    "exampleMatches": "1\n4094",
+    "exampleNonMatches": "0\n4095",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Network Interface Name",
+    "description": "Checks common Linux Ethernet, wireless, bridge and loopback names.",
+    "pattern": "^(?:lo|(?:eth|wlan|br|tun|tap)\\d+|(?:en|wl)(?:p\\d+s\\d+(?:f\\d+)?|s\\d+|x[a-fA-F0-9]{12}))$",
+    "exampleMatches": "enp3s0\nwlan0",
+    "exampleNonMatches": "ethernet\nenp",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SSH Destination",
+    "description": "Checks a user and a simple host with optional SSH scheme.",
+    "pattern": "^(?:(?:ssh://)?[a-z_][\\w.-]*@[\\w-]+(?:\\.[\\w-]+)*(?::\\d+)?)$",
+    "exampleMatches": "user@server\nssh://dev@host:22",
+    "exampleNonMatches": "ssh://host\nuser@host:path",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "LDAP Distinguished Name",
+    "description": "Checks a sequence of simple unescaped directory attributes.",
+    "pattern": "^(?:(?:CN|OU|DC|O|C|UID)=[^,=]+(?:, *(?:CN|OU|DC|O|C|UID)=[^,=]+)+)$",
+    "exampleMatches": "CN=Sam,OU=Team,DC=test\nDC=example,DC=org",
+    "exampleNonMatches": "CN=Sam\nDC=test,foo",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "LDAP URL",
+    "description": "Checks an LDAP or LDAPS endpoint with optional path.",
+    "pattern": "^(?:ldaps?://[\\w.-]+(?::\\d+)?(?:/\\S*)?)$",
+    "exampleMatches": "ldap://host:389\nldaps://dir/DC=example",
+    "exampleNonMatches": "http://dir\nldap:///x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Magnet Link",
+    "description": "Checks a BitTorrent magnet URI beginning with a hex or Base32 info hash.",
+    "pattern": "^(?:magnet:\\?xt=urn:btih:(?:[a-fA-F0-9]{40}|[A-Z2-7]{32})(?:&\\S*)?)$",
+    "exampleMatches": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567\nmagnet:?xt=urn:btih:ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
+    "exampleNonMatches": "magnet:?xt=urn:btih:123\nmagnet:abc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URN Identifier",
+    "description": "Checks a URN namespace and nonempty namespace-specific string.",
+    "pattern": "^(?:urn:[A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9]:\\S+)$",
+    "exampleMatches": "urn:isbn:9780306406157\nurn:example:a:b",
+    "exampleNonMatches": "urn:x:abc\nurn:test:",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Protocol Relative URL",
+    "description": "Checks a double-slash host reference with optional path.",
+    "pattern": "^(?://[\\w.-]+(?::\\d+)?(?:[/?#]\\S*)?)$",
+    "exampleMatches": "//cdn.example.org/app.js\n//localhost:3000",
+    "exampleNonMatches": "/path\nhttps://example.org",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Authority",
+    "description": "Finds the authority after a URI scheme and two slashes.",
+    "pattern": "^[a-zA-Z][\\w+.-]*://([^/?#\\s]+)",
+    "exampleMatches": "https://example.org:443/a\nftp://host/file",
+    "exampleNonMatches": "mailto:x@host\nhttps:///a",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Path Segment",
+    "description": "Checks one nonempty URL path component with valid percent escapes.",
+    "pattern": "^(?:(?:[A-Za-z0-9._!$&'()*+,;=:@\\x7e-]|%[a-fA-F0-9]{2})+)$",
+    "exampleMatches": "a%20b\nitem-42",
+    "exampleNonMatches": "one/two\nbad%2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "File URI",
+    "description": "Checks a local file URI with three slashes and a nonempty path.",
+    "pattern": "^(?:file:///[^\\s?#]+)$",
+    "exampleMatches": "file:///C:/Temp/a.txt\nfile:///home/user/doc",
+    "exampleNonMatches": "file://host/path\n/tmp/test",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Geographic URI",
+    "description": "Checks a geo link with signed decimal coordinates and optional altitude by shape.",
+    "pattern": "^(?:geo:-?\\d+(?:\\.\\d+)?,-?\\d+(?:\\.\\d+)?(?:,-?\\d+(?:\\.\\d+)?)?)$",
+    "exampleMatches": "geo:39.96,-83.0\ngeo:1,2,30",
+    "exampleNonMatches": "geo:1\n1,2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SMS Link",
+    "description": "Checks an SMS URI with a number and optional message body.",
+    "pattern": "^(?:sms:\\+?\\d+(?:\\?body=\\S*)?)$",
+    "exampleMatches": "sms:5550123\nsms:+14155550123?body=Hello",
+    "exampleNonMatches": "tel:123\nsms:abc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Response Line",
+    "description": "Checks an HTTP version, three-digit status and optional reason.",
+    "pattern": "^(?:HTTP/(?:1\\.[01]|2|3) [1-5]\\d\\d(?: [^\\r\\n]+)?)$",
+    "exampleMatches": "HTTP/1.1 200 OK\nHTTP/2 404",
+    "exampleNonMatches": "200 OK\nHTTP/2 600",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Method",
+    "description": "Checks a standard uppercase HTTP request method.",
+    "pattern": "^(?:GET|HEAD|POST|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH)$",
+    "exampleMatches": "PATCH\nGET",
+    "exampleNonMatches": "FETCH\npost",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Version",
+    "description": "Checks a commonly used HTTP version token.",
+    "pattern": "^(?:HTTP/(?:0\\.9|1\\.[01]|2(?:\\.0)?|3(?:\\.0)?))$",
+    "exampleMatches": "HTTP/1.1\nHTTP/2",
+    "exampleNonMatches": "HTTPS/1.1\nHTTP/4",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Content Length Header",
+    "description": "Checks a decimal HTTP body length.",
+    "pattern": "^(?:Content-Length: *\\d+)$",
+    "exampleMatches": "Content-Length: 0\nContent-Length:123",
+    "exampleNonMatches": "Content-Length: -1\nContent-Length: 2KB",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Content Range Header",
+    "description": "Checks a byte interval and resource size or wildcard.",
+    "pattern": "^(?:Content-Range: bytes \\d+-\\d+/(?:\\d+|\\*))$",
+    "exampleMatches": "Content-Range: bytes 0-99/200\nContent-Range: bytes 10-20/*",
+    "exampleNonMatches": "bytes=0-99\nContent-Range: 0-99",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cache Lifetime",
+    "description": "Finds a max-age directive in a header value.",
+    "pattern": "\\bmax-age=(\\d+)(?=,|$)",
+    "exampleMatches": "public, max-age=300\nmax-age=0, private",
+    "exampleNonMatches": "max-age=-1\nmaxage=30",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Quality Value",
+    "description": "Checks a q weight from zero to one with up to three decimals.",
+    "pattern": "^(?:q=(?:0(?:\\.\\d{1,3})?|1(?:\\.0{1,3})?))$",
+    "exampleMatches": "q=0.75\nq=1",
+    "exampleNonMatches": "q=1.01\nq=0.1234",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Media Type Wildcard",
+    "description": "Checks a wildcard media range for HTTP negotiation.",
+    "pattern": "^(?:(?:\\*|[a-z][a-z0-9-]*)/\\*)$",
+    "exampleMatches": "image/*\n*/*",
+    "exampleNonMatches": "image/png\n*/json",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Character Set Parameter",
+    "description": "Finds a quoted or bare charset name in a media type.",
+    "pattern": "\\bcharset=(?:\"([\\w.-]+)\"|([\\w.-]+))",
+    "exampleMatches": "text/html; charset=UTF-8\ncharset=\"iso-8859-1\"",
+    "exampleNonMatches": "charset=\nencoding=UTF-8",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Multipart Boundary",
+    "description": "Finds a multipart boundary parameter with a simple quoted or bare token.",
+    "pattern": "\\bboundary=(?:\"([^\"]+)\"|([^;\\s\"]+))",
+    "exampleMatches": "boundary=abc123\nmultipart/form-data; boundary=\"xyz\"",
+    "exampleNonMatches": "boundary=\nmarker=x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Attachment Filename",
+    "description": "Finds a quoted filename parameter in a response header.",
+    "pattern": "\\bfilename=\"([^\"\\r\\n]+)\"",
+    "exampleMatches": "attachment; filename=\"a.pdf\"\nfilename=\"my file.txt\"",
+    "exampleNonMatches": "filename=a.txt\nfilename=\"\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Redirect Location",
+    "description": "Checks a Location field pointing to a web URL or rooted path.",
+    "pattern": "^(?:Location: *(?:https?://|/)\\S+)$",
+    "exampleMatches": "Location: /new\nLocation: https://example.org",
+    "exampleNonMatches": "Location: missing\nLocation:",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Web Origin",
+    "description": "Checks a web origin with no path, query or fragment.",
+    "pattern": "^(?:https?://[A-Za-z0-9.-]+(?::\\d{1,5})?)$",
+    "exampleMatches": "https://example.com\nhttp://localhost:3000",
+    "exampleNonMatches": "https://example.com/a\nftp://host",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cookie SameSite Policy",
+    "description": "Finds a named SameSite attribute.",
+    "pattern": "\\bSameSite=(?:Strict|Lax|None)(?=;|$)",
+    "exampleMatches": "SameSite=Lax\nid=1; SameSite=None; Secure",
+    "exampleNonMatches": "SameSite=Yes\nSameSite=",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTTP Link Relation",
+    "description": "Checks a simple angle-bracket link with a quoted relation.",
+    "pattern": "^(?:<([^>]+)>; *rel=\"([\\w.-]+)\")$",
+    "exampleMatches": "</next>; rel=\"next\"\n<a>;rel=\"prev\"",
+    "exampleNonMatches": "<a>\na; rel=next",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Pagination Parameter",
+    "description": "Finds a positive page number in a URL query.",
+    "pattern": "[?&]page=([1-9]\\d*)(?=&|#|$)",
+    "exampleMatches": "?page=1\n/a?q=b&page=23",
+    "exampleNonMatches": "?page=0\n?page=a",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Campaign Tracking Parameter",
+    "description": "Finds a common UTM key with a nonempty value.",
+    "pattern": "[?&]utm_(?:source|medium|campaign|term|content|id)=([^&#\\s]+)",
+    "exampleMatches": "?utm_source=email\n&utm_campaign=winter",
+    "exampleNonMatches": "?utm_other=a\n?utm_id=",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URL Route Placeholder",
+    "description": "Finds a colon-prefixed named path parameter.",
+    "pattern": "(?:^|/):([A-Za-z_]\\w*)(?=/|$)",
+    "exampleMatches": "/users/:id\n:org/repos/:name",
+    "exampleNonMatches": "/user/42\n/:2bad",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "URI Template Variable",
+    "description": "Finds a simple brace-delimited URI expansion with optional operator.",
+    "pattern": "\\{[+#./;?&]?[A-Za-z_][\\w.-]*(?:,[\\w.-]+)*\\}",
+    "exampleMatches": "/users/{id}\n/search{?q,page}",
+    "exampleNonMatches": "{2id}\n{bad name}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Message ID",
+    "description": "Checks an angle-bracketed message ID with a dotted host.",
+    "pattern": "^(?:<[^<>\\s@]+@(?:[a-zA-Z0-9-]+\\.)+[A-Za-z]{2,}>)$",
+    "exampleMatches": "<abc.123@example.org>\n<42@mx.test.io>",
+    "exampleNonMatches": "a@example.org\n<abc>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Reply Prefix",
+    "description": "Finds one or more common reply prefixes at the start of a subject.",
+    "pattern": "^(?:[Rr][Ee](?:\\[\\d+\\])?:\\s*)+",
+    "exampleMatches": "Re: Plans\nRE[2]: Notes",
+    "exampleNonMatches": "Fwd: Plans\nReport",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Forward Prefix",
+    "description": "Finds a common forwarded-message subject prefix.",
+    "pattern": "^[Ff][Ww][Dd]?:\\s*",
+    "exampleMatches": "Fwd: Agenda\nFW: Test",
+    "exampleNonMatches": "Re: Update\nForward",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "MIME Encoded Word",
+    "description": "Finds an encoded mail header word using B or Q encoding.",
+    "pattern": "\\=\\?[\\w.-]+\\?[BbQq]\\?[^?\\s]+\\?=",
+    "exampleMatches": "=?UTF-8?B?SGk=?=\n=?us-ascii?Q?Hello?=",
+    "exampleNonMatches": "=?UTF-8?X?abc?=\nUTF-8",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Recipient List",
+    "description": "Checks two or more simple addresses separated by commas or semicolons.",
+    "pattern": "^(?:[^\\s@,;]+@[^\\s@,;]+\\.[A-Za-z]{2,}(?:[,;] *[^\\s@,;]+@[^\\s@,;]+\\.[A-Za-z]{2,})+)$",
+    "exampleMatches": "a@x.io,b@y.io\nx@a.org; y@b.net",
+    "exampleNonMatches": "x@a.org\na@x.io,b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Email Domain",
+    "description": "Finds the domain portion of a simple address at the end of a line.",
+    "pattern": "@((?:[a-zA-Z0-9-]+\\.)+[A-Za-z]{2,})$",
+    "exampleMatches": "dev@example.org\nsales@shop.test.io",
+    "exampleNonMatches": "dev@local\nexample.org",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Gravatar URL",
+    "description": "Checks a Gravatar avatar path with a 32-digit hex identifier.",
+    "pattern": "^(?:https?://(?:www\\.|secure\\.)?gravatar\\.com/avatar/[a-fA-F0-9]{32}(?:\\?\\S*)?)$",
+    "exampleMatches": "https://gravatar.com/avatar/0123456789abcdef0123456789abcdef\nhttps://secure.gravatar.com/avatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?s=80",
+    "exampleNonMatches": "https://gravatar.com/avatar/1\nhttps://example.org/avatar/42",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "GitHub Issue URL",
+    "description": "Checks a numbered issue or pull request on GitHub.",
+    "pattern": "^(?:https://github\\.com/[\\w.-]+/[\\w.-]+/(?:issues|pull)/[1-9]\\d*/?)$",
+    "exampleMatches": "https://github.com/a/b/issues/7\nhttps://github.com/org/app/pull/42",
+    "exampleNonMatches": "https://github.com/a/b\nhttps://github.com/a/b/issues/new",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "LinkedIn Profile URL",
+    "description": "Checks a public LinkedIn personal profile link.",
+    "pattern": "^(?:https://(?:www\\.)?linkedin\\.com/in/[\\w-]+/?)$",
+    "exampleMatches": "https://linkedin.com/in/jane\nhttps://www.linkedin.com/in/dev-42/",
+    "exampleNonMatches": "https://linkedin.com/company/demo\nhttps://linkedin.com/in/",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "YouTube Playlist Link",
+    "description": "Finds a playlist identifier in a YouTube URL.",
+    "pattern": "(?:youtube\\.com|youtu\\.be)/[^\\s#]*?[?&]list=([\\w-]+)",
+    "exampleMatches": "https://youtube.com/playlist?list=PL123\nyoutu.be/abc?x=1&list=PLabc",
+    "exampleNonMatches": "youtube.com/watch?v=abc\nexample.org/?list=123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Reddit Community",
+    "description": "Finds a subreddit reference with an ASCII name.",
+    "pattern": "(?:^|[ /])r/([A-Za-z0-9_]{2,21})\\b",
+    "exampleMatches": "r/rust\n/r/dotnet",
+    "exampleNonMatches": "u/name\nr/!",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Opening Tag",
+    "description": "Finds a lowercase opening tag and captures its name.",
+    "pattern": "<([a-z][\\w-]*)(?:\\s+[^<>]*)?>",
+    "exampleMatches": "<div>\n<img src=\"a\">",
+    "exampleNonMatches": "</div>\n<3>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Closing Tag",
+    "description": "Finds a closing element name with an optional namespace.",
+    "pattern": "</([A-Za-z][\\w:.-]*)\\s*>",
+    "exampleMatches": "</p>\n</svg:path>",
+    "exampleNonMatches": "<p>\n</>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Self-Closing Tag",
+    "description": "Finds an empty XML-style element.",
+    "pattern": "<[A-Za-z_][\\w:.-]*(?:\\s+[^<>]*?)?\\s*/>",
+    "exampleMatches": "<br/>\n<img src=\"a\" />",
+    "exampleNonMatches": "<div>\n</div>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Heading",
+    "description": "Finds a paired lowercase heading at the same level from one to six.",
+    "pattern": "<h([1-6])\\b[^>]*>([\\s\\S]*?)</h\\1>",
+    "exampleMatches": "<h1>Title</h1>\n<h6 id=\"x\">End</h6>",
+    "exampleNonMatches": "<h7>A</h7>\n<h2>A</h3>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Link Target",
+    "description": "Finds a quoted href on a lowercase anchor.",
+    "pattern": "<a\\s+[^<>]*?\\bhref\\s*=\\s*([\"'])(.*?)\\1",
+    "exampleMatches": "<a href=\"/home\">\n<a id=\"x\" href='a'>",
+    "exampleNonMatches": "<a name=\"x\">\n<link href=\"a\">",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Image Source",
+    "description": "Finds a quoted src on a lowercase image element.",
+    "pattern": "<img\\s+[^<>]*?\\bsrc\\s*=\\s*([\"'])(.*?)\\1",
+    "exampleMatches": "<img src=\"pic.png\">\n<img alt=\"a\" src='b'>",
+    "exampleNonMatches": "<img alt=\"x\">\n<script src=\"a\">",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Data Attribute",
+    "description": "Finds a lowercase custom data attribute with a quoted value.",
+    "pattern": "\\bdata-([a-z][\\w-]*)=([\"'])(.*?)\\2",
+    "exampleMatches": "data-id=\"4\"\ndata-user-name='Sam'",
+    "exampleNonMatches": "data=\"x\"\ndata-id=4",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Boolean Attribute",
+    "description": "Finds a common standalone boolean attribute inside a tag.",
+    "pattern": "\\s(?:disabled|checked|selected|required|readonly|multiple|autofocus)(?=[\\s/>])",
+    "exampleMatches": "<input checked>\n<select multiple >",
+    "exampleNonMatches": "<input value=\"x\">\n<input unchecked>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Title",
+    "description": "Finds the contents of a lowercase document title element.",
+    "pattern": "<title\\b[^>]*>([^<]*)</title>",
+    "exampleMatches": "<title>Home</title>\n<title lang=\"en\">FAQ</title>",
+    "exampleNonMatches": "<title>Open\n<h1>Home</h1>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "XML CDATA Section",
+    "description": "Finds a complete CDATA block including line breaks.",
+    "pattern": "<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>",
+    "exampleMatches": "<![CDATA[x < y]]>\n<![CDATA[]]>",
+    "exampleNonMatches": "<![CDATA[open\n<!-- comment -->",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "XML Namespace Declaration",
+    "description": "Finds a quoted default or prefixed namespace binding.",
+    "pattern": "\\bxmlns(?::[\\w.-]+)?=([\"'])([^\"']+)\\1",
+    "exampleMatches": "xmlns=\"urn:demo\"\nxmlns:x='urn:x'",
+    "exampleNonMatches": "xmlns=foo\nxml:lang=\"en\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "XML Processing Instruction",
+    "description": "Finds a complete processing instruction other than the XML declaration.",
+    "pattern": "<\\?(?![Xx][Mm][Ll](?:\\s|\\?))[\\w:.-]+(?:\\s+[\\s\\S]*?)?\\?>",
+    "exampleMatches": "<?app test?>\n<?xml-stylesheet href=\"a\"?>",
+    "exampleNonMatches": "<?xml version=\"1.0\"?>\n<?open",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS ID Selector",
+    "description": "Checks a simple hash-prefixed ASCII identifier.",
+    "pattern": "^(?:#-?[A-Za-z_][\\w-]*)$",
+    "exampleMatches": "#header\n#item-2",
+    "exampleNonMatches": ".header\n#2item",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Attribute Selector",
+    "description": "Checks a simple attribute selector with optional quoted comparison.",
+    "pattern": "^(?:\\[[\\w-]+(?:[\\x7e|^$*]?=(?:\"[^\"]*\"|'[^']*'))?\\])$",
+    "exampleMatches": "[disabled]\n[type=\"text\"]",
+    "exampleNonMatches": "type=\"text\"\n[]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Pseudo-Class",
+    "description": "Checks a single-colon pseudo-class with optional simple arguments.",
+    "pattern": "^(?::[a-z][a-z-]*(?:\\([^()]*\\))?)$",
+    "exampleMatches": ":hover\n:nth-child(2n+1)",
+    "exampleNonMatches": "::before\nhover",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Pseudo-Element",
+    "description": "Checks a double-colon lowercase pseudo-element name.",
+    "pattern": "^(?:::[a-z][a-z-]*)$",
+    "exampleMatches": "::after\n::first-line",
+    "exampleNonMatches": ":hover\n::2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Variable Reference",
+    "description": "Checks a var function with optional simple fallback.",
+    "pattern": "^(?:var\\(\\s*--[\\w-]+(?:\\s*,\\s*[^()]+)?\\s*\\))$",
+    "exampleMatches": "var(--primary)\nvar(--gap, 1rem)",
+    "exampleNonMatches": "var(color)\n--gap",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Alpha Hex Color",
+    "description": "Checks four or eight hexadecimal digits after a hash.",
+    "pattern": "^(?:#(?:[a-fA-F0-9]{4}|[a-fA-F0-9]{8}))$",
+    "exampleMatches": "#abcd\n#FF880080",
+    "exampleNonMatches": "#abc\n12345678",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS RGBA Color",
+    "description": "Checks three byte values and an alpha from zero to one in comma syntax.",
+    "pattern": "^(?:rgba\\(\\s*(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*){3}(?:0|0?\\.\\d+|1(?:\\.0+)?)\\s*\\))$",
+    "exampleMatches": "rgba(0,0,0,.5)\nrgba(255, 0, 1, 1)",
+    "exampleNonMatches": "rgba(0,0,256,0)\nrgba(1,2,3,2)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS HSL Color",
+    "description": "Checks an integer hue and two integer percentages up to 100.",
+    "pattern": "^(?:hsl\\(\\s*-?\\d+(?:\\s*,\\s*(?:100|\\d{1,2})%){2}\\s*\\))$",
+    "exampleMatches": "hsl(120,50%,25%)\nhsl(0, 0%, 100%)",
+    "exampleNonMatches": "hsl(0,101%,0%)\nhsl(0,1,2)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Important Flag",
+    "description": "Finds a trailing priority marker with an optional semicolon.",
+    "pattern": "!\\s*important\\s*;?\\s*$",
+    "exampleMatches": "color:red!important;\ndisplay:none ! important",
+    "exampleNonMatches": "important\n!important x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Media Query",
+    "description": "Finds a min-width or max-width condition in common units.",
+    "pattern": "\\((?:min|max)-width:\\s*\\d+(?:\\.\\d+)?(?:px|em|rem)\\)",
+    "exampleMatches": "@media (min-width: 768px)\n(max-width:40em)",
+    "exampleNonMatches": "(width: 20px)\n(min-width: 5)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Transform Rotation",
+    "description": "Checks a rotate call with an angle unit.",
+    "pattern": "^(?:rotate\\(\\s*-?\\d+(?:\\.\\d+)?(?:deg|rad|turn|grad)\\s*\\))$",
+    "exampleMatches": "rotate(90deg)\nrotate(0.5turn)",
+    "exampleNonMatches": "rotate(45)\nscale(2)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Grid Fraction",
+    "description": "Checks a nonnegative fractional grid track size.",
+    "pattern": "^(?:\\d+(?:\\.\\d+)?fr)$",
+    "exampleMatches": "1fr\n2.5fr",
+    "exampleNonMatches": "1rem\nfr",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Unicode Escape",
+    "description": "Checks a backslash followed by one to six hexadecimal digits.",
+    "pattern": "^(?:\\\\[a-fA-F0-9]{1,6})$",
+    "exampleMatches": "\\26\n\\0000A9",
+    "exampleNonMatches": "\\XYZ\n\\1234567",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SVG View Box",
+    "description": "Finds a four-number viewBox attribute in double quotes.",
+    "pattern": "viewBox=\"-?\\d+(?:\\.\\d+)?(?:[ ,]+-?\\d+(?:\\.\\d+)?){3}\"",
+    "exampleMatches": "viewBox=\"0 0 24 24\"\nviewBox=\"-1,-1,2,2\"",
+    "exampleNonMatches": "viewBox=\"0 1\"\nwidth=\"24\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SVG Path Move",
+    "description": "Finds a leading absolute or relative move command with two coordinates.",
+    "pattern": "^[Mm]\\s*-?\\d+(?:\\.\\d+)?[ ,]+-?\\d+(?:\\.\\d+)?",
+    "exampleMatches": "M0 0L5 5\nm 10,-2",
+    "exampleNonMatches": "L1 2\nM0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "XPath Attribute Predicate",
+    "description": "Finds a simple equality predicate on an XML attribute.",
+    "pattern": "\\[@([\\w:.-]+)=([\"'])(.*?)\\2\\]",
+    "exampleMatches": "//item[@id=\"7\"]\n[@name='abc']",
+    "exampleNonMatches": "[id=\"7\"]\n[@id]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "HTML Numeric Reference",
+    "description": "Finds a decimal or hex numeric character reference.",
+    "pattern": "&#(?:\\d+|[xX][a-fA-F0-9]+);",
+    "exampleMatches": "&#169;\n&#x1F600;",
+    "exampleNonMatches": "&copy;\n&#xyz;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSS Comment Directive",
+    "description": "Finds a source map URL in a CSS block comment.",
+    "pattern": "/\\*#\\s*sourceMappingURL=(\\S+?)\\s*\\*/",
+    "exampleMatches": "/*# sourceMappingURL=a.map */\n/*#sourceMappingURL=b.css.map*/",
+    "exampleNonMatches": "/* note */\n//# sourceMappingURL=a.map",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Ordered Item",
+    "description": "Checks a numbered list marker followed by text.",
+    "pattern": "^(?: {0,3}\\d{1,9}[.)] +\\S.*)$",
+    "exampleMatches": "1. Start\n12) Finish",
+    "exampleNonMatches": "1.Start\na. Text",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Bullet Item",
+    "description": "Checks an unordered list marker and text.",
+    "pattern": "^(?: {0,3}[-+*] +\\S.*)$",
+    "exampleMatches": "- Item\n* Next",
+    "exampleNonMatches": "1. Item\n*bold*",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Horizontal Rule",
+    "description": "Checks three or more identical Markdown rule markers with optional spaces.",
+    "pattern": "^(?: {0,3}([-*_])(?: *\\1){2,} *)$",
+    "exampleMatches": "---\n* * *",
+    "exampleNonMatches": "--\n-*-",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Code Fence",
+    "description": "Checks a backtick or tilde fence with an optional language label.",
+    "pattern": "^(?: {0,3}(?:\\x60{3,}|\\x7e{3,}) *[\\w+.#-]* *)$",
+    "exampleMatches": "```js\n````",
+    "exampleNonMatches": "``x\ncode",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Reference Definition",
+    "description": "Checks a label and a nonempty link destination.",
+    "pattern": "^(?: {0,3}\\[([^\\]]+)\\]: +(\\S+))$",
+    "exampleMatches": "[docs]: /help\n[1]: https://example.org",
+    "exampleNonMatches": "[x](url)\n[]: url",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Reference Link",
+    "description": "Finds a bracketed label followed by a reference ID.",
+    "pattern": "\\[([^\\]]+)\\]\\[([^\\]]*)\\]",
+    "exampleMatches": "[Docs][d]\n[Home][]",
+    "exampleNonMatches": "[Docs](d)\n[docs]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Footnote",
+    "description": "Finds a footnote marker with a caret and identifier.",
+    "pattern": "\\[\\^([\\w-]+)\\]",
+    "exampleMatches": "Text[^1]\n[^note-a]: test",
+    "exampleNonMatches": "[1]\n[^]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Table Divider",
+    "description": "Checks two or more pipe-separated alignment cells.",
+    "pattern": "^(?:\\|? *:?-{3,}:? *(?:\\| *:?-{3,}:? *)+\\|?)$",
+    "exampleMatches": "| --- | :---: |\n---|---:",
+    "exampleNonMatches": "| a | b |\n---",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Markdown Auto Link",
+    "description": "Finds a web address enclosed in angle brackets.",
+    "pattern": "<https?://[^<>\\s]+>",
+    "exampleMatches": "<https://example.org>\n<http://host/x>",
+    "exampleNonMatches": "https://example.org\n<host>",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Wiki Link",
+    "description": "Finds a double-bracket link with an optional display label.",
+    "pattern": "\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]",
+    "exampleMatches": "[[Home]]\n[[Page|Title]]",
+    "exampleNonMatches": "[Page]\n[[]]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "LaTeX Command",
+    "description": "Finds a backslash-prefixed alphabetic command with optional star.",
+    "pattern": "\\\\[A-Za-z]+\\*?",
+    "exampleMatches": "\\section{Intro}\n\\alpha",
+    "exampleNonMatches": "alpha\n\\123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "LaTeX Inline Math",
+    "description": "Finds a nonempty inline expression delimited by single dollar signs.",
+    "pattern": "(?<!\\$)\\$([^$\\r\\n]+)\\$(?!\\$)",
+    "exampleMatches": "$x+y$\nCost $x$ now",
+    "exampleNonMatches": "$$x$$\n$x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Bibliography Citation",
+    "description": "Finds a LaTeX citation with one or more comma-separated keys.",
+    "pattern": "\\\\cite[tp]?\\{[\\w:.-]+(?:,\\s*[\\w:.-]+)*\\}",
+    "exampleMatches": "\\cite{smith2020}\n\\citep{a,b}",
+    "exampleNonMatches": "\\cite{}\n\\ref{x}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "BBCode Tag Pair",
+    "description": "Finds a simple lowercase BBCode element with matching close tag.",
+    "pattern": "\\[([a-z]+)(?:=[^\\]]+)?\\]([\\s\\S]*?)\\[/\\1\\]",
+    "exampleMatches": "[b]Hi[/b]\n[url=x]link[/url]",
+    "exampleNonMatches": "[b]Hi[/i]\n[b]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Consecutive Punctuation",
+    "description": "Finds a run of two or more exclamation or question marks.",
+    "pattern": "[!?]{2,}",
+    "exampleMatches": "Really?!\nWow!!!",
+    "exampleNonMatches": "Yes!\nWait...",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Ellipsis",
+    "description": "Finds three full stops or a single ellipsis character.",
+    "pattern": "\\.{3}|\u2026",
+    "exampleMatches": "Wait...\nMore\u2026",
+    "exampleNonMatches": "End.\nTwo..",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unmatched Opening Quote",
+    "description": "Checks a line beginning with a double quote and no unescaped closing quote.",
+    "pattern": "^(?:\"(?:[^\"\\\\\\r\\n]|\\\\.)*)$",
+    "exampleMatches": "\"open\n\"say \\\"Hi",
+    "exampleNonMatches": "\"done\"\nplain",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Curly Quoted Text",
+    "description": "Finds text between typographic double quotation marks.",
+    "pattern": "\u201c([^\u201d]+)\u201d",
+    "exampleMatches": "\u201chello\u201d\nSay \u201cyes\u201d",
+    "exampleNonMatches": "\"test\"\n\u201copen",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Em Dash Aside",
+    "description": "Finds a passage enclosed by em dashes.",
+    "pattern": "\u2014([^\u2014]+)\u2014",
+    "exampleMatches": "A\u2014brief\u2014note\n\u2014hello\u2014",
+    "exampleNonMatches": "a-b-c\none\u2014",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Word with Apostrophe",
+    "description": "Finds a simple contraction or possessive with a straight or curly apostrophe.",
+    "pattern": "\\b[A-Za-z]+['\u2019][A-Za-z]+\\b",
+    "exampleMatches": "can't\nSam\u2019s",
+    "exampleNonMatches": "cant\ncats'",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "English Possessive",
+    "description": "Finds a possessive word ending in apostrophe-s or plural s-apostrophe.",
+    "pattern": "\\b[A-Za-z]+(?:['\u2019]s\\b|s['\u2019](?!\\w))",
+    "exampleMatches": "Sam's car\ndogs\u2019 toys",
+    "exampleNonMatches": "can't\ndogs",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Vowel Start",
+    "description": "Checks an ASCII word beginning with a vowel.",
+    "pattern": "^(?:[AEIOUaeiou][A-Za-z]*)$",
+    "exampleMatches": "Apple\norange",
+    "exampleNonMatches": "berry\n1apple",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "All Vowels Present",
+    "description": "Checks a lowercase word containing each of the five vowels.",
+    "pattern": "^(?:(?=.*a)(?=.*e)(?=.*i)(?=.*o)(?=.*u)[a-z]+)$",
+    "exampleMatches": "education\nfacetious",
+    "exampleNonMatches": "hello\naudio",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Isogram",
+    "description": "Checks a lowercase word with no repeated letter.",
+    "pattern": "^(?:(?!.*([a-z]).*\\1)[a-z]+)$",
+    "exampleMatches": "lamp\nbrick",
+    "exampleNonMatches": "letter\napple",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Doubled Letter",
+    "description": "Finds two identical adjacent ASCII letters.",
+    "pattern": "([A-Za-z])\\1",
+    "exampleMatches": "book\nletter",
+    "exampleNonMatches": "team\n1233",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Repeated Text Separated by an Escaped Newline",
+    "description": "Checks two identical nonempty phrases separated by a literal escaped newline.",
+    "pattern": "^(?:(.+)\\\\n\\1)$",
+    "exampleMatches": "hello\\nhello\na b\\na b",
+    "exampleNonMatches": "one\\ntwo\naa",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Consecutive Duplicate Digits",
+    "description": "Finds two identical neighboring decimal digits.",
+    "pattern": "(\\d)\\1",
+    "exampleMatches": "100\n77",
+    "exampleNonMatches": "121\nbook",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Single Repeated Digit",
+    "description": "Checks an entire number made of two or more copies of one digit.",
+    "pattern": "^(?:(\\d)\\1+)$",
+    "exampleMatches": "000\n7777",
+    "exampleNonMatches": "121\n7",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Alternating Binary Digits",
+    "description": "Checks a bit string of length two or more with no adjacent equal bits.",
+    "pattern": "^(?:(?!.*(?:00|11))[01]{2,})$",
+    "exampleMatches": "0101\n101",
+    "exampleNonMatches": "110\n0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "ASCII Control Escape",
+    "description": "Finds a printable backslash token for a common control character.",
+    "pattern": "\\\\[abfnrtv]",
+    "exampleMatches": "line\\nend\n\\t",
+    "exampleNonMatches": "\\x41\n\\q",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Using Directive",
+    "description": "Checks a namespace import with an optional global modifier.",
+    "pattern": "^(?:\\s*(?:global\\s+)?using\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\s*;)$",
+    "exampleMatches": "using System;\nglobal using My.App;",
+    "exampleNonMatches": "using (x)\nimport System;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Auto Property",
+    "description": "Finds a simple public auto-property with set or init.",
+    "pattern": "public\\s+[\\w.?]+\\s+[A-Za-z_][A-Za-z0-9_]*\\s*\\{\\s*get;\\s*(?:set|init);\\s*\\}",
+    "exampleMatches": "public int Id { get; set; }\npublic string? Name {get;init;}",
+    "exampleNonMatches": "public int Id;\npublic int Id { get; }",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Attribute",
+    "description": "Finds a simple bracketed attribute with optional arguments.",
+    "pattern": "\\[[A-Z]\\w*(?:\\([^()\\]]*\\))?\\]",
+    "exampleMatches": "[Required]\n[MaxLength(10)]",
+    "exampleNonMatches": "[abc]\n@Required",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Interpolated String",
+    "description": "Finds a dollar-prefixed quoted string containing an interpolation.",
+    "pattern": "\\$\"[^\"\\r\\n]*\\{[^{}\"]+\\}[^\"\\r\\n]*\"",
+    "exampleMatches": "$\"Hello {name}\"\n$\"{x:00}\"",
+    "exampleNonMatches": "\"Hello {name}\"\n$\"plain\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Verbatim String",
+    "description": "Checks an at-prefixed string with doubled quotes for escaping.",
+    "pattern": "^(?:@\"(?:[^\"]|\"\")*\")$",
+    "exampleMatches": "@\"C:\\Temp\"\n@\"say \"\"Hi\"\"\"",
+    "exampleNonMatches": "\"text\"\n@\"open",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Nullable Type",
+    "description": "Checks a simple optionally qualified type ending in a question mark.",
+    "pattern": "^(?:[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\?)$",
+    "exampleMatches": "int?\nSystem.DateTime?",
+    "exampleNonMatches": "int\n?string",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C# Region Marker",
+    "description": "Checks a region or endregion preprocessor line.",
+    "pattern": "^(?:\\s*#(?:region|endregion)(?:\\s+.*)?)$",
+    "exampleMatches": "#region Helpers\n#endregion",
+    "exampleNonMatches": "#if DEBUG\n#regions",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "NuGet Package Reference",
+    "description": "Finds a PackageReference Include attribute with a double-quoted package ID.",
+    "pattern": "<PackageReference\\s+Include=\"([\\w.-]+)\"",
+    "exampleMatches": "<PackageReference Include=\"NUnit\" />\n<PackageReference Include=\"A.B\" Version=\"1.0\" />",
+    "exampleNonMatches": "<Reference Include=\"X\"/>\n<PackageReference />",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": ".NET Target Framework",
+    "description": "Checks a common SDK framework moniker with optional platform suffix.",
+    "pattern": "^(?:net(?:standard\\d+\\.\\d+|coreapp\\d+\\.\\d+|\\d{2,3}|\\d+\\.\\d+)(?:-[a-z][a-z0-9.]*)?)$",
+    "exampleMatches": "net8.0\nnet472",
+    "exampleNonMatches": "net\ndotnet8",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": ".NET Stack Frame",
+    "description": "Finds a managed stack line with a qualified method and parentheses.",
+    "pattern": "^\\s*at\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)+\\([^)]*\\)",
+    "exampleMatches": "at App.Service.Run()\nat A.B(Int32 id) in x.cs:line 2",
+    "exampleNonMatches": "at main\nApp.Service.Run()",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Razor Directive",
+    "description": "Finds a common Razor directive at the start of a line.",
+    "pattern": "^\\s*@(?:page|using|inject|model|inherits|layout|namespace|implements)\\s+\\S+",
+    "exampleMatches": "@page \"/home\"\n@inject Service Api",
+    "exampleNonMatches": "@name\nusing System;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Rust Attribute",
+    "description": "Finds a Rust outer or inner attribute with simple contents.",
+    "pattern": "#!?\\[[a-z_]\\w*(?:\\([^\\]]*\\)|\\s*=\\s*\"[^\"]*\")?\\]",
+    "exampleMatches": "#[derive(Debug)]\n#![allow(dead_code)]",
+    "exampleNonMatches": "[derive(Debug)]\n#[]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Rust Lifetime",
+    "description": "Finds a Rust lifetime name excluding closed character literals.",
+    "pattern": "'([a-zA-Z_]\\w*)\\b(?!')",
+    "exampleMatches": "&'a str\n'static",
+    "exampleNonMatches": "'x'\n'1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Rust Module Path",
+    "description": "Checks two or more Rust path components joined by double colons.",
+    "pattern": "^(?:[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)+)$",
+    "exampleMatches": "std::io\ncrate::app::run",
+    "exampleNonMatches": "std.io\nfoo::",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Rust Macro Call",
+    "description": "Finds a simple Rust macro name and opening delimiter.",
+    "pattern": "\\b[A-Za-z_][A-Za-z0-9_]*!\\s*[(\\[{]",
+    "exampleMatches": "println!(\"hi\")\nvec![1,2]",
+    "exampleNonMatches": "foo()\nwow!",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Rust Use Declaration",
+    "description": "Checks a simple use path with optional alias.",
+    "pattern": "^(?:(?:pub\\s+)?use\\s+[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*(?:\\s+as\\s+[A-Za-z_][A-Za-z0-9_]*)?;)$",
+    "exampleMatches": "use std::io;\npub use a::b as c;",
+    "exampleNonMatches": "using std;\nuse std::io",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Cargo Dependency",
+    "description": "Checks a simple TOML dependency with a quoted numeric version requirement.",
+    "pattern": "^(?:[\\w-]+\\s*=\\s*\"[=^<> \\x7e]*\\d+(?:\\.\\d+){0,2}\")$",
+    "exampleMatches": "serde = \"1\"\nmy-lib=\"^2.1.0\"",
+    "exampleNonMatches": "serde = true\nserde: 1",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Import",
+    "description": "Checks a Python import of one dotted name with optional alias.",
+    "pattern": "^(?:\\s*import\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*(?:\\s+as\\s+[A-Za-z_][A-Za-z0-9_]*)?)$",
+    "exampleMatches": "import os\nimport numpy as np",
+    "exampleNonMatches": "from os import path\nimport 123",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python From Import",
+    "description": "Checks a Python from statement importing a name or star.",
+    "pattern": "^(?:\\s*from\\s+[\\w.]+\\s+import\\s+(?:[A-Za-z_][A-Za-z0-9_]*|\\*))$",
+    "exampleMatches": "from os import path\nfrom lib.core import *",
+    "exampleNonMatches": "import os\nfrom x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Decorator",
+    "description": "Checks a Python decorator with optional arguments on its own line.",
+    "pattern": "^(?:\\s*@[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*(?:\\(.*\\))?)$",
+    "exampleMatches": "@staticmethod\n@app.route(\"/\")",
+    "exampleNonMatches": "@123\ndef f():",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Class Header",
+    "description": "Checks a class name and optional base list ending in a colon.",
+    "pattern": "^(?:\\s*class\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\([^)]*\\))?\\s*:)$",
+    "exampleMatches": "class User:\nclass Child(Base):",
+    "exampleNonMatches": "class 123:\nclass App {}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Main Guard",
+    "description": "Checks a Python module entry-point condition.",
+    "pattern": "^(?:\\s*if\\s+__name__\\s*==\\s*([\"'])__main__\\1\\s*:)$",
+    "exampleMatches": "if __name__ == \"__main__\":\nif __name__=='__main__':",
+    "exampleNonMatches": "if name == \"main\":\nif __name__ == \"__main__\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Formatted String",
+    "description": "Finds a simple Python f-string containing a replacement field.",
+    "pattern": "[fF]([\"'])[^'\"]*\\{[^{}'\"]+\\}[^'\"]*\\1",
+    "exampleMatches": "f\"Hi {name}\"\nf'{x:.2f}'",
+    "exampleNonMatches": "\"Hi {name}\"\nf\"Hi\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Java Package Declaration",
+    "description": "Checks a Java package statement with ASCII identifiers.",
+    "pattern": "^(?:package\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*;)$",
+    "exampleMatches": "package com.example;\npackage demo;",
+    "exampleNonMatches": "package a.b\nimport x;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Java Import",
+    "description": "Checks a Java import with optional static modifier and wildcard suffix.",
+    "pattern": "^(?:import\\s+(?:static\\s+)?[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)+(?:\\.\\*)?;)$",
+    "exampleMatches": "import java.util.*;\nimport static a.B.x;",
+    "exampleNonMatches": "import os\nusing A.B;",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Java Main Method",
+    "description": "Finds a conventional Java main signature taking a string array.",
+    "pattern": "public\\s+static\\s+void\\s+main\\s*\\(\\s*String(?:\\s*\\[\\s*\\]|\\.\\.\\.)\\s+[A-Za-z_][A-Za-z0-9_]*\\s*\\)",
+    "exampleMatches": "public static void main(String[] args)\npublic static void main(String... a) {",
+    "exampleNonMatches": "void main()\npublic void main(String[] args)",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C Include Directive",
+    "description": "Checks a C or C++ include with matching angle brackets or quotes.",
+    "pattern": "^(?:\\s*#\\s*include\\s*(?:<[^>]+>|\"[^\"]+\"))$",
+    "exampleMatches": "#include <stdio.h>\n# include \"local.h\"",
+    "exampleNonMatches": "#include <file\"\ninclude stdio.h",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "C Macro Definition",
+    "description": "Finds a preprocessor definition and macro name.",
+    "pattern": "^\\s*#\\s*define\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+    "exampleMatches": "#define SIZE 10\n#define MAX(a,b) a",
+    "exampleNonMatches": "#undef SIZE\n#define 1X",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Go Module Directive",
+    "description": "Checks a Go module path declaration.",
+    "pattern": "^(?:module\\s+[A-Za-z0-9._/-]+)$",
+    "exampleMatches": "module example.org/app\nmodule myproject",
+    "exampleNonMatches": "module\ngo 1.22",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "PHP Variable",
+    "description": "Finds a PHP-style ASCII variable excluding a preceding dollar or word character.",
+    "pattern": "(?<![\\w$])\\$[A-Za-z_]\\w*\\b",
+    "exampleMatches": "echo $value;\n$user_id = 1",
+    "exampleNonMatches": "$1\nabc$var",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Variable Declaration",
+    "description": "Finds a let, const or var declaration with a simple assigned name.",
+    "pattern": "\\b(?:let|const|var)\\s+([A-Za-z_$][\\w$]*)\\s*=(?!=)",
+    "exampleMatches": "const x = 42\nlet $v=1",
+    "exampleNonMatches": "x = 1\nconst 2x=0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Default Export",
+    "description": "Finds the start of an export default statement.",
+    "pattern": "^\\s*export\\s+default\\s+\\S+",
+    "exampleMatches": "export default App\nexport default function f() {}",
+    "exampleNonMatches": "export const x=1\nexport default",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CommonJS Import",
+    "description": "Finds a require call with a quoted module name.",
+    "pattern": "\\brequire\\(\\s*([\"'])([^'\"]+)\\1\\s*\\)",
+    "exampleMatches": "require(\"fs\")\nconst a=require('./app')",
+    "exampleNonMatches": "require(name)\nimport \"fs\"",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Template Expression",
+    "description": "Finds a simple dollar-brace expression inside backticks.",
+    "pattern": "\\x60[^\\x60]*\\$\\{[^{}]+\\}[^\\x60]*\\x60",
+    "exampleMatches": "`Hello ${user}`\n`${a+b}`",
+    "exampleNonMatches": "`plain`\n$name",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Optional Chain",
+    "description": "Finds an optional property access after an identifier.",
+    "pattern": "[\\w$]\\?\\.([A-Za-z_$][\\w$]*)",
+    "exampleMatches": "obj?.name\nuser?.id",
+    "exampleNonMatches": "obj.name\nx ? y : z",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Console Call",
+    "description": "Finds a common console method invocation.",
+    "pattern": "\\bconsole\\.(?:log|warn|error|debug|info|trace|table)\\s*\\(",
+    "exampleMatches": "console.log(x)\nconsole.error(\"bad\")",
+    "exampleNonMatches": "log(x)\nconsole.foo()",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "TypeScript Interface",
+    "description": "Finds a named interface declaration with an optional simple base type.",
+    "pattern": "\\binterface\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\s+extends\\s+[A-Za-z_][A-Za-z0-9_]*)?\\s*\\{",
+    "exampleMatches": "interface User {\nexport interface X extends Y {",
+    "exampleNonMatches": "interface {}\nclass User {",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "TypeScript Type Alias",
+    "description": "Finds a named type alias followed by an equals sign.",
+    "pattern": "\\btype\\s+[A-Za-z_][A-Za-z0-9_]*(?:<[^>]+>)?\\s*=\\s*\\S",
+    "exampleMatches": "type Id = string\ntype Box<T> = T[]",
+    "exampleNonMatches": "type X\ninterface X {}",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JavaScript Regex Literal",
+    "description": "Checks a slash-delimited pattern with basic escape handling and optional flag letters.",
+    "pattern": "^(?:/(?:\\\\.|[^/\\\\\\r\\n])+/[dgimsuvy]*)$",
+    "exampleMatches": "/abc/gi\n/a\\/b/",
+    "exampleNonMatches": "abc\n/x/z",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Property Name",
+    "description": "Finds a quoted JSON key immediately before a colon, with basic escape handling.",
+    "pattern": "\"((?:\\\\.|[^\"\\\\])*)\"\\s*(?=:)",
+    "exampleMatches": "{\"id\":42}\n\"x\" : true",
+    "exampleNonMatches": "\"value\"\nid:42",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Integer Array",
+    "description": "Checks a nonempty JSON array containing only valid decimal integer literals.",
+    "pattern": "^(?:\\[\\s*-?(?:0|[1-9]\\d*)(?:\\s*,\\s*-?(?:0|[1-9]\\d*))*\\s*\\])$",
+    "exampleMatches": "[1,2,3]\n[0, -2]",
+    "exampleNonMatches": "[1,]\n[01]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Path",
+    "description": "Checks a root dollar followed by simple property or numeric array steps.",
+    "pattern": "^(?:\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*|\\[\\d+\\])+)$",
+    "exampleMatches": "$.user.id\n$[0].name",
+    "exampleNonMatches": "user.id\n$..x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "JSON Unicode Escape",
+    "description": "Checks a backslash-u escape with exactly four hex digits.",
+    "pattern": "^(?:\\\\u[a-fA-F0-9]{4})$",
+    "exampleMatches": "\\u0041\n\\u00ff",
+    "exampleNonMatches": "\\u123\n\\x41",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "YAML Document Marker",
+    "description": "Checks a YAML start or end marker with optional comment.",
+    "pattern": "^(?:(?:---|\\.\\.\\.)(?: +#.*)?)$",
+    "exampleMatches": "---\n... # end",
+    "exampleNonMatches": "--\n---abc",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "YAML Anchor",
+    "description": "Finds a simple YAML anchor name after an ampersand.",
+    "pattern": "(?:^|\\s)&([\\w-]+)(?=\\s|$)",
+    "exampleMatches": "base: &defaults\n&user_1",
+    "exampleNonMatches": "*defaults\na&b",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "YAML Alias",
+    "description": "Finds a simple YAML alias reference after an asterisk.",
+    "pattern": "(?:^|\\s)\\*([\\w-]+)(?=\\s|$)",
+    "exampleMatches": "ref: *defaults\n*user",
+    "exampleNonMatches": "&defaults\n2*3",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "TOML Array of Tables",
+    "description": "Checks a double-bracketed dotted table path.",
+    "pattern": "^(?:\\[\\[[\\w-]+(?:\\.[\\w-]+)*\\]\\])$",
+    "exampleMatches": "[[products]]\n[[fruit.apple]]",
+    "exampleNonMatches": "[items]\n[[two words]]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "CSV Record",
+    "description": "Checks a single line with at least two comma-separated fields and doubled quote escaping.",
+    "pattern": "^(?:(?:[^\",\\r\\n]*|\"(?:[^\"\\r\\n]|\"\")*\")(?:,(?:[^\",\\r\\n]*|\"(?:[^\"\\r\\n]|\"\")*\"))+)$",
+    "exampleMatches": "one,two\n\"a,b\",c",
+    "exampleNonMatches": "single\n\"open,field",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Insert",
+    "description": "Finds an INSERT INTO followed by a simple table name.",
+    "pattern": "\\bINSERT\\s+INTO\\s+([\\w.]+)",
+    "exampleMatches": "INSERT INTO users VALUES (1)\nINSERT INTO dbo.Log (id)",
+    "exampleNonMatches": "INSERT users\nUPDATE t",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Update",
+    "description": "Finds an UPDATE table and SET clause.",
+    "pattern": "\\bUPDATE\\s+[\\w.]+\\s+SET\\s+",
+    "exampleMatches": "UPDATE t SET a=1\nUPDATE dbo.X SET id=7",
+    "exampleNonMatches": "UPDATE t\nSELECT x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Delete",
+    "description": "Finds a DELETE FROM clause and simple table name.",
+    "pattern": "\\bDELETE\\s+FROM\\s+[\\w.]+",
+    "exampleMatches": "DELETE FROM users\nDELETE FROM dbo.T WHERE id=1",
+    "exampleNonMatches": "DELETE t\nDROP TABLE t",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Create Table",
+    "description": "Finds a CREATE TABLE statement with optional IF NOT EXISTS.",
+    "pattern": "\\bCREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\\w.]+\\s*\\(",
+    "exampleMatches": "CREATE TABLE T(id int)\nCREATE TABLE IF NOT EXISTS app.X (",
+    "exampleNonMatches": "CREATE VIEW V\nCREATE TABLE",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Join",
+    "description": "Finds a common uppercase JOIN clause and table name.",
+    "pattern": "\\b(?:(?:LEFT|RIGHT|FULL)(?: OUTER)? |INNER |CROSS )?JOIN\\s+[\\w.]+",
+    "exampleMatches": "LEFT JOIN users ON x=y\nINNER JOIN dbo.T",
+    "exampleNonMatches": "JOIN\nFROM users",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Order By",
+    "description": "Finds a simple ORDER BY column with optional direction.",
+    "pattern": "\\bORDER\\s+BY\\s+[\\w.]+(?:\\s+(?:ASC|DESC))?",
+    "exampleMatches": "ORDER BY name DESC\nORDER BY t.id",
+    "exampleNonMatches": "GROUP BY id\nORDER name",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Null Check",
+    "description": "Finds a column followed by IS NULL or IS NOT NULL.",
+    "pattern": "\\b[\\w.]+\\s+IS\\s+(?:NOT\\s+)?NULL\\b",
+    "exampleMatches": "a IS NULL\nt.id IS NOT NULL",
+    "exampleNonMatches": "a = NULL\nIS NULL",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Bracketed Identifier",
+    "description": "Checks a SQL Server delimited name with doubled closing brackets.",
+    "pattern": "^(?:\\[(?:[^\\]]|\\]\\])+\\])$",
+    "exampleMatches": "[Order Details]\n[a]]b]",
+    "exampleNonMatches": "[]\n[a]b]",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "PostgreSQL Parameter",
+    "description": "Finds a dollar sign and positive positional parameter index.",
+    "pattern": "\\$[1-9]\\d*\\b",
+    "exampleMatches": "WHERE id=$1\nSELECT $12",
+    "exampleNonMatches": "$0\n$name",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "PostgreSQL Cast",
+    "description": "Finds a double-colon cast to a simple type name with optional array suffix.",
+    "pattern": "::[a-zA-Z_]\\w*(?:\\[\\])?",
+    "exampleMatches": "value::int\nx::text[]",
+    "exampleNonMatches": "CAST(x AS int)\nx::2",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Database Connection Pair",
+    "description": "Finds a common connection string key and nonempty value.",
+    "pattern": "(?:^|;)\\s*(?:Server|Database|Data Source|Initial Catalog|Port)=([^;]+)",
+    "exampleMatches": "Server=localhost;\nData Source=app.db",
+    "exampleNonMatches": "Mode=ReadOnly\nServer=",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "SQL Line Comment",
+    "description": "Checks an entire line beginning with the SQL double dash.",
+    "pattern": "^(?:[ \\t]*--[^\\r\\n]*)$",
+    "exampleMatches": "-- note\n  -- TODO",
+    "exampleNonMatches": "// note\nx -- note",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Windows Reserved Device Name",
+    "description": "Checks a common uppercase Windows device name with optional extension.",
+    "pattern": "^(?:(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\.[^\\\\/]*)?)$",
+    "exampleMatches": "CON\nLPT1.txt",
+    "exampleNonMatches": "COM10\nconsole.txt",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Windows Filename",
+    "description": "Checks a single Windows filename excluding forbidden characters, device names and trailing periods or spaces.",
+    "pattern": "^(?:(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:\\.|$))[^<>:\"/\\\\|?*\\x00-\\x1f]{1,255}(?<![ .]))$",
+    "exampleMatches": "Report 2026.xlsx\napp.exe",
+    "exampleNonMatches": "CON.txt\nbad?.txt",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Windows Environment Reference",
+    "description": "Finds a percent-delimited Windows environment variable.",
+    "pattern": "%[A-Za-z_][\\w()]*%",
+    "exampleMatches": "%TEMP%\\file\n%ProgramFiles(x86)%",
+    "exampleNonMatches": "$HOME\n%20",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Windows Registry Key",
+    "description": "Checks a familiar registry hive and a backslash path.",
+    "pattern": "^(?:(?:HKEY_(?:LOCAL_MACHINE|CURRENT_USER|CLASSES_ROOT|USERS|CURRENT_CONFIG)|HKLM|HKCU|HKCR|HKU|HKCC)\\\\[^\\\\]+(?:\\\\[^\\\\]+)*)$",
+    "exampleMatches": "HKCU\\Software\\App\nHKEY_LOCAL_MACHINE\\System",
+    "exampleNonMatches": "HKXX\\Invalid\nHKCU",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Home Directory Path",
+    "description": "Checks a tilde-prefixed Unix home path with optional username.",
+    "pattern": "^(?:\\x7e[\\w-]*/[^\\x00]*)$",
+    "exampleMatches": "~/docs\n~sam/bin",
+    "exampleNonMatches": "/home/sam\n./docs",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unix File Mode",
+    "description": "Checks a three- or four-digit octal chmod mode.",
+    "pattern": "^(?:[0-7]{3,4})$",
+    "exampleMatches": "755\n0644",
+    "exampleNonMatches": "888\n77",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Symbolic File Mode",
+    "description": "Checks a simple chmod symbolic change with optional comma-separated clauses.",
+    "pattern": "^(?:[ugoa]*[+=-][rwxXst]+(?:,[ugoa]*[+=-][rwxXst]+)*)$",
+    "exampleMatches": "u+x\ng=rw,o-r",
+    "exampleNonMatches": "755\nu+z",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Shell Shebang",
+    "description": "Finds an interpreter path after a leading hash and exclamation mark.",
+    "pattern": "^#!\\s*(/\\S+)(?:[ \\t]+.*)?$",
+    "exampleMatches": "#!/bin/bash\n#!/usr/bin/env python3",
+    "exampleNonMatches": "# /bin/sh\n#!bash",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Shell Prompt",
+    "description": "Finds a user, host and path before a shell prompt character.",
+    "pattern": "^[\\w.-]+@[\\w.-]+:[^#$\\r\\n]*[#$] ",
+    "exampleMatches": "dev@box:/tmp$ ls\nroot@host:/# pwd",
+    "exampleNonMatches": "host$ ls\nuser@host",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Shell Command Substitution",
+    "description": "Finds a simple nonnested dollar-parenthesis expression.",
+    "pattern": "\\$\\(([^()]+)\\)",
+    "exampleMatches": "echo $(date)\n$(pwd)",
+    "exampleNonMatches": "$HOME\n$()",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Linux Process ID File",
+    "description": "Checks a rooted path ending in a pid filename.",
+    "pattern": "^(?:/(?:[\\w.-]+/)*[\\w.-]+\\.pid)$",
+    "exampleMatches": "/run/app.pid\n/var/run/db.pid",
+    "exampleNonMatches": "app.pid\n/tmp/app.log",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Shared Library Filename",
+    "description": "Checks a Unix shared object with optional numeric version suffix.",
+    "pattern": "^(?:lib[\\w+.-]+\\.so(?:\\.\\d+)*)$",
+    "exampleMatches": "libssl.so.3\nlibc.so.6",
+    "exampleNonMatches": "app.dll\nlibx.so.beta",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Debian Package Filename",
+    "description": "Checks a package, version and architecture joined by underscores before .deb.",
+    "pattern": "^(?:[a-z0-9][a-z0-9+.-]*_[A-Za-z0-9.+:\\x7e-]+_[a-z0-9-]+\\.deb)$",
+    "exampleMatches": "app_1.0_amd64.deb\nmy-lib_2.1-3_all.deb",
+    "exampleNonMatches": "app.deb\napp_1.0.rpm",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "RPM Package Filename",
+    "description": "Checks a name, version, release and architecture before .rpm.",
+    "pattern": "^(?:[\\w+.-]+-[\\w.+\\x7e]+-[\\w.+]+\\.[\\w]+\\.rpm)$",
+    "exampleMatches": "app-1.2-1.x86_64.rpm\nmy-lib-2-3.fc40.noarch.rpm",
+    "exampleNonMatches": "app.rpm\napp-1.0.deb",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "AppImage Filename",
+    "description": "Checks a Linux AppImage filename with the conventional extension.",
+    "pattern": "^(?:[^/\\\\\\r\\n]+\\.AppImage)$",
+    "exampleMatches": "Editor-x86_64.AppImage\nDemo.AppImage",
+    "exampleNonMatches": "demo.appimage\napp.deb",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Flatpak Application ID",
+    "description": "Checks a reverse-domain application ID with at least three components.",
+    "pattern": "^(?:[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)+\\.[A-Za-z_][\\w-]*)$",
+    "exampleMatches": "org.example.Editor\nio.github.user.my-app",
+    "exampleNonMatches": "example.org\napp.2demo.Test",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Python Wheel Filename",
+    "description": "Checks common distribution, version, optional build and compatibility tags before .whl.",
+    "pattern": "^(?:[\\w.]+-[\\w.+!]+(?:-\\d\\w*)?-[\\w.]+-[\\w.]+-[\\w.]+\\.whl)$",
+    "exampleMatches": "demo-1.0-py3-none-any.whl\npkg-2-cp311-cp311-win_amd64.whl",
+    "exampleNonMatches": "demo.whl\ndemo-1.0.zip",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Backup Filename",
+    "description": "Checks a filename with a common backup suffix.",
+    "pattern": "^(?:[^/\\\\\\r\\n]+(?:\\.bak|\\.old|\\.orig|\\x7e))$",
+    "exampleMatches": "data.db.bak\nconfig.old",
+    "exampleNonMatches": "data.db\nfile.tmp",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Numbered Log Rotation",
+    "description": "Checks a log filename followed by a numeric index and optional compression suffix.",
+    "pattern": "^(?:[^/\\\\\\r\\n]+\\.log\\.\\d+(?:\\.gz)?)$",
+    "exampleMatches": "server.log.1\naccess.log.12.gz",
+    "exampleNonMatches": "server.log\napp.log.old",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Git Branch Reference",
+    "description": "Checks a fully qualified local Git branch reference with common path characters.",
+    "pattern": "^(?:refs/heads/[\\w-]+(?:[./][\\w-]+)*)$",
+    "exampleMatches": "refs/heads/main\nrefs/heads/feature/ui",
+    "exampleNonMatches": "refs/tags/v1\nmain",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Git Tag Reference",
+    "description": "Checks a fully qualified Git tag with common version characters.",
+    "pattern": "^(?:refs/tags/[\\w-]+(?:[./+][\\w-]+)*)$",
+    "exampleMatches": "refs/tags/v1.2.3\nrefs/tags/release/2025",
+    "exampleNonMatches": "refs/heads/main\nv1.0",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Git Diff Header",
+    "description": "Checks a Git diff file pair without quoted paths or spaces.",
+    "pattern": "^(?:diff --git a/(\\S+) b/(\\S+))$",
+    "exampleMatches": "diff --git a/x b/x\ndiff --git a/src/a.rs b/src/b.rs",
+    "exampleNonMatches": "diff a b\ndiff --git x y",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Unified Diff Hunk",
+    "description": "Finds an old and new line range inside a unified diff hunk marker.",
+    "pattern": "^@@ -\\d+(?:,\\d+)? \\+\\d+(?:,\\d+)? @@",
+    "exampleMatches": "@@ -1,2 +1,3 @@\n@@ -7 +8 @@ fn",
+    "exampleNonMatches": "@@ -1 @@\n--- a/x",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "GitHub Actions Expression",
+    "description": "Finds a double-braced GitHub Actions interpolation.",
+    "pattern": "\\$\\{\\{\\s*([^{}]+?)\\s*\\}\\}",
+    "exampleMatches": "${{ github.ref }}\n${{ matrix.os }}",
+    "exampleNonMatches": "{{ name }}\n$value",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "GitHub Action Reference",
+    "description": "Finds an owner, action path and version after uses.",
+    "pattern": "^\\s*-?\\s*uses:\\s+[\\w.-]+/[\\w./-]+@[\\w./-]+",
+    "exampleMatches": "uses: actions/checkout@v4\n- uses: org/repo/sub@main",
+    "exampleNonMatches": "uses: ./local\nrun: build",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Docker Image Reference",
+    "description": "Checks a lowercase image path with optional registry port and tag.",
+    "pattern": "^(?:(?:[a-z0-9.-]+:\\d+/)?[a-z0-9]+(?:[._/-][a-z0-9]+)*(?::[\\w.-]+)?)$",
+    "exampleMatches": "library/nginx:alpine\nlocalhost:5000/app:v2",
+    "exampleNonMatches": "Bad/Image\nrepo:",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Dockerfile Base Image",
+    "description": "Checks a FROM instruction with an optional named build stage.",
+    "pattern": "^(?:FROM\\s+\\S+(?:\\s+AS\\s+[\\w.-]+)?)$",
+    "exampleMatches": "FROM alpine:3\nFROM rust:latest AS build",
+    "exampleNonMatches": "RUN make\nFROM",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Kubernetes Resource Name",
+    "description": "Checks a lowercase DNS label starting with a letter and limited to 63 characters.",
+    "pattern": "^(?:[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?)$",
+    "exampleMatches": "api-server\nweb2",
+    "exampleNonMatches": "2web\nweb-",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "System Service Unit",
+    "description": "Checks a common systemd unit name with a recognized suffix.",
+    "pattern": "^(?:[\\w:.-]+(?:@[\\w:.-]*)?\\.(?:service|socket|timer|target|mount|path|slice|scope))$",
+    "exampleMatches": "nginx.service\nworker@1.timer",
+    "exampleNonMatches": "app.exe\nservice",
+    "language": "DotNet",
+    "flags": ""
+  },
+  {
+    "name": "Compiler File Location",
+    "description": "Finds a path with a positive line and column followed by a diagnostic separator.",
+    "pattern": "^(.+?):([1-9]\\d*):([1-9]\\d*):\\s",
+    "exampleMatches": "src/main.rs:12:3: error\nC:\\app.cs:5:10: warning",
+    "exampleNonMatches": "main.rs:0:2: error\napp.cs:10",
+    "language": "DotNet",
+    "flags": ""
+  }
+]

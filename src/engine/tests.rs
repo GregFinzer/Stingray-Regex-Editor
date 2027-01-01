@@ -7,6 +7,7 @@ fn request(language: Language) -> Request {
         sample: "😀12\nnone\n5".into(),
         flags: "i".into(),
         lines: true,
+        first_only: false,
     }
 }
 
@@ -106,4 +107,5 @@ fn embedded_markup_and_examples_are_complete() {
     assert!(html.contains("const examples = [{"));
     assert!(!html.contains("/*EXAMPLES*/"));
     assert!(!html.contains("{{LOGO}}"));
+    assert!(!html.contains("{{COMMANDS}}"));
 }

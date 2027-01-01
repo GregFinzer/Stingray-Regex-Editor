@@ -1,13 +1,34 @@
 """Exercise the actual worker process for every supported language."""
 import json
+import os
+from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 
-def evaluate(binary, language, pattern, text="😀123", lines=False):
+def evaluate(binary, language, pattern, text="😀123", lines=False, *, env=None):
     data = dict(language=language, pattern=pattern, sample=text, flags="", lines=lines)
-    result = subprocess.check_output([binary, "--evaluate"], input=json.dumps(data).encode(), timeout=8)
+    result = subprocess.check_output([binary, "--evaluate"], input=json.dumps(data).encode(), timeout=8, env=env)
     return json.loads(result)
+
+
+def verify_adapter_failures(binary):
+    # Only the evaluator sees this PATH. Use a stand-in for the Python runtime
+    # to exercise process failures without relying on a slow regex.
+    with tempfile.TemporaryDirectory() as directory:
+        env = dict(os.environ, PATH=directory)
+        runtime = Path(directory, "python3")
+        assert "Cannot start" in evaluate(binary, "Python", "x", env=env)["Err"]
+        for command, expected in [
+            ("exit 1", "Python failed"),
+            ("echo '[]'", "Incomplete response"),
+            ("exec /bin/sleep 10", "exceeded five seconds"),
+        ]:
+            runtime.write_text(f"#!/bin/sh\n{command}\n")
+            runtime.chmod(0o700)
+            result = evaluate(binary, "Python", "x", env=env)
+            assert expected in result["Err"], result
 
 
 def verify(binary):
@@ -23,7 +44,8 @@ def verify(binary):
 
 if __name__ == "__main__":
     verify(sys.argv[1])
-    from pathlib import Path
+    if sys.platform == "linux":
+        verify_adapter_failures(sys.argv[1])
     for path in Path("examples").glob("*.json"):
         project = json.loads(path.read_text())
         for entry in project["library"]:

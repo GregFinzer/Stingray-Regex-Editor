@@ -7,14 +7,16 @@ mod failure;
 #[cfg(target_os = "linux")]
 mod linux_identity;
 mod storage;
-use desktop::{Desktop, Message};
+#[cfg(all(test, any(windows, target_os = "linux")))]
+mod tests;
+use desktop::{Desktop, Message, Outcome};
 use diagnostics::{Diagnostics, ReportContext};
 use failure::Failure;
 use rfd::MessageDialog;
 use tao::{
     dpi::{LogicalSize, PhysicalPosition},
     event::{Event, WindowEvent},
-    event_loop::{ControlFlow, EventLoop, EventLoopProxy},
+    event_loop::{ControlFlow, EventLoop, EventLoopProxy, EventLoopWindowTarget},
     window::{Icon, Window, WindowBuilder},
 };
 use wry::{WebView, WebViewBuilder};
@@ -49,16 +51,19 @@ fn main() {
     }
 }
 
-fn window(events: &EventLoop<Message>) -> Result<Window, Failure> {
+fn window_icon() -> Result<Icon, Failure> {
     let image = image::load_from_memory(include_bytes!("../assets/Icon.png"))
         .map_err(|_| Failure::new("Could not decode the window icon."))?
         .into_rgba8();
     let (width, height) = image.dimensions();
-    let icon = Icon::from_rgba(image.into_raw(), width, height)
-        .map_err(|_| Failure::new("Could not create the window icon."))?;
+    Icon::from_rgba(image.into_raw(), width, height)
+        .map_err(|_| Failure::new("Could not create the window icon."))
+}
+
+fn window(events: &EventLoop<Message>) -> Result<Window, Failure> {
     let window = WindowBuilder::new()
         .with_title(NAME)
-        .with_window_icon(Some(icon))
+        .with_window_icon(Some(window_icon()?))
         .with_inner_size(LogicalSize::new(1240, 830))
         .with_min_inner_size(LogicalSize::new(910, 620))
         .with_visible(false)
@@ -113,10 +118,26 @@ fn application_html(rust_rover: bool) -> String {
             concat!(
                 include_str!("../ui/model.js"),
                 "\n",
+                include_str!("../ui/builder.js"),
+                "\n",
+                include_str!("../ui/railroad.js"),
+                "\n",
+                include_str!("../ui/converter.js"),
+                "\n",
+                include_str!("../ui/debugger.js"),
+                "\n",
                 include_str!("../ui/app.js")
             ),
         )
         .replace("/*EXAMPLES*/", &examples())
+        .replace(
+            "/*LIBRARY*/[]",
+            &include_str!("../assets/CommonRegexVersion3.json").replace('<', "\\u003c"),
+        )
+        .replace(
+            "{{COMMANDS}}",
+            &STANDARD.encode(include_bytes!("../assets/Commands.png")),
+        )
         .replace(
             "{{LOGO}}",
             &STANDARD.encode(include_bytes!("../assets/Icon.png")),
@@ -125,10 +146,9 @@ fn application_html(rust_rover: bool) -> String {
 
 fn webview(
     window: &Window,
-    proxy: EventLoopProxy<Message>,
-    rust_rover: bool,
+    proxy: Option<EventLoopProxy<Message>>,
+    html: String,
 ) -> wry::Result<WebView> {
-    let html = application_html(rust_rover);
     // Only the initial embedded document may navigate the WebView.
     let initial_navigation = std::cell::Cell::new(true);
     let mut context = wry::WebContext::new(storage::webview_dir());
@@ -138,13 +158,27 @@ fn webview(
         .with_devtools(false)
         .with_navigation_handler(move |_| initial_navigation.replace(false))
         .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
-        .with_drag_drop_handler(|_| true)
-        .with_ipc_handler(move |request| {
-            if let Ok(message) = serde_json::from_str(request.body()) {
-                // A closed event loop no longer has a window to update.
-                let _ = proxy.send_event(message);
-            }
-        });
+        .with_drag_drop_handler(|_| true);
+    let builder = if let Some(proxy) = proxy {
+        // Keep Mermaid outside the size-limited WebView2 HTML document.
+        builder
+            .with_initialization_script(concat!(
+                // Some WebViews scope initialization scripts to a function. Share
+                // the bundle's export object with its globalThis lookup.
+                "window.loadMermaid = () => { if (window.mermaid) return;\n",
+                "var __esbuild_esm_mermaid_nm = globalThis.__esbuild_esm_mermaid_nm = {};\n",
+                include_str!("../ui/vendor/mermaid.min.js"),
+                "\n};"
+            ))
+            .with_ipc_handler(move |request| {
+                if let Ok(message) = serde_json::from_str(request.body()) {
+                    // A closed event loop no longer has a window to update.
+                    let _ = proxy.send_event(message);
+                }
+            })
+    } else {
+        builder
+    };
     #[cfg(windows)]
     let builder = {
         use wry::WebViewBuilderExtWindows;
@@ -179,8 +213,12 @@ fn create_desktop(
     let rust_rover = diagnostics.under_rust_rover();
     let mut failure = |error| startup_report(&mut diagnostics, error);
     let window = window(events).map_err(&mut failure)?;
-    let view = webview(&window, events.create_proxy(), rust_rover)
-        .map_err(|_| failure(Failure::new("Could not start the system WebView.")))?;
+    let view = webview(
+        &window,
+        Some(events.create_proxy()),
+        application_html(rust_rover),
+    )
+    .map_err(|_| failure(Failure::new("Could not start the system WebView.")))?;
     window.set_visible(true);
     let platform = desktop::Native {
         view,
@@ -196,22 +234,109 @@ fn create_desktop(
     ))
 }
 
-fn dispatch(desktop: &mut Desktop<desktop::Native>, event: Event<Message>, flow: &mut ControlFlow) {
+struct Reference {
+    view: WebView,
+    window: Window,
+}
+
+impl Reference {
+    fn show(
+        slot: &mut Option<Self>,
+        events: &EventLoopWindowTarget<Message>,
+        theme: storage::Theme,
+    ) -> Result<(), Failure> {
+        if let Some(reference) = slot {
+            if reference.window.is_minimized() {
+                reference.window.set_minimized(false);
+            }
+            reference.window.set_focus();
+            return Ok(());
+        }
+        let window = WindowBuilder::new()
+            .with_title("Regular Expression Quick Reference")
+            .with_window_icon(Some(window_icon()?))
+            .with_inner_size(LogicalSize::new(1100, 790))
+            .with_min_inner_size(LogicalSize::new(380, 300))
+            .with_resizable(true)
+            .with_visible(false)
+            .build(events)
+            .map_err(|_| Failure::new("Could not open the reference window."))?;
+        desktop::set_theme(&window, theme);
+        let html = include_str!("../assets/Reference.html")
+            .replace("/*CSS*/", include_str!("../ui/theme.css"))
+            .replace(
+                "class=\"blue\"",
+                &format!("class=\"{}\"", theme.name().to_lowercase()),
+            );
+        let view = webview(&window, None, html)
+            .map_err(|_| Failure::new("Could not display the quick reference."))?;
+        window.set_visible(true);
+        *slot = Some(Self { view, window });
+        Ok(())
+    }
+
+    fn set_theme(&self, theme: storage::Theme) -> Result<(), Failure> {
+        desktop::set_theme(&self.window, theme);
+        self.view
+            .evaluate_script(&format!(
+                "document.documentElement.className = '{}'",
+                theme.name().to_lowercase()
+            ))
+            .map_err(|_| Failure::new("Could not update the reference theme."))
+    }
+}
+
+fn dispatch(
+    desktop: &mut Desktop<desktop::Native>,
+    reference: &mut Option<Reference>,
+    events: &EventLoopWindowTarget<Message>,
+    event: Event<Message>,
+    flow: &mut ControlFlow,
+) {
     *flow = ControlFlow::Wait;
-    let close = match event {
+    let outcome = match event {
         Event::WindowEvent {
+            window_id,
             event: WindowEvent::CloseRequested,
             ..
-        } => desktop.close(),
+        } if window_id == desktop.platform.window.id() => desktop.handle(Message::Exit),
+        Event::WindowEvent {
+            window_id,
+            event: WindowEvent::CloseRequested,
+            ..
+        } => {
+            if reference
+                .as_ref()
+                .is_some_and(|r| r.window.id() == window_id)
+            {
+                *reference = None;
+            }
+            return;
+        }
         Event::UserEvent(message) => desktop.handle(message),
         Event::LoopDestroyed => {
+            *reference = None;
             desktop.platform.window.set_visible(false);
-            false
+            return;
         }
-        _ => false,
+        _ => return,
     };
-    if close {
-        *flow = ControlFlow::Exit;
+    match outcome {
+        Outcome::Exit => *flow = ControlFlow::Exit,
+        Outcome::Continue => (),
+        Outcome::Reference(theme) => {
+            if let Err(error) = Reference::show(reference, events, theme) {
+                desktop.failure("Opening quick reference", error);
+            }
+        }
+        Outcome::ThemeChanged(theme) => {
+            desktop::set_theme(&desktop.platform.window, theme);
+            if let Some(reference) = reference
+                && let Err(error) = reference.set_theme(theme)
+            {
+                desktop.failure("Updating quick reference", error);
+            }
+        }
     }
 }
 
@@ -236,7 +361,9 @@ fn run(diagnostics: Diagnostics) -> Result<(), String> {
         builder.build()
     };
     let mut desktop = create_desktop(&events, diagnostics)?;
-    events.run(move |event, _, flow| dispatch(&mut desktop, event, flow))
+    let mut reference = None;
+    events
+        .run(move |event, target, flow| dispatch(&mut desktop, &mut reference, target, event, flow))
 }
 
 fn examples() -> String {

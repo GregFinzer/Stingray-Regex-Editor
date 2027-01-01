@@ -24,6 +24,6 @@ Reduce editor text down to 10 pixels.
 
 ### Reset Settings
 
-Restore wrapping, 15-pixel text and the Blue theme.
+Restore wrapping, 15-pixel text, the Blue theme and the original Test Mode layout. The editor saves both divider positions on exit.
 
 ![Reset Settings](Images/Settings-Menu-Reset-Settings.png)
