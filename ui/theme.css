@@ -109,6 +109,12 @@ button svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:var(--h
 #tabs button:nth-child(4){margin-left:auto;background:var(--generate);border-color:var(--primary);font-weight:bold}
 #tabs button:nth-child(4) svg{stroke:#138853;fill:#1fa663}
 main{min-height:0;margin:5px;display:grid;gap:5px;grid-template-columns:49% minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}
+main.test{position:relative;grid-template-columns:var(--columnSplit,49%) minmax(0,1fr);grid-template-rows:var(--rowSplit,42%) minmax(0,1fr)}
+main:not(.test) .splitter{display:none}
+.splitter{position:absolute;touch-action:none;user-select:none;background:var(--divider)}
+.splitter:hover,.splitter:focus-visible,.splitter:active{background:var(--focus)}
+#columnSplit{left:var(--columnSplit,49%);top:0;bottom:0;width:5px;cursor:col-resize}
+#rowSplit{top:var(--rowSplit,42%);left:0;right:0;height:5px;cursor:row-resize}
 main.design{grid-template-columns:60% 1fr;grid-template-rows:38% 17% 1fr}
 main.library{grid-template-rows:51% 1fr}
 section{display:flex;flex-direction:column;min-width:0;min-height:0}

@@ -24,6 +24,8 @@ Reduce editor text down to 10 pixels.
 
 ### Reset Settings
 
-Restore wrapping, 15-pixel text and the Blue theme.
+Restore wrapping, 15-pixel text, the Blue theme and the original Test tab layout.
+
+On the Test tab, drag the vertical divider to change column widths or the horizontal divider to change row heights. You can also focus a divider with Tab and use the arrow keys. The editor saves both proportions when you close it.
 
 ![Reset Settings](Images/Settings-Menu-Reset-Settings.png)

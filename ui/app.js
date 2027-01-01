@@ -338,8 +338,41 @@ function exportResult(type){
 }
 let focused=pattern;
 let display={wrap:true,size:15};
+function setupSplitter(id,initial,coordinate,dimension,back,forward){
+  const handle=byId(id),workspace=byId("workspace");
+  handle.setAttribute("aria-valuemin",20);
+  handle.setAttribute("aria-valuemax",80);
+  function setPosition(value){
+    const percent=Number.isFinite(value)?Math.max(20,Math.min(80,value)):initial;
+    display[id]=percent;
+    workspace.style.setProperty("--"+id,percent+"%");
+    handle.setAttribute("aria-valuenow",percent);
+  }
+  let start,position;
+  handle.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    handle.setPointerCapture(e.pointerId);
+    start=e[coordinate];
+    position=display[id];
+  };
+  handle.onpointermove=e=>{
+    if(!e.isPrimary||!handle.hasPointerCapture(e.pointerId))return;
+    const delta=(e[coordinate]-start)*100/workspace[dimension];
+    setPosition(Math.round((position+delta)*100)/100);
+  };
+  handle.onkeydown=e=>{
+    if(e.key!==back&&e.key!==forward)return;
+    e.preventDefault();
+    setPosition(display[id]+(e.key===back?-1:1));
+  };
+  return setPosition;
+}
+const setColumns=setupSplitter("columnSplit",49,"clientX","clientWidth","ArrowLeft","ArrowRight");
+const setRows=setupSplitter("rowSplit",42,"clientY","clientHeight","ArrowUp","ArrowDown");
 function applyDisplay(data){
   display={wrap:!!data?.wrap,size:Math.min(32,Math.max(10,Number(data?.size)||15))};
+  setColumns(data?.columnSplit);
+  setRows(data?.rowSplit);
   for(const field of document.querySelectorAll("main textarea")){
     field.wrap=display.wrap?"soft":"off";field.style.fontSize=display.size+"px";field.style.lineHeight="1.35";
   }

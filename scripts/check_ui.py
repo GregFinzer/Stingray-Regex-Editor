@@ -30,7 +30,30 @@ def run(page,action):
     page.evaluate("m=>receive(m)", {"matches":result["Ok"]} if "Ok" in result else {"invalid":result["Err"]})
     return result
 
+def test_splitters(page):
+    pane = page.locator("#expression")
+    original = pane.bounding_box()
+    for selector, dx, dy in [("#columnSplit", 120, 0), ("#rowSplit", 0, 75)]:
+        bar = page.locator(selector).bounding_box()
+        x, y = bar["x"] + 2, bar["y"] + 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx, y + dy, steps=5)
+        page.mouse.up()
+    resized = pane.bounding_box()
+    assert abs(resized["width"] - original["width"] - 120) < 1
+    assert abs(resized["height"] - original["height"] - 75) < 1
+    session = page.evaluate("() => { receive({closing:true}); return messages.at(-1).data }")
+    page.evaluate("execute('Reset Settings')")
+    assert pane.bounding_box() == original
+    page.evaluate("session => receive({session})", session)
+    assert pane.bounding_box() == resized
+    page.locator("#columnSplit").press("ArrowLeft")
+    assert pane.bounding_box()["width"] < resized["width"]
+    page.evaluate("execute('Reset Settings')")
+
 def test(page):
+    test_splitters(page)
     assert page.input_value("#language")=="DotNet"
     assert len(run(page,"Run Match")["Ok"]["rows"][0])>=4
     run(page,"Replace")
