@@ -14,7 +14,6 @@ impl Platform for Mock {
         self.messages.push(data);
         !self.fail
     }
-    fn set_theme(&mut self, _: WindowTheme) {}
     fn copy(&mut self, text: &str) -> bool {
         self.clipboard = text.into();
         !self.fail
@@ -54,10 +53,11 @@ fn preferences_and_session_round_trip() {
     app.handle(Ready);
     app.handle(Theme(AppTheme::Dark));
     app.handle(Log("Theme changed".into()));
-    assert!(!app.handle(Exit));
-    assert!(app.handle(Session("project".into())));
+    assert_eq!(app.handle(Exit), Outcome::Continue);
+    assert_eq!(app.handle(Session("project".into())), Outcome::Exit);
     let mut next = desktop(dir.path());
-    next.handle(Ready);
+    assert_eq!(next.handle(Ready), Outcome::ThemeChanged(AppTheme::Dark));
+    assert_eq!(next.handle(Reference), Outcome::Reference(AppTheme::Dark));
     assert_eq!(next.preferences.theme, AppTheme::Dark);
     assert_eq!(next.platform.messages[0]["session"], "project");
     assert_eq!(AppTheme::Silver.name(), "Silver");
@@ -73,7 +73,7 @@ fn failed_settings_report_and_dismiss() {
     assert!(app.platform.messages.last().unwrap()["report"].is_string());
     assert!(!app.save_session("".into()));
     assert!(app.close());
-    assert!(app.handle(Message::Dismiss));
+    assert_eq!(app.handle(Message::Dismiss), Outcome::Exit);
 }
 #[test]
 fn clipboard_reports_and_targets() {

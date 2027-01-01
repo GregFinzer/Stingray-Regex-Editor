@@ -53,6 +53,8 @@ def test_splitters(page):
     page.evaluate("execute('Reset Settings')")
 
 def test(page):
+    page.click('#toolbar button[title="Reference"]')
+    assert page.evaluate("messages.at(-1).action") == "Reference"
     test_splitters(page)
     assert page.input_value("#language")=="DotNet"
     assert len(run(page,"Run Match")["Ok"]["rows"][0])>=4

@@ -27,6 +27,7 @@ const icons={
  "Expression Library":"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
  "View Code":"M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-2 18",
  "Timing Test":"M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 8v5l4 2M9 2h6",
+ Reference:"M4 4a2 2 0 0 1 2-2h14v20H6a2 2 0 0 1-2-2z M4 20a2 2 0 0 1 2-2h14M9 2v10l3-2 3 2V2",
  Help:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4 3l-1 2m0 3v.2",
  Delete:"M5 5l14 14M19 5 5 19",Add:"M12 4v16M4 12h16",Select:"M5 12l5 5L20 6",
  "View Log Files":"M4 3h16v18H4z M8 8h8M8 12h8M8 16h6",
@@ -60,7 +61,7 @@ function initializeMenus(){
     for(const item of items)button(list,item,execute);
     if(name==="Help"&&byId("testError"))list.append(byId("testError"));
   }
-  for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Timing Test","Help"])
+  for(const name of [...menus.File.slice(0,3),...actions.slice(0,4),"Expression Library","Design Mode","View Code","Timing Test","Reference","Help"])
     button(byId("toolbar"),name,execute,true);
   for(const name of ["Test Mode","Design Mode","Expression Library",...actions])button(byId("tabs"),name,execute);
   document.addEventListener("click",e=>{
@@ -399,6 +400,7 @@ function execute(action){
     case "Read Library":case "Append Library":send("Read",action==="Read Library"?"Library":"Append");break;
     case "Exit":send("Exit");break;
     case "About":byId("about").showModal();break;
+    case "Reference":send("Reference");break;
     case "Help":send("Open","Help");break;
     case "View Log Files":send("Open","Logs");break;
     case "Copy Results":send("Copy",output.value);break;

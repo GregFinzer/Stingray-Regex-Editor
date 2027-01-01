@@ -20,6 +20,7 @@ use wry::WebView;
 #[serde(tag = "action", content = "data")]
 pub(crate) enum Message {
     Ready,
+    Reference,
     NewProject,
     AcceptProject,
     Theme(AppTheme),
@@ -49,9 +50,43 @@ pub(crate) enum Target {
     Latest,
 }
 
+pub(crate) fn set_theme(window: &Window, name: AppTheme) {
+    let theme = if name == AppTheme::Dark {
+        WindowTheme::Dark
+    } else {
+        WindowTheme::Light
+    };
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::prelude::*;
+        use tao::platform::unix::WindowExtUnix;
+
+        let context = window.gtk_window().style_context();
+        if theme == WindowTheme::Dark {
+            context.add_class("stingray-dark");
+        } else {
+            context.remove_class("stingray-dark");
+        }
+    }
+    window.set_theme(Some(theme));
+}
+
+#[derive(Debug, PartialEq)]
+pub(crate) enum Outcome {
+    Continue,
+    Exit,
+    Reference(AppTheme),
+    ThemeChanged(AppTheme),
+}
+
+impl Outcome {
+    fn exit_if(close: bool) -> Self {
+        if close { Self::Exit } else { Self::Continue }
+    }
+}
+
 pub(crate) trait Platform {
     fn send(&mut self, data: Value) -> bool;
-    fn set_theme(&mut self, theme: WindowTheme);
     fn copy(&mut self, text: &str) -> bool;
     fn report_path(&self) -> Option<PathBuf>;
     fn choose_path(&self, kind: &str, save: bool) -> Option<PathBuf> {
@@ -78,22 +113,6 @@ impl Platform for Native {
         self.view
             .evaluate_script(&format!("receive({data})"))
             .is_ok()
-    }
-
-    fn set_theme(&mut self, theme: WindowTheme) {
-        #[cfg(target_os = "linux")]
-        {
-            use gtk::prelude::*;
-            use tao::platform::unix::WindowExtUnix;
-
-            let context = self.window.gtk_window().style_context();
-            if theme == WindowTheme::Dark {
-                context.add_class("stingray-dark");
-            } else {
-                context.remove_class("stingray-dark");
-            }
-        }
-        self.window.set_theme(Some(theme));
     }
 
     fn copy(&mut self, text: &str) -> bool {
@@ -169,7 +188,7 @@ impl<P: Platform> Desktop<P> {
         }
     }
 
-    fn failure(&mut self, operation: &'static str, error: Failure) {
+    pub fn failure(&mut self, operation: &'static str, error: Failure) {
         let report = self
             .log
             .report(operation, &error, ReportContext::Desktop(&self.preferences));
@@ -227,20 +246,21 @@ impl<P: Platform> Desktop<P> {
         true
     }
 
-    pub fn handle(&mut self, message: Message) -> bool {
+    pub fn handle(&mut self, message: Message) -> Outcome {
         use Message::*;
         let update_theme = matches!(message, Ready | Theme(_));
         match message {
             Ready => self.ready(),
+            Reference => return Outcome::Reference(self.preferences.theme),
             NewProject => self.project_path = None,
             AcceptProject => self.project_path = self.candidate.take(),
-            Exit => return self.close(),
-            Dismiss => return self.closing,
+            Exit => return Outcome::exit_if(self.close()),
+            Dismiss => return Outcome::exit_if(self.closing),
             Theme(theme) => {
                 self.log.record("Theme changed");
                 self.preferences.theme = theme;
             }
-            Session(data) => return self.save_session(data),
+            Session(data) => return Outcome::exit_if(self.save_session(data)),
             Log(label) => self.log.record(
                 &label
                     .chars()
@@ -264,14 +284,10 @@ impl<P: Platform> Desktop<P> {
             Open(target) => self.open(target),
         }
         if update_theme {
-            let theme = if self.preferences.theme == AppTheme::Dark {
-                WindowTheme::Dark
-            } else {
-                WindowTheme::Light
-            };
-            self.platform.set_theme(theme);
+            Outcome::ThemeChanged(self.preferences.theme)
+        } else {
+            Outcome::Continue
         }
-        false
     }
 
     fn run(&mut self, request: Request) {
